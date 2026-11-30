@@ -59,6 +59,15 @@
       { k: 'novol', t: 'NOVOL', f: function (p) { return /novol/i.test(p.name); } },
       { k: 'other', t: 'Інші', f: function (p) { return !/palinal|novol/i.test(p.name); } }
     ] },
+    // 30.11.2026: «BarpiCar» — підрозділи за полем sub
+    barpicar: { label: 'Тип', items: [
+      { k: 'shpak', t: 'Шпаклівки', f: function (p) { return p.sub === 'shpak'; } },
+      { k: 'grunt', t: 'Ґрунти', f: function (p) { return p.sub === 'grunt'; } },
+      { k: 'lak', t: 'Лаки', f: function (p) { return p.sub === 'lak'; } },
+      { k: 'rozch', t: 'Розчинники', f: function (p) { return p.sub === 'rozch'; } },
+      { k: 'perehid', t: 'Для переходів', f: function (p) { return p.sub === 'perehid'; } },
+      { k: 'clean', t: 'Очищувачі та знежирювачі', f: function (p) { return p.sub === 'clean'; } }
+    ] },
     savex: { label: 'Тип', items: [
       { k: 'thinner', t: 'Розчинники', f: function (p) { return /розчинник/i.test(p.name); } },
       { k: 'degreaser', t: 'Знежирювачі', f: function (p) { return /знежирювач/i.test(p.name); } },
