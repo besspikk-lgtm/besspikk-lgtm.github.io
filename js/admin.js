@@ -97,7 +97,7 @@ function merged() {
     const csa = BASE[id] && BASE[id].category_set_at ? Date.parse(BASE[id].category_set_at) : 0, staleCat = r && csa > 0 && !((Number(r.updatedAt) || 0) > csa);
     if (r) { const rn = discNorm(BASE[id], r); FIELDS.forEach((k) => { if (rn[k] !== undefined && !(stale && (k === 'price_eur' || k === 'price_old_eur' || k === 'price_label' || k === 'variants')) && !(staleCat && k === 'category')) v[k] = rn[k]; }); }
     const gallery = effGallery(id, r);
-    out.push(Object.assign(v, { id, isStatic: !!b, changed: !!(b && r && FIELDS.some((k) => r[k] !== undefined)), hidden: r && r.hidden !== undefined ? !!r.hidden : !!(b && BASE[id] && BASE[id].hidden), hasPhoto: !!(r && r.hasPhoto),
+    out.push(Object.assign(v, { id, isStatic: !!b, changed: !!(b && r && FIELDS.some((k) => r[k] !== undefined)), hidden: r && r.hidden !== undefined && !(BASE[id] && BASE[id].visible_set_at && !((Number(r.updatedAt) || 0) > Date.parse(BASE[id].visible_set_at))) ? !!r.hidden : !!(b && BASE[id] && BASE[id].hidden), hasPhoto: !!(r && r.hasPhoto),
       gallery, photoChanged: !!(b && JSON.stringify(gallery) !== '["static"]'),
       photo: b ? BASE[id].photo : PLACEHOLDER, createdAt: (r && r.createdAt) || 0 }));
     const o = out[out.length - 1];

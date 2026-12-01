@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "currency": "EUR",
  "eur_rate_uah": 51.5,
  "categories": [
@@ -332,10 +332,10 @@
    "category_name": "Фарбопульти/пістолети",
    "name": "Meiji FINER-CORE × LIBERTY WALK",
    "description": "Лімітована серія. Дуже обмежена версія — лише 100 штук на весь світ! Спецверсія FINER-CORE × LIBERTY WALK: корпус — хром кольору рожевого золота, чорний курок із гравіюванням LIBERTY WALK, логотип LB на рукоятці. Гравітаційний фарбопульт для авторемонтного фарбування (база, лак). Дюзу й систему (SP / HVLP) уточнюйте в Telegram.",
-   "price_eur": 700,
+   "price_eur": 750,
    "price_label": null,
    "variants": null,
-   "price_note": "Ціна від Alex (03.10.2026): як у Meiji FINER-CORE Black Edition — 700 €",
+   "price_note": "",
    "price_uah_original": null,
    "source": [],
    "photo": "img/p/meiji-finer-core-liberty-walk.webp?v=20261017g",
@@ -1847,7 +1847,8 @@
    "photos_extra": [
     "img/p/meiji-blow-2.webp?v=20261017g"
    ],
-   "sub": "air"
+   "sub": "air",
+   "visible_set_at": "2026-12-01T10:30:00+02:00"
   },
   {
    "id": "tuba-th102ag-mini-hvlp",

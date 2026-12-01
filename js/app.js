@@ -2985,7 +2985,10 @@
         if (p.price_label === '') p.price_label = null;
         p.hasPhoto = !!d.hasPhoto;
       }
-      if (d && d.hidden !== undefined ? d.hidden : p.hidden) return; // правка адмінки (true/false) важливіша за hidden із products.json
+      // 01.12.2026: visible_set_at у products.json — видимість з каталогу новіша за стару правку «приховати» в адмінці, доки її не змінять знову
+      var vsa = BASE[bp.id] && BASE[bp.id].visible_set_at ? Date.parse(BASE[bp.id].visible_set_at) : 0;
+      var oldHide = d && vsa > 0 && !((Number(d.updatedAt) || 0) > vsa);
+      if (d && d.hidden !== undefined && !oldHide ? d.hidden : p.hidden) return; // правка адмінки (true/false) важливіша за hidden із products.json
       delete p.hidden;
       if (p.category === 'pdr' || p.category === 'cn') p.category = (BASE[p.id] && BASE[p.id].category) || 'budget'; // 17.11: розділу «Інструменти» більше немає // 22.10: розділу «Товари з Китаю» більше немає // 16.10: розділу «ПДР» немає
       if (CAT_ALIAS[p.category] && !catById[p.category]) { if (!p.sub) p.sub = p.category; p.category = CAT_ALIAS[p.category][0]; }

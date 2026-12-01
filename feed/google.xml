@@ -4,7 +4,7 @@
     <title>Alex_bes — фарбопульти Meiji, PALINAL та матеріали для малярів</title>
     <link>https://alexbes.com.ua/</link>
     <description>Каталог Alex_bes, Чернівці: фарбопульти, автоемалі PALINAL, абразиви, полірування та аксесуари для малярів.</description>
-    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 08:30:00 +0000</lastBuildDate>
     <item>
       <g:id>palinal-coverall-hydropal120-l</g:id>
       <g:item_group_id>palinal-coverall-hydropal120</g:item_group_id>
@@ -8050,6 +8050,20 @@
       <g:image_link>https://alexbes.com.ua/img/p/meiji-f-spo-premium.webp</g:image_link>
       <g:additional_image_link>https://alexbes.com.ua/img/p/meiji-f-spo-premium-2.webp</g:additional_image_link>
       <g:additional_image_link>https://alexbes.com.ua/img/p/meiji-f-spo-premium-3.webp</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Meiji</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
+      <g:product_type>Фарбопульти/пістолети</g:product_type>
+    </item>
+    <item>
+      <g:id>meiji-blow</g:id>
+      <title>MEIJI — обдувний пістолет</title>
+      <description>Пневматичний обдувний пістолет MEIJI для видалення пилу та сушіння поверхонь стисненим повітрям.</description>
+      <g:price>1248.00 UAH</g:price>
+      <link>https://alexbes.com.ua/p/meiji-blow/</link>
+      <g:image_link>https://alexbes.com.ua/img/p/meiji-blow.webp</g:image_link>
+      <g:additional_image_link>https://alexbes.com.ua/img/p/meiji-blow-2.webp</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Meiji</g:brand>
