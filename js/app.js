@@ -27,9 +27,11 @@
   })(window.ALEXBES_SITE || {});
   var DATA = window.ALEXBES_DATA || { categories: [], products: [] };
   // 08.10.2026: hidden:true у products.json — товар прихований за замовчуванням (адмінка може показати: products/{id}.hidden = false)
-  // 16.10.2026: товар може бути ще й у додаткових розділах (p.also_cats), напр. ПДР з Китаю -> «Товари з Китаю»
+  // 16.10.2026: товар може бути ще й у додаткових розділах (p.also_cats), напр. ПДР -> «Додаткове обладнання»
   function inCatX(p, c) { return p.category === c || (!!p.also_cats && p.also_cats.indexOf(c) >= 0); }
-  var ALL_STATIC = DATA.products, PRODUCTS = ALL_STATIC.filter(function (p) { return !p.hidden; }), CATS = DATA.categories;
+  // 01.12.2026 (Alex): розділ «Пропозиція від партнерів» прибрано з сайту — товари лишаються в даних, але не показуються (щоб повернути — прибрати 'partners' звідси)
+  var HIDDEN_CATS = { partners: 1 };
+  var ALL_STATIC = DATA.products, PRODUCTS = ALL_STATIC.filter(function (p) { return !p.hidden && !HIDDEN_CATS[p.category]; }), CATS = DATA.categories;
   CATS.forEach(function (c) { c.count = PRODUCTS.filter(function (p) { return inCatX(p, c.id); }).length; }); // лише видимі
   var byId = {}; PRODUCTS.forEach(function (p) { byId[p.id] = p; });
   var catById = {}; CATS.forEach(function (c) { catById[c.id] = c; });
@@ -168,7 +170,7 @@
       { k: 'antikor', t: 'Антикор і антигравій', f: function (p) { return chType(p) === 'antikor'; } },
       { k: 'additive', t: 'Добавки та змивки', f: function (p) { return chType(p) === 'additive'; } }
     ] },
-    // 16.10.2026: «Товари з Китаю» (cn) — детальні типи за назвою (cnType)
+    // 16.10.2026: «Додаткове обладнання» (cn) — детальні типи за назвою (cnType)
     cn: { label: 'Тип', items: [
       { k: 'guns', t: 'Фарбопульти та пістолети', f: function (p) { return cnType(p) === 'guns'; } },
       { k: 'reg', t: 'Регулятори тиску', f: function (p) { return cnType(p) === 'reg'; } },
@@ -327,7 +329,7 @@
     'ppf-squeegee-kit-5': 'other',
     'car-clips-925': 'other',
   };
-  /* 17.11.2026: типи «КИТАЙ» — за id (кожний товар рівно в одній групі). sub=china не змінюємо. Для нових з адмінки — за назвою. */
+  /* 17.11.2026: типи «Додаткове обладнання» — за id (кожний товар рівно в одній групі). sub=china не змінюємо. Для нових з адмінки — за назвою. */
   function bdType(p) {
     if (p && p.id && BD_TYPE[p.id]) return BD_TYPE[p.id];
     var n = ((p && p.name) || '').toLowerCase();
@@ -418,7 +420,7 @@
     return 'other';
   }
 
-  /* 16.10.2026: типи «Товари з Китаю» та «Абразиви» — за назвою (порядок перевірок важливий) */
+  /* 16.10.2026: типи «Додаткове обладнання» та «Абразиви» — за назвою (порядок перевірок важливий) */
   function cnType(p) {
     if (p.type === 'guns') return 'guns';
     if (/^pdr-/.test(p.id || '') && p.id !== 'pdr-hook') return 'pdr'; // 16.10: увесь колишній розділ «ПДР»
@@ -600,7 +602,7 @@
     pdr: '<path d="M3 15.5c2-3.2 5-4.8 9-4.8s7 1.6 9 4.8"/><path d="M3 19.5h18"/><path d="M12 10.7V4.5"/><path d="M9.5 4.5h5"/><path d="M9.2 13.4c.8-.4 1.8-.6 2.8-.6s2 .2 2.8.6"/>',
     pnevmo: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
     cn: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/>',
-    budget: '<rect x="3" y="7.5" width="18" height="13" rx="1.8"/><path d="M3 10.5h18"/><path d="M3 7.5 5.2 4.5h13.6L21 7.5"/><circle cx="16.5" cy="14.2" r="1.15"/>', // 17.11.2026: «КИТАЙ» — гаманець (без емодзі)
+    budget: '<rect x="3" y="7.5" width="18" height="13" rx="1.8"/><path d="M3 10.5h18"/><path d="M3 7.5 5.2 4.5h13.6L21 7.5"/><circle cx="16.5" cy="14.2" r="1.15"/>', // 17.11.2026: «Додаткове обладнання» — гаманець (без емодзі)
     fav: '<path d="M12 20.3s-7.4-4.5-9.1-9.3C1.7 7.5 4 4.5 7.4 4.5c1.9 0 3.5 1 4.6 2.7 1.1-1.7 2.7-2.7 4.6-2.7 3.4 0 5.7 3 4.5 6.5-1.7 4.8-9.1 9.3-9.1 9.3z"/>',
     guns: '<path d="M4 7h11.5a2.5 2.5 0 0 1 2.5 2.5V11h-4l-1.2 2.2H9.5L8.4 20H5l1.2-7H4z"/><path d="M18 9h2.5M10 4h3.5v3"/>',
     equip: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8"/><path d="M3 13.5h18"/><path d="M10.5 12.5v2h3v-2"/>',
@@ -736,7 +738,7 @@
   function renderCats() {
     var total = PRODUCTS.length;
     var items = [{ id: 'sale', name: 'Акції', count: PRODUCTS.filter(isSale).length }, { id: 'new', name: 'Новинки', count: PRODUCTS.filter(isNew).length }];
-    // 08.10.2026 (Alex): замість розділу «Ексклюзив» — «Товари з Китаю» на тому ж місці (позначки «Ексклюзив» на картках лишаються)
+    // 08.10.2026 (Alex): замість розділу «Ексклюзив» — «Додаткове обладнання» на тому ж місці (позначки «Ексклюзив» на картках лишаються)
     // 23.10.2026 (Alex): порядок розділів — як у data/products.js; 22.11: «Пропозиція від партнерів» перша (поки порожня — лише в ?preview=1), далі Palinal, «Брендований одяг» останній серед постійних
     var cn = CATS.filter(function (c) { return c.id === 'cn' && c.count > 0; })[0];
     if (cn) items.push(cn);
@@ -941,7 +943,7 @@
     excl: 'Ексклюзивні та лімітовані версії з позначкою «Ексклюзив». Кількість обмежена — наявність підтверджуємо при замовленні.',
     guns: 'Фарбопульти Meiji, SATA, TUBA, NTools, ITALCO, Auarita та інших брендів — від найдорожчих до найдешевших; бренд можна обрати у фільтрі нижче. Тут також обдувні та антистатичний пістолети.',
     pdr: 'Інструмент для ПДР — ремонту вм’ятин без фарбування: набори для витягування на клей, зворотні молотки й грибки, гачки, пневмоподушки та набори для осадження (tap-down). Ціну уточнюйте.',
-    cn: 'Товари китайського виробництва: фарбопульти NTools, ITALCO, Auarita, SUTU, LISSON та інші, пістолет для антигравію, набір для чистки фарбопульта, пневматична шліфмашинка й товщиномір покриттів — від найдорожчих до найдешевших.',
+    cn: 'Додаткове обладнання: фарбопульти NTools, ITALCO, Auarita, SUTU, LISSON та інші, пістолет для антигравію, набір для чистки фарбопульта, пневматична шліфмашинка й товщиномір покриттів — від найдорожчих до найдешевших.',
     pnevmo: 'Пневматичний та ручний інструмент: шліфмашинки, бормашина, кузовна ножівка, стрічковий напилок, інструмент для ПДР — ремонту вм’ятин без фарбування.',
     equip: 'Манометри й регулятори Meiji та SATA, PPS-системи та бачки, аксесуари для фарбопульта, обладнання для майстерні (пінники, помпи, мийка, фільтр повітря), інструмент для маляра й ПДР та засоби захисту.',
     acc: 'Манометри Meiji (електронний і механічний), бачки, додаткові дюзи та перехідники PPS.',
@@ -2415,7 +2417,7 @@
   };
   var PK_AIR = [{ k: 250, t: 'До 250 л/хв', s: 'невеликий компресор' }, { k: 350, t: '250–350 л/хв', s: 'середній компресор' }, { k: 9999, t: 'Понад 350 л/хв', s: 'потужний компресор' }, { k: 0, t: 'Не знаю', s: 'підберемо без цього' }];
   var PK_BUD = [{ k: 'lo', lo: 0, hi: 5000, t: 'До 5 000 грн' }, { k: 'mid', lo: 5000, hi: 16000, t: '5 000–16 000 грн' }, { k: 'hi', lo: 16000, hi: 30000, t: '16 000–30 000 грн' }, { k: 'top', lo: 30000, hi: 1e9, t: 'Без обмежень', s: 'преміум-клас' }];
-  var PK_BR = [{ k: 'meiji', t: 'Meiji', s: 'Японія' }, { k: 'sata', t: 'SATA', s: 'Німеччина' }, { k: 'china', t: 'Бюджетні', s: 'Китай' }, { k: 'any', t: 'Будь-який', s: 'головне — результат' }];
+  var PK_BR = [{ k: 'meiji', t: 'Meiji', s: 'Японія' }, { k: 'sata', t: 'SATA', s: 'Німеччина' }, { k: 'china', t: 'Бюджетні', s: 'доступна ціна' }, { k: 'any', t: 'Будь-який', s: 'головне — результат' }];
   // u: для чого підходить (за призначенням і дюзами з характеристик); a: витрата повітря, л/хв (з даних виробника; null — не вказана); n: дюзи
   var PK_GUNS = [
     { id: 'meiji-finer-core', u: { base: 1, clear: 1 }, a: 300, an: 'SP — 300 · HVLP — 380 л/хв', n: '1,3 або 1,5 мм (SP / HVLP)' },
@@ -2543,8 +2545,8 @@
     var prevCat = state.cat;
     var prevBrand = state.brand, prevSub = state.sub; state.brand = ''; state.sub = '';
     var CRE = /^#\/c\/([\w-]+)(?:\/([\w-]+))?(?:\/([\w-]+))?/;
-    if (/^#\/c\/(cn|china|pnevmo|equip)(\/|$)/.test(h)) { try { history.replaceState(null, '', '#/c/budget'); } catch (e) {} h = '#/c/budget'; } // 17.11: старі посилання «Товари з Китаю» / «Інструменти» / «Додаткове обладнання» -> «КИТАЙ»
-    if ((m = h.match(CRE)) && CAT_ALIAS[m[1]] && (!catById[m[1]] || !catById[m[1]].count)) { // 16.10: «ПДР» без видимих товарів -> «Товари з Китаю · ПДР» // старі посилання: розділи фарбопультів, Palinal-розділи
+    if (/^#\/c\/(cn|china|pnevmo|equip)(\/|$)/.test(h)) { try { history.replaceState(null, '', '#/c/budget'); } catch (e) {} h = '#/c/budget'; } // 17.11: старі посилання «Додаткове обладнання» / «Інструменти» / «Додаткове обладнання» -> «Додаткове обладнання»
+    if ((m = h.match(CRE)) && CAT_ALIAS[m[1]] && (!catById[m[1]] || !catById[m[1]].count)) { // 16.10: «ПДР» без видимих товарів -> «Додаткове обладнання · ПДР» // старі посилання: розділи фарбопультів, Palinal-розділи
       var al = CAT_ALIAS[m[1]], nh = '#/c/' + al[0] + (al[1] ? '/' + al[1] : '');
       try { history.replaceState(null, '', nh); } catch (e) {}
       h = nh; m = h.match(CRE);
@@ -2603,7 +2605,7 @@
   /* ---------- порівняння фарбопультів (до 3 шт., localStorage) ----------
      Характеристики НЕ вигадуємо: лише те, що є в назві, описі та p.specs.rows товару. Немає значення — «—». */
   var CMP_MAX = 3, CMP_KEY = 'alexbes_compare';
-  var GUN_CATS = { meiji: 1, sata: 1, china: 1, guns2: 1 }; // підгрупи (p.sub) розділу «guns»: Meiji / SATA / Китай (NTools тощо) / ITALCO, Auarita; 'air' — обдувні, антигравій, антистатик
+  var GUN_CATS = { meiji: 1, sata: 1, china: 1, guns2: 1 }; // підгрупи (p.sub) розділу «guns»: Meiji / SATA / бюджетні (NTools тощо) / ITALCO, Auarita; 'air' — обдувні, антигравій, антистатик
   var NOT_GUN = { 'sata-qmr-5500': 1 }; // аксесуари — без кнопки «Порівняти»
   function isGun(p) { return !!p && !!GUN_CATS[p.sub || p.category] && !NOT_GUN[p.id]; }
   var cmpIds = (function () { var a = load(CMP_KEY, []); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, CMP_MAX) : []; })();
@@ -2990,9 +2992,10 @@
       var oldHide = d && vsa > 0 && !((Number(d.updatedAt) || 0) > vsa);
       if (d && d.hidden !== undefined && !oldHide ? d.hidden : p.hidden) return; // правка адмінки (true/false) важливіша за hidden із products.json
       delete p.hidden;
-      if (p.category === 'pdr' || p.category === 'cn') p.category = (BASE[p.id] && BASE[p.id].category) || 'budget'; // 17.11: розділу «Інструменти» більше немає // 22.10: розділу «Товари з Китаю» більше немає // 16.10: розділу «ПДР» немає
+      if (p.category === 'pdr' || p.category === 'cn') p.category = (BASE[p.id] && BASE[p.id].category) || 'budget'; // 17.11: розділу «Інструменти» більше немає // 22.10: розділу «Додаткове обладнання» більше немає // 16.10: розділу «ПДР» немає
       if (CAT_ALIAS[p.category] && !catById[p.category]) { if (!p.sub) p.sub = p.category; p.category = CAT_ALIAS[p.category][0]; }
       if (!catById[p.category]) { if (BASE[p.id]) p.category = BASE[p.id].category; else return; }
+      if (HIDDEN_CATS[p.category]) return;
       p.category_name = catName(p.category);
       out.push(p);
     });

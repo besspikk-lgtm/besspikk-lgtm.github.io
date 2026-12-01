@@ -32,7 +32,7 @@
       { k: 'antikor', t: 'Антикор і антигравій', f: function (p) { return chType(p) === 'antikor'; } },
       { k: 'additive', t: 'Добавки та змивки', f: function (p) { return chType(p) === 'additive'; } }
     ] },
-    // 16.10.2026: «Товари з Китаю» (cn) — детальні типи за назвою (cnType)
+    // 16.10.2026: «Додаткове обладнання» (cn) — детальні типи за назвою (cnType)
     cn: { label: 'Тип', items: [
       { k: 'guns', t: 'Фарбопульти та пістолети', f: function (p) { return cnType(p) === 'guns'; } },
       { k: 'reg', t: 'Регулятори тиску', f: function (p) { return cnType(p) === 'reg'; } },
@@ -181,7 +181,7 @@
     'ppf-squeegee-kit-5': 'other',
     'car-clips-925': 'other',
   };
-  /* 17.11.2026: типи «КИТАЙ» — за id (кожний товар рівно в одній групі). sub=china не змінюємо. Для нових з адмінки — за назвою. */
+  /* 17.11.2026: типи «Додаткове обладнання» — за id (кожний товар рівно в одній групі). sub=china не змінюємо. Для нових з адмінки — за назвою. */
   function bdType(p) {
     if (p && p.id && BD_TYPE[p.id]) return BD_TYPE[p.id];
     var n = ((p && p.name) || '').toLowerCase();
@@ -196,7 +196,7 @@
     return 'other';
   }
 
-  /* 16.10.2026: типи «Товари з Китаю» та «Абразиви» — за назвою (порядок перевірок важливий) */
+  /* 16.10.2026: типи «Додаткове обладнання» та «Абразиви» — за назвою (порядок перевірок важливий) */
   function cnType(p) {
     if (p.type === 'guns') return 'guns';
     if (/^pdr-/.test(p.id || '') && p.id !== 'pdr-hook') return 'pdr'; // 16.10: увесь колишній розділ «ПДР»
