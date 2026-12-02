@@ -65,7 +65,8 @@
       { k: 'disk', t: 'Диски Ø150 мм', f: function (p) { return p.sub === 'disk'; } },
       { k: 'strip', t: 'Смужки 70 мм', f: function (p) { return p.sub === 'strip'; } },
       { k: 'sheet', t: 'Листи та губки', f: function (p) { return p.sub === 'sheet'; } },
-      { k: 'roll', t: 'Рулони', f: function (p) { return p.sub === 'roll'; } }
+      { k: 'roll', t: 'Рулони', f: function (p) { return p.sub === 'roll'; } },
+      { k: 'pad', t: 'Підкладки', f: function (p) { return p.sub === 'pad'; } }
     ] },
     barpicar: { label: 'Тип', items: [
       { k: 'shpak', t: 'Шпаклівки', f: function (p) { return p.sub === 'shpak'; } },
