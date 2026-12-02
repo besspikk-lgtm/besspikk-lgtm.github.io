@@ -60,6 +60,13 @@
       { k: 'other', t: 'Інші', f: function (p) { return !/palinal|novol/i.test(p.name); } }
     ] },
     // 30.11.2026: «BarpiCar» — підрозділи за полем sub
+    // 02.12.2026: «Абразиви SANDWOX» — підрозділи за полем sub
+    sandwox: { label: 'Тип', items: [
+      { k: 'disk', t: 'Диски Ø150 мм', f: function (p) { return p.sub === 'disk'; } },
+      { k: 'strip', t: 'Смужки 70 мм', f: function (p) { return p.sub === 'strip'; } },
+      { k: 'sheet', t: 'Листи та губки', f: function (p) { return p.sub === 'sheet'; } },
+      { k: 'roll', t: 'Рулони', f: function (p) { return p.sub === 'roll'; } }
+    ] },
     barpicar: { label: 'Тип', items: [
       { k: 'shpak', t: 'Шпаклівки', f: function (p) { return p.sub === 'shpak'; } },
       { k: 'grunt', t: 'Ґрунти', f: function (p) { return p.sub === 'grunt'; } },

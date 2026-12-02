@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "currency": "EUR",
  "eur_rate_uah": 51.5,
  "categories": [
@@ -44,6 +44,12 @@
    "name": "Абразиви та підготовка поверхні",
    "icon": "",
    "count": 22
+  },
+  {
+   "id": "sandwox",
+   "name": "Абразиви SANDWOX",
+   "icon": "",
+   "count": 15
   },
   {
    "id": "savex",
@@ -25834,6 +25840,1368 @@
    "intake": "2026-11-30",
    "price_set_at": "2026-11-30T11:30:00+02:00",
    "category_set_at": "2026-11-30T11:30:00+02:00"
+  },
+  {
+   "id": "sandwox-328-plus-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 328 PLUS Purple Line — диск Ø150 мм, пачка 100 шт",
+   "description": "Шліфувальний диск Ø150 мм Sandwox 328 PLUS Purple Line з системою Multihole для пиловідведення, на плівковій основі з керамічним зерном, для сухого шліфування. Більша зносостійкість порівняно з іншими преміальними абразивами, висока стійкість до розриву. Підходить для лакофарбових покриттів, металу, композитів, гелькоутів, твердої та м’якої деревини. Кріплення VELCRO.",
+   "price_eur": 59.6154,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 59.6154
+    },
+    {
+     "label": "P120",
+     "price_eur": 55.7692
+    },
+    {
+     "label": "P180",
+     "price_eur": 55.7692
+    },
+    {
+     "label": "P240",
+     "price_eur": 55.7692
+    },
+    {
+     "label": "P320",
+     "price_eur": 55.7692
+    },
+    {
+     "label": "P400",
+     "price_eur": 55.7692
+    }
+   ],
+   "price_note": "Ціна за пачку 100 шт; залежить від обраної зернистості.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-328-plus-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-328-plus-disk-150-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "328 PLUS Purple Line"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Основа",
+      "плівка"
+     ],
+     [
+      "Матеріал абразиву",
+      "керамічне зерно"
+     ],
+     [
+      "Отвори",
+      "Multihole"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Колір",
+      "пурпурний"
+     ],
+     [
+      "Кількість у пачці",
+      "100 шт"
+     ],
+     [
+      "Шліфування",
+      "сухе"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-528-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 528 Blue Line — диск Ø150 мм, ціна за 1 шт",
+   "description": "Шліфувальний диск Ø150 мм Sandwox 528 Blue Line на латексному папері з керамічним зерном і липучкою VELCRO. Керамічне зерно самозаточується, тому диск залишається агресивним протягом роботи. Для грубого та проміжного шліфування: метал, композити, зняття старого лакофарбового покриття, тверді покриття.",
+   "price_eur": 0.5769,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P60",
+     "price_eur": 0.5769
+    },
+    {
+     "label": "P80",
+     "price_eur": 0.5769
+    },
+    {
+     "label": "P100",
+     "price_eur": 0.5769
+    },
+    {
+     "label": "P120",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P150",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P180",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P240",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P320",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P400",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P500",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P600",
+     "price_eur": 0.5577
+    },
+    {
+     "label": "P800",
+     "price_eur": 0.5577
+    }
+   ],
+   "price_note": "Ціна вказана за 1 диск; кількість у пачці уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-528-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-528-disk-150-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "528 Blue Line"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Основа",
+      "латексний папір"
+     ],
+     [
+      "Матеріал абразиву",
+      "керамічне зерно"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Ціна вказана",
+      "за 1 диск"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-132-green-eco-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 132 Green Eco — диск Ø150 мм, 17 отворів, ціна за 1 шт",
+   "description": "Шліфувальний диск Ø150 мм, 17 отворів, Sandwox 132 Green Eco на латексному папері з зерном оксиду алюмінію і липучкою VELCRO. Найпопулярніший і найекономічніший тип абразивного зерна. Для грубого та проміжного шліфування: видалення старого покриття, шліфування ґрунту, шпаклівки та обробка деревини; підходить також для металу та пластику.",
+   "price_eur": 0.2308,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P100",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P120",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P180",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P240",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P320",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P400",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P500",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P600",
+     "price_eur": 0.2308
+    },
+    {
+     "label": "P800",
+     "price_eur": 0.2308
+    }
+   ],
+   "price_note": "Ціна вказана за 1 диск; кількість у пачці уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-132-green-eco-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-132-green-eco-disk-150-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "132 Green Eco"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Кількість отворів",
+      "17"
+     ],
+     [
+      "Основа",
+      "латексний папір"
+     ],
+     [
+      "Матеріал абразиву",
+      "оксид алюмінію"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Ціна вказана",
+      "за 1 диск"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-818-blue-net-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 818 Blue Net — сітчастий диск Ø150 мм, ціна за 1 шт",
+   "description": "Сітчастий абразивний диск Ø150 мм Sandwox 818 Blue Net із зерном оксиду алюмінію для шліфування ґрунтованих і твердих поверхонь. Сітчаста основа забезпечує ефективне відведення пилу, не потребує збігу отворів на підошві інструменту, підходить для сухого та мокрого шліфування, ручного й машинного. Особливо ефективний на м’яких і пористих матеріалах.",
+   "price_eur": 0.4231,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 0.4231
+    },
+    {
+     "label": "P120",
+     "price_eur": 0.4231
+    },
+    {
+     "label": "P180",
+     "price_eur": 0.4231
+    },
+    {
+     "label": "P240",
+     "price_eur": 0.4231
+    },
+    {
+     "label": "P400",
+     "price_eur": 0.4231
+    }
+   ],
+   "price_note": "Ціна вказана за 1 диск; кількість у пачці уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-818-blue-net-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-818-blue-net-disk-150-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "818 Blue Net"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Основа",
+      "сітка"
+     ],
+     [
+      "Матеріал абразиву",
+      "оксид алюмінію"
+     ],
+     [
+      "Шліфування",
+      "сухе та мокре"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ],
+     [
+      "Ціна вказана",
+      "за 1 диск"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-328-film-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 328 Purple Film Line — диск Ø150 мм, ціна за 1 шт",
+   "description": "Шліфувальний диск Ø150 мм Sandwox 328 Purple Film Line на плівці з керамічним зерном і липучкою VELCRO. Висока зносостійкість, система Multihole і покращене стеаратове покриття прискорюють видалення пилу та зменшують забивання абразиву. Для лакофарбових покриттів, металу, композитів, гелькоутів і деревини.",
+   "price_eur": 0.5192,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P180",
+     "price_eur": 0.5192
+    },
+    {
+     "label": "P240",
+     "price_eur": 0.5192
+    },
+    {
+     "label": "P320",
+     "price_eur": 0.5192
+    },
+    {
+     "label": "P400",
+     "price_eur": 0.5192
+    }
+   ],
+   "price_note": "Ціна вказана за 1 диск; кількість у пачці уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-328-film-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-328-film-disk-150-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "328 Purple Film Line"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Основа",
+      "плівка"
+     ],
+     [
+      "Матеріал абразиву",
+      "керамічне зерно"
+     ],
+     [
+      "Отвори",
+      "Multihole"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Ціна вказана",
+      "за 1 диск"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-768-softmaster-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 768 SoftMaster Super Fine — фінішний диск Ø150 мм, ціна за 1 шт",
+   "description": "Фінішний абразивний диск Ø150 мм Sandwox 768 SoftMaster Super Fine для сухого шліфування по прозорому покриттю, що значно швидше за мокре шліфування. Технологія надтонкого покриття захищає від засмічення та залишає однорідну рівну поверхню з дуже неглибокими подряпинами. Для легкого шліфування всіх типів поверхонь.",
+   "price_eur": 0.9038,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P1200",
+     "price_eur": 0.9038
+    },
+    {
+     "label": "P1500",
+     "price_eur": 0.9038
+    },
+    {
+     "label": "P2000",
+     "price_eur": 0.9038
+    }
+   ],
+   "price_note": "Ціна вказана за 1 диск; кількість у пачці уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-768-softmaster-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-768-softmaster-disk-150-2.webp?v=20261202a",
+    "img/p/sandwox-768-softmaster-disk-150-3.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "768 SoftMaster Super Fine"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Шліфування",
+      "сухе, по прозорому покриттю"
+     ],
+     [
+      "Ціна вказана",
+      "за 1 диск"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-928-magic-arrow-disk-150",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 928 Magic Arrow — диск Ø150 мм, пачка 15 шт",
+   "description": "Шліфувальний диск Ø150 мм Sandwox 928 Magic Arrow на пінополіуретановій основі з карбідом кремнію, для зниження ризику перед етапом абразивного полірування. Тривимірна структура зерна: у міру зносу верхні частини зерна сточуються й оголюють нові гострі кромки, тому диск довго працює та залишає делікатну ризику.",
+   "price_eur": 66.0577,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P1000",
+     "price_eur": 66.0577
+    },
+    {
+     "label": "P3000",
+     "price_eur": 66.0577
+    }
+   ],
+   "price_note": "Ціна за пачку 15 шт.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-928-magic-arrow-disk-150.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "disk",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-928-magic-arrow-disk-150-2.webp?v=20261202a",
+    "img/p/sandwox-928-magic-arrow-disk-150-3.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "928 Magic Arrow"
+     ],
+     [
+      "Діаметр",
+      "150 мм"
+     ],
+     [
+      "Основа",
+      "пінополіуретан"
+     ],
+     [
+      "Матеріал абразиву",
+      "карбід кремнію"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Колір",
+      "фіолетовий"
+     ],
+     [
+      "Кількість у пачці",
+      "15 шт"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-528-strip-70",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 528 Blue Line — смужки 70 × 420 мм, пачка 50 шт",
+   "description": "Шліфувальні смужки Sandwox 528 Blue Line 70 × 420 мм на латексному папері з керамічним зерном, 14 отворів, кріплення VELCRO. Для шліфування шпаклівок, деревини, пофарбованих поверхонь, старого лакофарбового покриття та металів. Керамічне зерно самозаточується й забезпечує високу швидкість шліфування.",
+   "price_eur": 45.1923,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P120",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P150",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P180",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P240",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P320",
+     "price_eur": 45.1923
+    },
+    {
+     "label": "P400",
+     "price_eur": 45.1923
+    }
+   ],
+   "price_note": "Ціна за пачку 50 шт.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-528-strip-70.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "strip",
+   "variant_title": "Зернистість",
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "528 Blue Line"
+     ],
+     [
+      "Розмір",
+      "70 × 420 мм"
+     ],
+     [
+      "Основа",
+      "латексний папір"
+     ],
+     [
+      "Матеріал абразиву",
+      "керамічне зерно"
+     ],
+     [
+      "Кількість отворів",
+      "14"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Колір",
+      "блакитний"
+     ],
+     [
+      "Кількість у пачці",
+      "50 шт"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-328-plus-strip-70",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 328 PLUS Purple Line — смужки 70 мм, пачка 50 шт",
+   "description": "Шліфувальні смужки Sandwox 328 PLUS Purple Line шириною 70 мм з системою Multihole, на плівковій основі з керамічним зерном Ultra Premium, кріплення VELCRO. Більша зносостійкість порівняно з іншими преміальними абразивами, до 6 разів довговічніші за звичайні. Для лакофарбових покриттів, металу, композитів, гелькоутів і деревини.",
+   "price_eur": 50.0,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P120",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P150",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P180",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P240",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P320",
+     "price_eur": 50.0
+    },
+    {
+     "label": "P400",
+     "price_eur": 50.0
+    }
+   ],
+   "price_note": "Ціна за пачку 50 шт.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-328-plus-strip-70.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "strip",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-328-plus-strip-70-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "328 PLUS Purple Line"
+     ],
+     [
+      "Ширина",
+      "70 мм"
+     ],
+     [
+      "Основа",
+      "плівка"
+     ],
+     [
+      "Матеріал абразиву",
+      "керамічне зерно"
+     ],
+     [
+      "Отвори",
+      "Multihole"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Колір",
+      "пурпурний"
+     ],
+     [
+      "Кількість у пачці",
+      "50 шт"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-328-zircon-strip-70",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 328 Purple Line — смужки 70 × 420 мм, цирконієвий корунд, пачка 50 шт",
+   "description": "Шліфувальні смужки Sandwox 328 Purple Line 70 × 420 мм з цирконієвого корунду на плівковій основі, перфорація Multihole (лазерна), кріплення VELCRO. Плівкова основа робить абразив міцнішим і довговічнішим, спеціальне покриття захищає від засмічення. Для шліфування металу, шпаклівки, фарби та деревини.",
+   "price_eur": 32.6923,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": 32.6923
+    },
+    {
+     "label": "P120",
+     "price_eur": 28.8462
+    },
+    {
+     "label": "P180",
+     "price_eur": 28.8462
+    },
+    {
+     "label": "P240",
+     "price_eur": 28.8462
+    },
+    {
+     "label": "P320",
+     "price_eur": 28.8462
+    },
+    {
+     "label": "P400",
+     "price_eur": 28.8462
+    }
+   ],
+   "price_note": "Ціна за пачку 50 шт; залежить від обраної зернистості.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-328-zircon-strip-70.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "strip",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-328-zircon-strip-70-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "328 Purple Line"
+     ],
+     [
+      "Розмір",
+      "70 × 420 мм"
+     ],
+     [
+      "Основа",
+      "плівка"
+     ],
+     [
+      "Матеріал абразиву",
+      "цирконієвий корунд"
+     ],
+     [
+      "Отвори",
+      "Multihole"
+     ],
+     [
+      "Кріплення",
+      "VELCRO"
+     ],
+     [
+      "Колір",
+      "пурпурний"
+     ],
+     [
+      "Кількість у пачці",
+      "50 шт"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-54-wpf-sheet",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 54 WPF Wet and Dry — водостійкі листи 230 × 280 мм, пачка 10 шт",
+   "description": "Водостійкий шліфувальний папір Sandwox 54 WPF Wet and Dry для вологого та сухого шліфування. Зерно карбіду кремнію нанесене на гнучкий водонепроникний папір, забезпечує рівномірну фінішну обробку. Для шліфування пластиків, композитів і лакофарбових матеріалів. Розмір аркуша 230 × 280 мм.",
+   "price_eur": 3.8462,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P320",
+     "price_eur": 3.8462
+    },
+    {
+     "label": "P800",
+     "price_eur": 3.8462
+    },
+    {
+     "label": "P1000",
+     "price_eur": 3.8462
+    },
+    {
+     "label": "P1500",
+     "price_eur": 3.8462
+    },
+    {
+     "label": "P2000",
+     "price_eur": 3.8462
+    },
+    {
+     "label": "P2500",
+     "price_eur": 5.7692
+    }
+   ],
+   "price_note": "Ціна за пачку 10 шт; залежить від обраної зернистості.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-54-wpf-sheet.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "sheet",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-54-wpf-sheet-2.webp?v=20261202a",
+    "img/p/sandwox-54-wpf-sheet-3.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "54 WPF Wet and Dry"
+     ],
+     [
+      "Розмір аркуша",
+      "230 × 280 мм"
+     ],
+     [
+      "Основа",
+      "водостійкий папір"
+     ],
+     [
+      "Матеріал абразиву",
+      "карбід кремнію"
+     ],
+     [
+      "Колір",
+      "чорний"
+     ],
+     [
+      "Кількість у пачці",
+      "10 шт"
+     ],
+     [
+      "Шліфування",
+      "вологе та сухе"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-285-sponge",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 285 — шліфувальна губка, пачка 10 шт",
+   "description": "Шліфувальна губка Sandwox 285 на поролоні із зерном оксиду алюмінію, для видалення подряпин і зниження ризику перед ґрунтуванням і фарбуванням. Підходить для ручного шліфування профільних поверхонь і важкодоступних ділянок неправильної форми. Має мінімальний ризик прошліфування, низьке засмічення завдяки 3D-структурі та повторює складний рельєф поверхні.",
+   "price_eur": 6.7308,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P400–600 (super fine)",
+     "price_eur": 6.7308
+    },
+    {
+     "label": "P800–1000 (ultra fine)",
+     "price_eur": 6.7308
+    }
+   ],
+   "price_note": "Ціна за пачку 10 шт.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-285-sponge.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "sheet",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-285-sponge-2.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "285"
+     ],
+     [
+      "Основа",
+      "поролон"
+     ],
+     [
+      "Матеріал абразиву",
+      "оксид алюмінію"
+     ],
+     [
+      "Колір",
+      "пурпурний"
+     ],
+     [
+      "Кількість у пачці",
+      "10 шт"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-132-speedfix-roll-25m",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 132 SPEEDFIX — шліф-шкурка на папері, рулон 115 мм × 25 м",
+   "description": "Шліф-шкурка Sandwox 132 SPEEDFIX у рулоні 115 мм × 25 м на латексному папері із зерном оксиду алюмінію. Економічно вигідний абразив для шліфування та фінішної обробки алюмінію, вуглецевої сталі, деревини, композитів, а також ґрунтовки, фарби, герметиків і лаків. Відкрите насипання зменшує забивання абразиву пилом.",
+   "price_eur": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P40",
+     "price_eur": null
+    },
+    {
+     "label": "P60",
+     "price_eur": null
+    },
+    {
+     "label": "P80",
+     "price_eur": null
+    },
+    {
+     "label": "P100",
+     "price_eur": null
+    },
+    {
+     "label": "P120",
+     "price_eur": null
+    },
+    {
+     "label": "P150",
+     "price_eur": null
+    },
+    {
+     "label": "P180",
+     "price_eur": null
+    },
+    {
+     "label": "P240",
+     "price_eur": null
+    },
+    {
+     "label": "P320",
+     "price_eur": null
+    },
+    {
+     "label": "P400",
+     "price_eur": null
+    },
+    {
+     "label": "P500",
+     "price_eur": null
+    },
+    {
+     "label": "P600",
+     "price_eur": null
+    },
+    {
+     "label": "P800",
+     "price_eur": null
+    }
+   ],
+   "price_note": "Ціну за рулон 25 м уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-132-speedfix-roll-25m.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "roll",
+   "variant_title": "Зернистість",
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "132 SPEEDFIX"
+     ],
+     [
+      "Розмір",
+      "115 мм × 25 м"
+     ],
+     [
+      "Основа",
+      "латексний папір"
+     ],
+     [
+      "Матеріал абразиву",
+      "оксид алюмінію"
+     ],
+     [
+      "Колір",
+      "зелений"
+     ],
+     [
+      "У пачці",
+      "1 рулон, 25 м"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-58-gold-roll-25m",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 58 Gold Line — шліф-шкурка на поролоні, рулон 115 мм × 25 м",
+   "description": "Шліф-шкурка Sandwox 58 Gold Line у рулоні 115 мм × 25 м на латексному папері з поролоном і зерном оксиду алюмінію. Має збільшений термін служби та всі необхідні градації для етапів авторемонту. Для шліфування металу, твердих матеріалів (наповнювач, шпаклівка), фарби та деревини.",
+   "price_eur": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P80",
+     "price_eur": null
+    },
+    {
+     "label": "P120",
+     "price_eur": null
+    },
+    {
+     "label": "P150",
+     "price_eur": null
+    },
+    {
+     "label": "P180",
+     "price_eur": null
+    },
+    {
+     "label": "P240",
+     "price_eur": null
+    },
+    {
+     "label": "P320",
+     "price_eur": null
+    },
+    {
+     "label": "P400",
+     "price_eur": null
+    },
+    {
+     "label": "P600",
+     "price_eur": null
+    },
+    {
+     "label": "P800",
+     "price_eur": null
+    }
+   ],
+   "price_note": "Ціну за рулон 25 м уточнюйте.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-58-gold-roll-25m.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "roll",
+   "variant_title": "Зернистість",
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "58 Gold Line"
+     ],
+     [
+      "Розмір",
+      "115 мм × 25 м"
+     ],
+     [
+      "Основа",
+      "латексний папір і поролон"
+     ],
+     [
+      "Матеріал абразиву",
+      "оксид алюмінію"
+     ],
+     [
+      "Колір",
+      "золотий"
+     ],
+     [
+      "У пачці",
+      "1 рулон, 25 м"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
+  },
+  {
+   "id": "sandwox-298-scuff-roll-10m",
+   "category": "sandwox",
+   "category_name": "Абразиви SANDWOX",
+   "name": "Sandwox 298 Scuff — повсть шліфувальна, рулон 115 мм × 10 м",
+   "description": "Шліфувальна повсть Sandwox 298 Premium Scuff на нетканій основі з відкритим насипанням, рулон 115 мм × 10 м. Добре працює на профільованій поверхні. Для матування важкодоступних місць, нових деталей і заводських ґрунтовок та створення основи під наступний шар лаку. P360 — оксид алюмінію, P1500 — карбід кремнію.",
+   "price_eur": 31.0385,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "P360 (червоний)",
+     "price_eur": 31.0385
+    },
+    {
+     "label": "P1500 (сірий)",
+     "price_eur": 31.0385
+    }
+   ],
+   "price_note": "Ціна за пачку 1 рулон, 10 м.",
+   "price_uah_original": null,
+   "source": [],
+   "photo": "img/p/sandwox-298-scuff-roll-10m.webp?v=20261202a",
+   "photo_is_placeholder": false,
+   "photo_source": "фото виробника Sandwox, білий фон",
+   "in_stock": "Наявність уточнюйте",
+   "flag": null,
+   "brand": "Sandwox",
+   "sub": "roll",
+   "variant_title": "Зернистість",
+   "photos_extra": [
+    "img/p/sandwox-298-scuff-roll-10m-2.webp?v=20261202a",
+    "img/p/sandwox-298-scuff-roll-10m-3.webp?v=20261202a"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Бренд",
+      "Sandwox"
+     ],
+     [
+      "Серія",
+      "298 Premium Scuff"
+     ],
+     [
+      "Розмір",
+      "115 мм × 10 м"
+     ],
+     [
+      "Основа",
+      "повсть (нетканий матеріал)"
+     ],
+     [
+      "Матеріал абразиву",
+      "P360 — оксид алюмінію; P1500 — карбід кремнію"
+     ],
+     [
+      "Колір",
+      "P360 — червоний; P1500 — сірий"
+     ],
+     [
+      "У пачці",
+      "1 рулон, 10 м"
+     ],
+     [
+      "Термін зберігання",
+      "5 років"
+     ]
+    ],
+    "src": "За даними виробника Sandwox."
+   },
+   "intake": "2026-12-02",
+   "price_set_at": "2026-12-02T14:40:00+02:00",
+   "category_set_at": "2026-12-02T14:40:00+02:00"
   }
  ],
  "tiktok": {
