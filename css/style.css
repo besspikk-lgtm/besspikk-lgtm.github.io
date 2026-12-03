@@ -2313,3 +2313,26 @@ body.prem .hdr,.hdr{position:relative;top:auto}
   .ctile:hover,.prem .chip[data-cat]:hover{transform:none}
   .ctile--hi::after,.prem .chip--hi::after{animation:none}
 }
+
+/* 03.12.2026 (Alex): у плитках розділів замість іконки — фото першого товару, білий заокруглений квадрат */
+.ctile .cic.cic--ph,
+.prem .chip[data-cat] .cic.cic--ph{
+  background:#fff;
+  color:inherit;
+  box-shadow:0 1px 2px rgba(0,0,0,.1);
+  padding:6px;
+  overflow:hidden;
+}
+.ctile .cic.cic--ph{width:64px;height:64px;border-radius:18px}
+.ctile .cic.cic--ph img,
+.prem .chip[data-cat] .cic.cic--ph img{
+  display:block;width:100%;height:100%;object-fit:contain;pointer-events:none
+}
+.ctile .cic.cic--it.cic--ph{background:#fff}
+@media (max-width:899px){
+  .prem .chip[data-cat] .cic.cic--ph,
+  .prem .chip[data-cat="palinal"] .cic.cic--ph{
+    width:68px;height:68px;border-radius:18px;padding:6px;background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.1)
+  }
+}

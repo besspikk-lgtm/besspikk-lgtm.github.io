@@ -640,7 +640,51 @@
   };
   // 23.10.2026: PALINAL — прапор Італії (SVG, без емодзі)
   var IT_FLAG = function (n) { return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" aria-hidden="true" focusable="false"><defs><clipPath id="itfc"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/></clipPath></defs><g clip-path="url(#itfc)"><rect x="2.5" y="5.5" width="6.34" height="13" fill="#009246"/><rect x="8.83" y="5.5" width="6.34" height="13" fill="#fff"/><rect x="15.16" y="5.5" width="6.34" height="13" fill="#CE2B37"/></g><rect x="2.5" y="5.5" width="19" height="13" rx="2.2" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".6"/></svg>'; };
-  function catIc(id, sz) { return '<span class="cic' + (id === 'palinal' ? ' cic--it' : '') + '">' + (id === 'palinal' ? IT_FLAG(sz || 20) : svgI(CAT_IC[id] || CAT_IC.all, sz || 20)) + '</span>'; }
+  /* 03.12.2026 (Alex): порядок товарів у розділі — один для сітки і для фото в плитці (pin, порядок з адмінки, наявність, дорожчі, позначки; «Хіт сезону» першим) */
+  function sectionOrder(list, catId, badges) {
+    var arr = list.slice(), idx = {};
+    arr.forEach(function (p, i) { idx[p.id] = i; });
+    var ordA = ORD[catId] || [], ordI = {};
+    ordA.forEach(function (id, i) { if (ordI[id] == null) ordI[id] = i; });
+    var pin = function (p) { return Number(p.pin) > 0 ? Number(p.pin) : 0; };
+    var oos = function (p) { return /немає/i.test(p.in_stock || '') ? 1 : 0; };
+    var pr = function (p) { return hasPrice(p) ? toUah(p.price_eur) : null; };
+    arr.sort(function (a, b) {
+      var qa = pin(a), qb = pin(b);
+      if (qa || qb) { if (!qa) return 1; if (!qb) return -1; if (qa !== qb) return qa - qb; }
+      var oa = ordI[a.id], ob = ordI[b.id];
+      if (oa != null || ob != null) { if (oa == null) return 1; if (ob == null) return -1; return oa - ob; }
+      if (oos(a) !== oos(b)) return oos(a) - oos(b);
+      var x = pr(a), y = pr(b);
+      if (x == null && y == null) return idx[a.id] - idx[b.id];
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (y - x) || idx[a.id] - idx[b.id];
+    });
+    if (badges) {
+      var pos = {}; arr.forEach(function (p, i) { pos[p.id] = i; });
+      var bdg = function (p) { var t = promoTags(p); return !t.length ? 2 : t.indexOf('Хіт сезону') >= 0 ? 0 : 1; };
+      arr.sort(function (a, b) { return bdg(a) - bdg(b) || pos[a.id] - pos[b.id]; });
+    }
+    return arr;
+  }
+  function firstInSection(catId) {
+    var list;
+    if (!catId || catId === 'all') return null;
+    if (catId === 'sale') list = PRODUCTS.filter(isSale);
+    else if (catId === 'new') list = PRODUCTS.filter(isNew);
+    else if (catId === 'excl') list = PRODUCTS.filter(isExcl);
+    else if (catId === 'fav') list = favList().map(function (id) { return byId[id]; }).filter(Boolean);
+    else list = PRODUCTS.filter(function (p) { return inCatX(p, catId); });
+    return sectionOrder(list, catId, true)[0] || null;
+  }
+  function catMark(id, sz) {
+    var p = firstInSection(id), src = p && p.photo;
+    if (!src || src === PLACEHOLDER || p.photo_is_placeholder) return catIc(id, sz);
+    var th = thumbOf(src), img = th || src;
+    return '<span class="cic cic--ph"><img src="' + esc(img) + '" alt="" width="68" height="68" loading="lazy" decoding="async"></span>';
+  }
+    function catIc(id, sz) { return '<span class="cic' + (id === 'palinal' ? ' cic--it' : '') + '">' + (id === 'palinal' ? IT_FLAG(sz || 20) : svgI(CAT_IC[id] || CAT_IC.all, sz || 20)) + '</span>'; }
   var CAT_LABEL = { sale: 'Акції', 'new': 'Новинки', excl: 'Ексклюзив', fav: 'Вибране' };
   function catLabel(id) { return CAT_LABEL[id] || (id === 'all' ? '' : catById[id] ? catById[id].name : id); }
   function countWord(n) { var a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'товар' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'товари' : 'товарів'); }
@@ -656,7 +700,7 @@
   function renderHomeCats() {
     var el = $('#cattiles'); if (!el) return;
     el.querySelector('.ctiles').innerHTML = CATS.filter(catTileVisible).map(function (c) {
-      return '<li><a class="ctile' + (c.count ? '' : ' is-empty') + (c.id === 'partners' ? ' ctile--hi' : '') + '" href="#/c/' + c.id + '" data-cat-tile="' + c.id + '" data-cat="' + c.id + '">' + catIc(c.id, 30) +
+      return '<li><a class="ctile' + (c.count ? '' : ' is-empty') + (c.id === 'partners' ? ' ctile--hi' : '') + '" href="#/c/' + c.id + '" data-cat-tile="' + c.id + '" data-cat="' + c.id + '">' + catMark(c.id, 30) +
         '<span class="ctile__t"><b>' + esc(c.name) + '</b>' + (c.count ? '' : '<small>Незабаром</small>') + '</span>' +
         '<span class="ctile__n" aria-label="' + esc(c.count ? countWord(c.count) : 'Незабаром') + '">' + (c.count || '0') + '</span>' +
         '<span class="ctile__go" aria-hidden="true">' + svgI('<path d="M9 6l6 6-6 6"/>', 16) + '</span></a></li>';
@@ -761,7 +805,7 @@
     }).join('');
     // 04.10: у мобільній сітці категорій без «Акцій» і «Новинок» (акції — вкладка нижнього меню й банер; у бічному меню на ПК лишаються)
     $('#chips').innerHTML = items.filter(function (c) { return c.id !== 'sale' && c.id !== 'new'; }).map(function (c) {
-      return '<a class="chip' + (c.count ? '' : ' is-empty') + (c.id === 'partners' ? ' chip--hi' : '') + '" role="tab" href="' + (c.id === 'all' ? '#/' : '#/c/' + c.id) + '" data-cat="' + c.id + '">' + catIc(c.id, 28) + '<span class="chip__nm">' + nm(c, true) + '</span><small aria-label="' + esc(c.count ? countWord(c.count) : 'Незабаром') + '">' + (c.count || '0') + '</small></a>';
+      return '<a class="chip' + (c.count ? '' : ' is-empty') + (c.id === 'partners' ? ' chip--hi' : '') + '" role="tab" href="' + (c.id === 'all' ? '#/' : '#/c/' + c.id) + '" data-cat="' + c.id + '">' + catMark(c.id, 28) + '<span class="chip__nm">' + nm(c, true) + '</span><small aria-label="' + esc(c.count ? countWord(c.count) : 'Незабаром') + '">' + (c.count || '0') + '</small></a>';
     }).join('');
     renderHomeCats();
   }
@@ -794,11 +838,7 @@
     } else if (state.sort === 'na') {
       list.sort(function (a, b) { return oos(a) - oos(b) || a.name.localeCompare(b.name, 'uk'); });
     } else if (state.cat !== 'all') { // 04.10: у всіх розділах — від найдорожчого до найдешевшого (раніше лише фарбопульти)
-      list.forEach(function (p, i) { p._i = i; });
-      var ordA = ORD[state.cat] || [], ordI = {}; ordA.forEach(function (id, i) { if (ordI[id] == null) ordI[id] = i; }); // 16.10: порядок з адмінки — спершу
-      var pin = function (p) { return Number(p.pin) > 0 ? Number(p.pin) : 0; }; // 17.10.2026: pin у products.json — товар «у самому верху» розділу/типу (pin 1 — перший), решта порядку без змін
-      list.sort(function (a, b) { var qa = pin(a), qb = pin(b); if (qa || qb) { if (!qa) return 1; if (!qb) return -1; if (qa !== qb) return qa - qb; } var oa = ordI[a.id], ob = ordI[b.id]; if (oa != null || ob != null) { if (oa == null) return 1; if (ob == null) return -1; return oa - ob; } if (oos(a) !== oos(b)) return oos(a) - oos(b); var x = pr(a), y = pr(b); if (x == null && y == null) return a._i - b._i; if (x == null) return 1; if (y == null) return -1; return (y - x) || a._i - b._i; });
-      if (!state.q) { list.forEach(function (p, i) { p._i = i; }); var bdg = function (p) { var t = promoTags(p); return !t.length ? 2 : t.indexOf('Хіт сезону') >= 0 ? 0 : 1; }; list.sort(function (a, b) { return bdg(a) - bdg(b) || a._i - b._i; }); } // 24.10: товари з позначками — першими (Хіт сезону найперше)
+      list = sectionOrder(list, state.cat, !state.q); // 03.12.2026: спільний порядок із фото в плитці розділу (pin, порядок адмінки, наявність, ціна, позначки)
     } else {
       list.forEach(function (p, i) { p._i = i; });
       list.sort(function (a, b) { return oos(a) - oos(b) || order[a.category] - order[b.category] || a._i - b._i; });
