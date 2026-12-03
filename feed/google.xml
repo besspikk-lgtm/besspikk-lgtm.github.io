@@ -4,7 +4,7 @@
     <title>Alex_bes — фарбопульти Meiji, PALINAL та матеріали для малярів</title>
     <link>https://alexbes.com.ua/</link>
     <description>Каталог Alex_bes, Чернівці: фарбопульти, автоемалі PALINAL, абразиви, полірування та аксесуари для малярів.</description>
-    <lastBuildDate>Wed, 02 Dec 2026 13:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 08:05:00 +0000</lastBuildDate>
     <item>
       <g:id>palinal-coverall-hydropal120-l</g:id>
       <g:item_group_id>palinal-coverall-hydropal120</g:item_group_id>
@@ -755,7 +755,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Фарбопульти/пістолети</g:product_type>
+      <g:product_type>PPS система</g:product_type>
     </item>
     <item>
       <g:id>meiji-nozzle</g:id>
@@ -6334,7 +6334,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
-      <g:product_type>Фарбопульти/пістолети</g:product_type>
+      <g:product_type>PPS система</g:product_type>
     </item>
     <item>
       <g:id>barpicar-pps-system-400-ml-125-mkr</g:id>
@@ -6350,7 +6350,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
-      <g:product_type>Фарбопульти/пістолети</g:product_type>
+      <g:product_type>PPS система</g:product_type>
     </item>
     <item>
       <g:id>barpicar-pps-system-600-ml-125-mkr</g:id>
@@ -6366,7 +6366,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
-      <g:product_type>Фарбопульти/пістолети</g:product_type>
+      <g:product_type>PPS система</g:product_type>
     </item>
     <item>
       <g:id>barpicar-pps-system-800-ml-190-mkr</g:id>
@@ -6382,7 +6382,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
-      <g:product_type>Фарбопульти/пістолети</g:product_type>
+      <g:product_type>PPS система</g:product_type>
     </item>
     <item>
       <g:id>tuba-regulator-gauge-steel</g:id>
