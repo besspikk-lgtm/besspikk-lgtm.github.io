@@ -481,7 +481,7 @@ function ordCardHTML(o, rec) {
   return '<li class="myord__c"><div class="myord__h"><span>' + esc(fmtDt(ms)) + '</span><span class="myord__no">№' + esc(rec.id.slice(-6)) + '</span><span class="myord__st myord__st--' + st + '">' + svgI(ORD_IC[st], 14) + '<span>' + ORD_ST[st] + '</span></span></div>' +
     '<p class="myord__hint">' + ORD_HINT[st] + '</p>' +
     '<ul class="myord__it">' + it.map((x) => '<li><span>' + esc(x.name || x.id || '') + (x.variant ? ' <i>(' + esc(x.variant) + ')</i>' : '') + '</span><span>' + (parseInt(x.qty, 10) || 1) + '\u00a0шт' + (typeof x.price_uah === 'number' ? ' × ' + grn(x.price_uah) : ' · ціну уточнити') + '</span></li>').join('') + '</ul>' +
-    (meta.discountAmount ? '<div class="myord__d"><span>Знижка ' + (meta.discountPct || '') + '% ' + esc(meta.discountLabel || (meta.promoCode ? ('за промокодом ' + meta.promoCode) : 'персональна')) + '</span><b>\u2212' + grn(meta.discountAmount) + '</b></div>' : '') +
+    (meta.discountAmount ? '<div class="myord__d"><span>Знижка ' + (meta.discountPct || '') + '% ' + esc(meta.discountLabel || (meta.promoCode ? ('за промокодом ' + meta.promoCode) : 'персональна')) + '</span><b>\u2212' + grn(meta.discountAmount) + '</b></div>' + (meta.discountGuns > 0 ? '<p class="myord__n">На фарбопульти знижка не діє</p>' : '') : '') +
     (typeof o.total_uah === 'number' ? '<div class="myord__t"><span>Разом</span><b>' + grn(o.total_uah) + '</b></div>' : '') + '</li>';
 }
 function myOrdersHTML() {

@@ -90,8 +90,9 @@ function totalHTML(o) {
   if (tot == null && !ask) return '';
   const m = acctOf(o);
   const dlab = m && (m.discountLabel || (m.promoCode ? ('за промокодом ' + m.promoCode) : (m.discountKind === 'client' ? 'персональна' : '')));
+  const gunN = m && m.discountGuns > 0 ? '<div class="ocard__disc ocard__disc--n">На фарбопульти знижка не діє</div>' : '';
   const disc = m && typeof m.discountAmount === 'number' && m.discountAmount > 0
-    ? '<div class="ocard__disc">' + (m.uid ? 'Зареєстрований покупець. ' : '') + 'Сума без знижки: ' + grn(m.totalBeforeDiscount) + ' · <b>Знижка ' + esc(String(m.discountPct || '')) + '% ' + esc(dlab || 'персональна') + ': −' + grn(m.discountAmount) + '</b></div>'
+    ? '<div class="ocard__disc">' + (m.uid ? 'Зареєстрований покупець. ' : '') + 'Сума без знижки: ' + grn(m.totalBeforeDiscount) + ' · <b>Знижка ' + esc(String(m.discountPct || '')) + '% ' + esc(dlab || 'персональна') + ': −' + grn(m.discountAmount) + '</b></div>' + gunN
     : (m && m.uid ? '<div class="ocard__disc ocard__disc--n">Зареєстрований покупець (без знижки)</div>' : '');
   return disc + '<div class="ocard__tot">Разом: <b>' + (tot != null ? grn(tot) : '—') + '</b>' +
     (ask ? ' <span class="muted small">+ ' + ask + ' ' + (ask === 1 ? 'позиція' : ask < 5 ? 'позиції' : 'позицій') + ' — ціну уточнити</span>' : '') + '</div>';

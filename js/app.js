@@ -1999,7 +1999,8 @@
      (адмінка й бот його розпізнають і не показують як товар).
      02.11.2026: автоматичну «5% за реєстрацію» прибрано. Діє лише:
        1) персональна знижка клієнта (адмінка → «Клієнти» → картка → products/_discs, ключ p+телефон);
-       2) промокод (products/_cfg.codes). Не сумуються — береться більша. */
+       2) промокод (products/_cfg.codes). Не сумуються — береться більша.
+     03.12.2026 (Alex): відсоток рахується лише з товарів поза розділом «Фарбопульти/пістолети» (категорія guns). */
   var acct = null, MYORD = 'alexbes_myorders_', CLIENT_DISCS = {}, phoneDiscT = 0;
   function myOrders(uid) { var a = load(MYORD + uid, []); return Array.isArray(a) ? a : []; }
   function normPhoneUA_d(p) {
@@ -2017,32 +2018,53 @@
   }
   /* 16.10.2026: промокоди (адмінка -> products/_cfg). Код — SHA-256 (h), перевірка в браузері. */
   var PCODE_KEY = 'alexbes_pcode';
+  var DISC_GUNS_NOTE = 'На фарбопульти знижка не діє'; // 03.12.2026 (Alex): промокод і персональна знижка — на все, крім розділу «Фарбопульти/пістолети»
   function codeNow() {
     var c = load(PCODE_KEY, null); if (!c || !c.h) return null;
     var d = (SETTINGS.codes || []).filter(function (x) { return x && x.h === c.h && !x.off && (!x.until || x.until > Date.now()); })[0];
     return d && d.pct >= 1 && d.pct <= 90 ? { code: c.code, pct: d.pct | 0, until: d.until || 0 } : null;
   }
-  function discInfo(sum) {
-    if (!(sum > 0)) return null;
+  function discExempt(p) { return !!(p && inCatX(p, 'guns')); } // категорія guns після оверрайду Firestore; PPS/аксесуари в інших розділах — зі знижкою
+  function cartDiscParts(lines) {
+    var sum = 0, guns = 0, ask = 0;
+    (lines || cart).forEach(function (l) {
+      var p = byId[l.id], up = unitPrice(p, l.vi), qty = Math.max(1, Math.min(9999, l.qty | 0));
+      if (up == null) { ask++; return; }
+      var line = toUah(up) * qty;
+      sum += line;
+      if (discExempt(p)) guns += line;
+    });
+    return { sum: sum, guns: guns, eligible: Math.max(0, sum - guns), ask: ask };
+  }
+  function discInfo(parts) {
+    if (!parts) parts = cartDiscParts();
+    if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
     var cl = clientDiscNow() || 0, pc = codeNow(), pct = Math.max(cl, pc ? pc.pct : 0);
     if (!pct) return null;
     var byCode = !!(pc && pc.pct > cl);
+    var base = Math.max(0, parts.eligible != null ? parts.eligible : parts.sum || 0);
     return {
       pct: pct,
-      amount: Math.floor(sum * pct / 100),
+      amount: Math.floor(base * pct / 100),
       code: byCode ? pc.code : '',
       label: byCode ? ('за промокодом ' + pc.code) : 'персональна',
-      kind: byCode ? 'promo' : 'client'
+      kind: byCode ? 'promo' : 'client',
+      base: base,
+      guns: parts.guns || 0,
+      sum: parts.sum || 0
     };
   }
-  function discAmt(sum) { var d = discInfo(sum); return d ? d.amount : 0; }
-  function acctMeta(sum) {
-    var d = discInfo(sum);
+  function discAmt(parts) { var d = discInfo(parts); return d ? d.amount : 0; }
+  function acctMeta(parts) {
+    if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
+    var d = discInfo(parts);
     if ((!acct || !acct.uid) && !d) return null;
     var m = { id: '_acct', uid: acct && acct.uid ? String(acct.uid).slice(0, 128) : '' };
-    if (d) {
+    if (d && d.amount > 0) {
+      var sum = parts && parts.sum != null ? parts.sum : d.sum;
       m.discountPct = d.pct; m.discountAmount = d.amount; m.totalBeforeDiscount = sum; m.total = sum - d.amount;
       m.discountLabel = String(d.label || '').slice(0, 80); m.discountKind = d.kind || '';
+      m.discountBase = d.base; m.discountGuns = d.guns || 0;
       if (d.code) m.promoCode = String(d.code).slice(0, 40);
     }
     return m;
@@ -2061,7 +2083,7 @@
       if (!c) { save(PCODE_KEY, null); pcodeMsg = 'Промокод «' + code + '» недійсний або його термін минув'; }
       else pcodeMsg = '';
       renderCart();
-      if (c) toast('Промокод застосовано: \u2212' + c.pct + '%');
+      if (c) { var gp = cartDiscParts(); toast(gp.guns && !gp.eligible ? 'Промокод прийнято. ' + DISC_GUNS_NOTE : 'Промокод застосовано: \u2212' + c.pct + '%'); }
     }).catch(function () { pcodeMsg = 'Не вдалося перевірити промокод у цьому браузері'; renderCart(); });
   }
   var pcodeMsg = '';
@@ -2092,7 +2114,7 @@
     });
     var json = JSON.stringify(items);
     while (json.length > 14500 && items.length > 1) { items.pop(); json = JSON.stringify(items); } // ліміт правил — решта є в text
-    var meta = acctMeta(sum);
+    var meta = acctMeta(cartDiscParts());
     var pay = payOf();
     // Правила Firestore не дозволяють окремого поля payment у orders/* — пишемо в службовий _acct (як ch) і в text.
     if (pay) {
@@ -2287,9 +2309,9 @@
       else { ask++; lines.push((i + 1) + '. ' + nm + ' — ' + l.qty + ' шт — ціну уточнити'); }
     });
     lines.push('');
-    var di = discInfo(sum), dsc = di ? di.amount : 0;
-    if (dsc) lines.push('Сума: ' + fmtUah(sum), 'Знижка ' + di.pct + '% ' + di.label + ': −' + fmtUah(dsc), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
-    else lines.push('Разом: ' + fmtUah(sum) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
+    var di = discInfo(cartDiscParts()), dsc = di ? di.amount : 0;
+    if (dsc) lines.push('Сума: ' + fmtUah(sum), 'Знижка ' + di.pct + '% ' + di.label + ': −' + fmtUah(dsc) + (di.guns ? ' (на фарбопульти не діє)' : ''), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
+    else { lines.push('Разом: ' + fmtUah(sum) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : '')); if (di && di.guns) lines.push(DISC_GUNS_NOTE); }
     var gf = giftOf(sum - dsc); if (gf && gf.ok) lines.push('+ ' + gf.txt + ' (замовлення від ' + fmtUah(gf.min) + ')');
     var f = form;
     if (f.name) lines.push("Ім'я: " + f.name);
@@ -2319,7 +2341,7 @@
       '<div class="cgift__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(g.pct) + '"><span style="width:' + g.pct.toFixed(1) + '%"></span></div></div></div>';
   }
   function cdiscHTML(sum, ask) {
-    var nb = function (n) { return fmtUah(n).replace(/ /g, '\u00a0'); }, di = discInfo(sum), d = di ? di.amount : 0;
+    var nb = function (n) { return fmtUah(n).replace(/ /g, '\u00a0'); }, parts = cartDiscParts(), di = discInfo(parts), d = di ? di.amount : 0;
     var pc = load(PCODE_KEY, null), pcOn = codeNow();
     var pcode = (SETTINGS.codes || []).some(function (x) { return x && !x.off; }) || pc ? '<form class="pcode" data-pcode novalidate><label class="sr-only" for="pcode-in">Промокод</label>' +
       '<input id="pcode-in" name="pcode" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="Промокод" value="' + esc(pcOn ? pcOn.code : '') + '">' +
@@ -2327,10 +2349,12 @@
       (pcodeMsg ? '<p class="pcode__m" role="alert">' + esc(pcodeMsg) + '</p>' : pcOn && di && di.kind === 'client' ? '<p class="pcode__m">Персональна знижка більша — діє вона (знижки не сумуються)</p>' : '') + '</form>' : '';
     var askT = ask ? ' <span class="muted small">(+ ' + ask + ' поз. на уточненні)</span>' : '';
     var gift = cgiftHTML(sum - d);
+    var gunN = (di && di.guns > 0) ? '<p class="cdisc__n">' + esc(DISC_GUNS_NOTE) + '</p>' : '';
     if (d) return gift + pcode + '<div class="ctotal ctotal--sub"><span>Сума</span><b>' + nb(sum) + '</b></div>' +
       '<div class="cdisc"><span>' + I_TAG + 'Знижка ' + di.pct + '% ' + esc(di.label) + '</span><b>\u2212' + nb(d) + '</b></div>' +
+      gunN +
       '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum - d) + '</b></div>';
-    return gift + pcode + '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum) + '</b></div>';
+    return gift + pcode + gunN + '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum) + '</b></div>';
   }
   // 23.10.2026: маска +380 XX XXX XX XX (порожнє поле лишається порожнім)
   function maskPhone(v) {
@@ -3258,10 +3282,13 @@
     var text = [(quick.tg ? 'Замовлення з сайту ' + CONFIG.siteName + (quick.wa ? ' (WhatsApp)' : ' (Telegram)') : QUICK_MARK + ' (в один клік) з сайту ' + CONFIG.siteName), '',
       '1. ' + L.name + ' — ' + quick.qty + ' шт' + (L.up != null ? ' × ' + uahTxt(L.up) + ' = ' + fmtUah(L.sum) : ' — ціну уточнити'),
       '', "Ім'я: " + name, 'Телефон: ' + phone, '', 'Передзвоніть, будь ласка, для підтвердження.'].join('\n');
-    var qsum = L.sum != null ? L.sum : 0, qm = acctMeta(qsum);
+    var qsum = L.sum != null ? L.sum : 0;
+    var qparts = { sum: qsum, eligible: discExempt(p) ? 0 : qsum, guns: discExempt(p) ? qsum : 0 };
+    var qm = acctMeta(qparts);
     if (quick.tg) { qm = qm || { id: '_acct', uid: '' }; qm.ch = quick.wa ? 'whatsapp' : 'telegram-personal'; text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Підтвердіть, будь ласка, замовлення.'); }
     var qit = qm ? [it, qm] : [it];
-    if (qm && qm.discountAmount) { qsum = qm.total; text += '\n\nЗнижка ' + qm.discountPct + '% ' + (qm.discountLabel || (qm.promoCode ? 'за промокодом ' + qm.promoCode : 'персональна')) + ': −' + fmtUah(qm.discountAmount) + '. Разом зі знижкою: ' + fmtUah(qsum); }
+    if (qm && qm.discountAmount) { qsum = qm.total; text += '\n\nЗнижка ' + qm.discountPct + '% ' + (qm.discountLabel || (qm.promoCode ? 'за промокодом ' + qm.promoCode : 'персональна')) + (qm.discountGuns ? ' (на фарбопульти не діє)' : '') + ': −' + fmtUah(qm.discountAmount) + '. Разом зі знижкою: ' + fmtUah(qsum); }
+    else if (discInfo(qparts) && discExempt(p)) { text += '\n\n' + DISC_GUNS_NOTE; }
     var data = { v: 1, items: JSON.stringify(qit), count: 1, total_uah: Math.min(1e9, qsum), ask: L.up != null ? 0 : 1,
       text: clipS(text, 6000), name: name, phone: phone, note: quick.wa ? 'WhatsApp' : quick.tg ? 'Telegram особисто' : QUICK_MARK + ' (в один клік)' };
     var id = genOrderId(), btn = $('#qkform .qk__go');

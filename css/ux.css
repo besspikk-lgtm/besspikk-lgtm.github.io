@@ -171,3 +171,4 @@ html.fs-on,html.fs-on body{overflow:hidden}
 .pcode input:focus{outline:none;border-color:var(--yellow,#ffd500)}
 .pcode button{height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--yellow,#ffd500);background:transparent;color:var(--yellow,#ffd500);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pcode__m{flex-basis:100%;margin:0;font-size:13px;opacity:.8}
+.cdisc__n{margin:0 0 8px;padding:0 2px;font-size:13px;line-height:1.35;color:var(--muted);font-weight:600}
