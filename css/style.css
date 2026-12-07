@@ -1896,25 +1896,46 @@ body.prem .hdr,.hdr{position:relative;top:auto}
 .prem .side li a[data-cat="new"] .cic{color:#6fdc95}
 
 
-/* 18.11.2026: «Вибір дня» на головній під кнопкою консультації — одна картка, світломузика (обертове RGB-кільце + м’яке пульсування) */
-.potd{max-width:640px;margin:6px auto 22px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.potd[hidden]{display:none}
-.potd__ttl{margin:0;width:100%;text-align:center;line-height:0}
-.potd__ttl img{display:block;width:min(500px,100%);height:auto;margin:0 auto}
-.potd__glow{position:relative;width:min(300px,100%);isolation:isolate}
-.potd__halo{position:absolute;inset:-8px;border-radius:calc(var(--radius) + 12px);overflow:hidden;pointer-events:none;z-index:0;filter:blur(14px);opacity:.55;animation:potd-pulse 2.2s ease-in-out infinite;will-change:opacity}
-.potd__halo::before{content:"";position:absolute;inset:-45%;background:conic-gradient(#ff0048,#ffee00,#00f07a,#00b4ff,#8a2be2,#ff00b8,#ff0048);animation:potd-spin 3s linear infinite;will-change:transform}
-.potd__ring{position:relative;z-index:1;border-radius:calc(var(--radius) + 4px);padding:3px;overflow:hidden}
-.potd__spin{position:absolute;inset:-50%;z-index:0;pointer-events:none;background:conic-gradient(#ff0048,#ffee00,#00f07a,#00b4ff,#8a2be2,#ff00b8,#ff0048);animation:potd-spin 3s linear infinite;will-change:transform}
-.potd__list{position:relative;z-index:1;list-style:none;margin:0;padding:0}
-.potd__list > .card{width:100%}
-@keyframes potd-spin{to{transform:rotate(360deg)}}
-@keyframes potd-pulse{50%{opacity:.28}}
-@media (prefers-reduced-motion:reduce){
-  .potd__spin,.potd__halo::before{animation:none}
-  .potd__halo{animation:none;opacity:.5}
+/* 07.12.2026: «Часто замовляють» на головній під кнопкою консультації — горизонтальна стрічка (scroll-snap, peek, стрілки на десктопі) */
+.hits{position:relative;margin:10px 0 26px;color:var(--text)}
+.hits[hidden]{display:none}
+.hits__shell{display:block}
+.hits__hd{margin:0 0 14px}
+.hits__kicker{display:block;margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hits__hd h2{margin:0;font-size:24px;font-weight:700;letter-spacing:.01em;line-height:1.15}
+.hits__lead{margin:8px 0 0;max-width:28ch;font-size:13.5px;line-height:1.45;color:var(--muted);font-weight:500}
+.hits__stage{position:relative}
+.hits__track{list-style:none;margin:0 -16px;padding:4px 16px 18px;display:flex;gap:12px;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:16px;
+  scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.hits__track::-webkit-scrollbar{display:none}
+.hits__track > .card{flex:0 0 min(236px,62vw);scroll-snap-align:start;min-width:0}
+.hits__track > .card:last-child{scroll-snap-align:end}
+.hits__nav{display:none}
+.hits__btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;cursor:pointer;
+  color:var(--text);background:rgba(10,28,66,.88);box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,215,0,.4);
+  border-radius:50%;transition:background .15s,color .15s,box-shadow .15s,opacity .15s,visibility .15s}
+.hits__btn:hover{background:var(--surface2);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,215,0,.7)}
+.hits__btn:disabled{opacity:.35;cursor:default}
+.hits__btn[hidden]{display:none}
+.hits__btn svg{display:block}
+@media (min-width:900px){
+  .hits{margin:12px 0 32px}
+  .hits__shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+  .hits__hd{margin:12px 0 0;position:sticky;top:24px}
+  .hits__hd h2{font-size:32px;letter-spacing:-.01em}
+  .hits__track{margin:0;padding:4px 8px 16px;gap:16px;scroll-padding-inline:8px}
+  .hits__track > .card{flex-basis:232px}
+  .hits__nav{display:block;position:absolute;inset:0;pointer-events:none;z-index:3}
+  .hits__btn{pointer-events:auto;position:absolute;top:42%}
+  .hits__btn--prev{left:-8px}
+  .hits__btn--next{right:-8px}
 }
-@media (max-width:760px){.potd{margin:4px auto 18px}.potd__ttl img{width:min(420px,100%)}}
+@media (max-width:899px){
+  /* мобільний: лише свайп; стрілки ховаємо, край наступної картки видно (62vw + padding) */
+  .hits__nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hits__track{scroll-snap-type:none}}
 
 .cattiles{margin:4px 0 30px}
 .cattiles[hidden]{display:none}
