@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-07",
  "currency": "EUR",
  "eur_rate_uah": 51.5,
  "categories": [
@@ -3373,13 +3373,43 @@
    "price_label": null,
    "variants": [
     {
-     "label": "комплект 1 л",
+     "label": "Комплект 1 л · стандартний 293.R020",
      "price_eur": 54,
      "photo": "img/p/pal-223-ultra.webp?v=20261017g"
     },
     {
-     "label": "комплект 5 л",
+     "label": "Комплект 1 л · швидкий 293.R010",
+     "price_eur": 54,
+     "photo": "img/p/pal-223-ultra.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · повільний 293.R030",
+     "price_eur": 54,
+     "photo": "img/p/pal-223-ultra.webp?v=20261017g"
+    },
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": null,
+     "photo": "img/p/pal-223-ultra.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · стандартний 293.R020",
      "price_eur": 237.6,
+     "photo": "img/v/pal-223-ultra-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · швидкий 293.R010",
+     "price_eur": 237.6,
+     "photo": "img/v/pal-223-ultra-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · повільний 293.R030",
+     "price_eur": 237.6,
+     "photo": "img/v/pal-223-ultra-5l.webp?v=20261017g"
+    },
+    {
+     "label": "5 л без затверджувача",
+     "price_eur": null,
      "photo": "img/v/pal-223-ultra-5l.webp?v=20261017g"
     }
    ],
@@ -3462,7 +3492,26 @@
     "img/v/pal-223-ultra-5l.webp?v=20261017g"
    ],
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>293.R010 — швидкий, 293.R020 — стандартний, 293.R030 — повільний</dd></div><div><dt>Розчинник</dt><dd>без розчинника</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-223-ultra-0\" id=\"mx-pal-223-ultra-0-w\" checked><label for=\"mx-pal-223-ultra-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-223-ultra-0\" id=\"mx-pal-223-ultra-0-v\"><label for=\"mx-pal-223-ultra-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 0</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>150</td></tr><tr><td>250</td><td>125</td><td>375</td></tr><tr><td>500</td><td>250</td><td>750</td></tr><tr><td>1000</td><td>500</td><td>1500</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 0</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>150</td></tr><tr><td>250</td><td>125</td><td>375</td></tr><tr><td>500</td><td>250</td><td>750</td></tr><tr><td>1000</td><td>500</td><td>1500</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>1,5 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм</dd></div><div><dt>Тиск</dt><dd>4 бар (стандарт) · 1,8–2,2 бар (HVLP/LVLP)</dd></div><div><dt>Шари</dt><dd>2</dd></div><div><dt>Між шарами</dt><dd>5 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>5 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-223ULTRA.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D111, 01/2026</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-12-07T11:00:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Об’єм",
+     "o": [
+      "1 л",
+      "5 л"
+     ]
+    },
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 293.R020",
+      "швидкий · 293.R010",
+      "повільний · 293.R030",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, без розчинника."
   },
   {
    "id": "pal-223-shine",
@@ -3474,13 +3523,43 @@
    "price_label": null,
    "variants": [
     {
-     "label": "комплект 1 л",
+     "label": "Комплект 1 л · стандартний 293.HS20",
      "price_eur": 54,
      "photo": "img/p/pal-223-shine.webp?v=20261017g"
     },
     {
-     "label": "комплект 5 л",
+     "label": "Комплект 1 л · швидкий 293.HS10",
+     "price_eur": 54,
+     "photo": "img/p/pal-223-shine.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · повільний 293.HS30",
+     "price_eur": 54,
+     "photo": "img/p/pal-223-shine.webp?v=20261017g"
+    },
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": null,
+     "photo": "img/p/pal-223-shine.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · стандартний 293.HS20",
      "price_eur": 237.6,
+     "photo": "img/v/pal-223-shine-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · швидкий 293.HS10",
+     "price_eur": 237.6,
+     "photo": "img/v/pal-223-shine-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · повільний 293.HS30",
+     "price_eur": 237.6,
+     "photo": "img/v/pal-223-shine-5l.webp?v=20261017g"
+    },
+    {
+     "label": "5 л без затверджувача",
+     "price_eur": null,
      "photo": "img/v/pal-223-shine-5l.webp?v=20261017g"
     }
    ],
@@ -3573,7 +3652,26 @@
     "pal-223-shine-5l"
    ],
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>293.HS10 — швидкий, 293.HS20 — стандартний, 293.HS30 — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-223-shine-0\" id=\"mx-pal-223-shine-0-w\" checked><label for=\"mx-pal-223-shine-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-223-shine-0\" id=\"mx-pal-223-shine-0-v\"><label for=\"mx-pal-223-shine-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>1,5 год</dd></div><div><dt>В’язкість</dt><dd>20 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,8–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>½ + 1</dd></div><div><dt>Між шарами</dt><dd>5 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>5 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-223SHINE.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D90, 07/2020</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Об’єм",
+     "o": [
+      "1 л",
+      "5 л"
+     ]
+    },
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 293.HS20",
+      "швидкий · 293.HS10",
+      "повільний · 293.HS30",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, розчинник 0–5 % (з 293.HS10 — до 10 %)."
   },
   {
    "id": "pal-223-flash-new",
@@ -3585,13 +3683,43 @@
    "price_label": null,
    "variants": [
     {
-     "label": "комплект 1 л",
+     "label": "Комплект 1 л · стандартний 293.HS20",
      "price_eur": 50.98,
      "photo": "img/p/pal-223-flash-new.webp?v=20261017g"
     },
     {
-     "label": "комплект 5 л",
+     "label": "Комплект 1 л · швидкий 293.HS10",
+     "price_eur": 50.98,
+     "photo": "img/p/pal-223-flash-new.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · повільний 293.HS30",
+     "price_eur": 50.98,
+     "photo": "img/p/pal-223-flash-new.webp?v=20261017g"
+    },
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": null,
+     "photo": "img/p/pal-223-flash-new.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · стандартний 293.HS20",
      "price_eur": 226.8,
+     "photo": "img/v/pal-223-flash-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · швидкий 293.HS10",
+     "price_eur": 226.8,
+     "photo": "img/v/pal-223-flash-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · повільний 293.HS30",
+     "price_eur": 226.8,
+     "photo": "img/v/pal-223-flash-5l.webp?v=20261017g"
+    },
+    {
+     "label": "5 л без затверджувача",
+     "price_eur": null,
      "photo": "img/v/pal-223-flash-5l.webp?v=20261017g"
     }
    ],
@@ -3682,7 +3810,26 @@
     "pal-223-flash-5l"
    ],
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>293.HS10 — швидкий, 293.HS20 — стандартний, 293.HS30 — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-223-flash-new-0\" id=\"mx-pal-223-flash-new-0-w\" checked><label for=\"mx-pal-223-flash-new-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-223-flash-new-0\" id=\"mx-pal-223-flash-new-0-v\"><label for=\"mx-pal-223-flash-new-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>5</td><td>155</td></tr><tr><td>250</td><td>125</td><td>12,5</td><td>387,5</td></tr><tr><td>500</td><td>250</td><td>25</td><td>775</td></tr><tr><td>1000</td><td>500</td><td>50</td><td>1550</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>5</td><td>155</td></tr><tr><td>250</td><td>125</td><td>12,5</td><td>387,5</td></tr><tr><td>500</td><td>250</td><td>25</td><td>775</td></tr><tr><td>1000</td><td>500</td><td>50</td><td>1550</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>2 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,8–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>½ + 1</dd></div><div><dt>Між шарами</dt><dd>5 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>5 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-223FLASH-NEW.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS 223FLASH_NEW</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Об’єм",
+     "o": [
+      "1 л",
+      "5 л"
+     ]
+    },
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 293.HS20",
+      "швидкий · 293.HS10",
+      "повільний · 293.HS30",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, обов’язково 5 % розчинника (з 293.HS10 — 5–10 %)."
   },
   {
    "id": "pal-223-speed",
@@ -3691,8 +3838,25 @@
    "name": "Palinal 223 SPEED — лак",
    "description": "Акриловий лак Palinal 223 SPEED.",
    "price_eur": 50.98,
-   "price_label": "комплект",
-   "variants": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "Комплект · стандартний 293.SP25",
+     "price_eur": 50.98
+    },
+    {
+     "label": "Комплект · швидкий 293.SP01",
+     "price_eur": 50.98
+    },
+    {
+     "label": "Комплект · повільний 293.SP35",
+     "price_eur": 50.98
+    },
+    {
+     "label": "Без затверджувача",
+     "price_eur": null
+    }
+   ],
    "price_note": "Ціна за прайсом Palinal, дійсним з 01.12.2026",
    "price_uah_original": null,
    "source": [
@@ -3767,7 +3931,19 @@
    },
    "sub": "lak",
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>293.SP01 — швидкий, 293.SP25 — стандартний, 293.SP35 — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-223-speed-0\" id=\"mx-pal-223-speed-0-w\" checked><label for=\"mx-pal-223-speed-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-223-speed-0\" id=\"mx-pal-223-speed-0-v\"><label for=\"mx-pal-223-speed-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>1 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,8–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>½ + 1</dd></div><div><dt>Між шарами</dt><dd>5 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>5 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-223SPEED.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D84, 11/2020</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 293.SP25",
+      "швидкий · 293.SP01",
+      "повільний · 293.SP35",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, розчинник 0–5 %."
   },
   {
    "id": "pal-223-us90",
@@ -3776,8 +3952,25 @@
    "name": "Palinal 223 US 90 — лак",
    "description": "Двокомпонентний акриловий лак Palinal 223.US90.",
    "price_eur": 38.88,
-   "price_label": "комплект",
-   "variants": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "Комплект · стандартний 993.MS",
+     "price_eur": 38.88
+    },
+    {
+     "label": "Комплект · швидкий 993.FAST",
+     "price_eur": 38.88
+    },
+    {
+     "label": "Комплект · повільний 993.SL0W",
+     "price_eur": 38.88
+    },
+    {
+     "label": "Без затверджувача",
+     "price_eur": null
+    }
+   ],
    "price_note": "Ціна за прайсом Palinal, дійсним з 01.12.2026",
    "price_uah_original": null,
    "source": [
@@ -3849,7 +4042,19 @@
    },
    "sub": "lak",
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>993.MS — стандартний, 993.FAST — швидкий, 993.SL0W — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-223-us90-0\" id=\"mx-pal-223-us90-0-w\" checked><label for=\"mx-pal-223-us90-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-223-us90-0\" id=\"mx-pal-223-us90-0-v\"><label for=\"mx-pal-223-us90-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 0–5</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>0–5</td><td>150–155</td></tr><tr><td>250</td><td>125</td><td>0–12,5</td><td>375–387,5</td></tr><tr><td>500</td><td>250</td><td>0–25</td><td>750–775</td></tr><tr><td>1000</td><td>500</td><td>0–50</td><td>1500–1550</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>3 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 2 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>2–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>½ + 1</dd></div><div><dt>Між шарами</dt><dd>10 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>10 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-223.US90.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D106, 07/2020</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 993.MS",
+      "швидкий · 993.FAST",
+      "повільний · 993.SL0W",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, розчинник 0–5 %."
   },
   {
    "id": "pal-923-smart",
@@ -3861,13 +4066,53 @@
    "price_label": null,
    "variants": [
     {
-     "label": "комплект 1 л",
+     "label": "Комплект 1 л · стандартний 993.MS",
      "price_eur": 24.25,
      "photo": "img/p/pal-923-smart.webp?v=20261017g"
     },
     {
-     "label": "комплект 5 л",
+     "label": "Комплект 1 л · швидкий 993.FAST",
+     "price_eur": 24.25,
+     "photo": "img/p/pal-923-smart.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · повільний 993.SL0W",
+     "price_eur": 24.25,
+     "photo": "img/p/pal-923-smart.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · універсальний 999.HS98",
+     "price_eur": 24.25,
+     "photo": "img/p/pal-923-smart.webp?v=20261017g"
+    },
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": null,
+     "photo": "img/p/pal-923-smart.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · стандартний 993.MS",
      "price_eur": 110.78,
+     "photo": "img/v/pal-923-smart-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · швидкий 993.FAST",
+     "price_eur": 110.78,
+     "photo": "img/v/pal-923-smart-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · повільний 993.SL0W",
+     "price_eur": 110.78,
+     "photo": "img/v/pal-923-smart-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · універсальний 999.HS98",
+     "price_eur": 110.78,
+     "photo": "img/v/pal-923-smart-5l.webp?v=20261017g"
+    },
+    {
+     "label": "5 л без затверджувача",
+     "price_eur": null,
      "photo": "img/v/pal-923-smart-5l.webp?v=20261017g"
     }
    ],
@@ -3946,7 +4191,27 @@
     "pal-923-smart-5l"
    ],
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>993.MS — стандартний, 993.FAST — швидкий, 993.SL0W — повільний; 999.HS98 — універсальний</dd></div><div><dt>Розчинник</dt><dd>у ТДС розчинник не вказано</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-923-smart-0\" id=\"mx-pal-923-smart-0-w\" checked><label for=\"mx-pal-923-smart-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-923-smart-0\" id=\"mx-pal-923-smart-0-v\"><label for=\"mx-pal-923-smart-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : —</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>150</td></tr><tr><td>250</td><td>125</td><td>375</td></tr><tr><td>500</td><td>250</td><td>750</td></tr><tr><td>1000</td><td>500</td><td>1500</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : —</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>150</td></tr><tr><td>250</td><td>125</td><td>375</td></tr><tr><td>500</td><td>250</td><td>750</td></tr><tr><td>1000</td><td>500</td><td>1500</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>4 год</dd></div><div><dt>В’язкість</dt><dd>17 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,7–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>2 повні шари</dd></div><div><dt>Між шарами</dt><dd>5–10 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>5–10 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-923SMART.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>ТДС Palinal 923SMART (PDF, RU, palinal.ru) ↗</a> <span>· TDS D84, 04/2019</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Об’єм",
+     "o": [
+      "1 л",
+      "5 л"
+     ]
+    },
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 993.MS",
+      "швидкий · 993.FAST",
+      "повільний · 993.SL0W",
+      "універсальний · 999.HS98",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом, без розчинника."
   },
   {
    "id": "pal-923-as90",
@@ -3958,13 +4223,43 @@
    "price_label": null,
    "variants": [
     {
-     "label": "комплект 1 л",
+     "label": "Комплект 1 л · стандартний 993.MS",
      "price_eur": 35.53,
      "photo": "img/p/pal-923-as90.webp?v=20261017g"
     },
     {
-     "label": "комплект 5 л",
+     "label": "Комплект 1 л · швидкий 993.FAST",
+     "price_eur": 35.53,
+     "photo": "img/p/pal-923-as90.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 1 л · повільний 993.SL0W",
+     "price_eur": 35.53,
+     "photo": "img/p/pal-923-as90.webp?v=20261017g"
+    },
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": null,
+     "photo": "img/p/pal-923-as90.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · стандартний 993.MS",
      "price_eur": 169.6,
+     "photo": "img/v/pal-923-as90-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · швидкий 993.FAST",
+     "price_eur": 169.6,
+     "photo": "img/v/pal-923-as90-5l.webp?v=20261017g"
+    },
+    {
+     "label": "Комплект 5 л · повільний 993.SL0W",
+     "price_eur": 169.6,
+     "photo": "img/v/pal-923-as90-5l.webp?v=20261017g"
+    },
+    {
+     "label": "5 л без затверджувача",
+     "price_eur": null,
      "photo": "img/v/pal-923-as90-5l.webp?v=20261017g"
     }
    ],
@@ -4056,7 +4351,26 @@
     "pal-923-as90-5l"
    ],
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>993.MS — стандартний, 993.FAST — швидкий, 993.SL0W — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-923-as90-0\" id=\"mx-pal-923-as90-0-w\" checked><label for=\"mx-pal-923-as90-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-923-as90-0\" id=\"mx-pal-923-as90-0-v\"><label for=\"mx-pal-923-as90-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 10</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>10</td><td>160</td></tr><tr><td>250</td><td>125</td><td>25</td><td>400</td></tr><tr><td>500</td><td>250</td><td>50</td><td>800</td></tr><tr><td>1000</td><td>500</td><td>100</td><td>1600</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 10</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>10</td><td>160</td></tr><tr><td>250</td><td>125</td><td>25</td><td>400</td></tr><tr><td>500</td><td>250</td><td>50</td><td>800</td></tr><tr><td>1000</td><td>500</td><td>100</td><td>1600</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>4 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,7–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>½ + 1</dd></div><div><dt>Між шарами</dt><dd>10 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>10 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-923.AS90.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D105, 10/2021</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Об’єм",
+     "o": [
+      "1 л",
+      "5 л"
+     ]
+    },
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 993.MS",
+      "швидкий · 993.FAST",
+      "повільний · 993.SL0W",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом + 10 % розчинника."
   },
   {
    "id": "pal-923-hs90",
@@ -4065,8 +4379,25 @@
    "name": "Palinal 923 HS 90 — лак",
    "description": "Акриловий HS-лак Palinal 923.HS90.",
    "price_eur": 35.53,
-   "price_label": "комплект",
-   "variants": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "Комплект · стандартний 993.MS",
+     "price_eur": 35.53
+    },
+    {
+     "label": "Комплект · швидкий 993.FAST",
+     "price_eur": 35.53
+    },
+    {
+     "label": "Комплект · повільний 993.SL0W",
+     "price_eur": 35.53
+    },
+    {
+     "label": "Без затверджувача",
+     "price_eur": null
+    }
+   ],
    "price_note": "Ціна за прайсом Palinal, дійсним з 01.12.2026",
    "price_uah_original": null,
    "source": [
@@ -4136,7 +4467,19 @@
    },
    "sub": "lak",
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>993.FAST — швидкий (рекомендований при 20 °C), 993.MS — стандартний, 993.SL0W — повільний</dd></div><div><dt>Розчинник</dt><dd>075.0015 — швидкий, 075.0020 — стандартний, 075.0030 — повільний, 075.0040 — дуже повільний (понад 35 °C)</dd></div></dl><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-923-hs90-0\" id=\"mx-pal-923-hs90-0-w\" checked><label for=\"mx-pal-923-hs90-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-923-hs90-0\" id=\"mx-pal-923-hs90-0-v\"><label for=\"mx-pal-923-hs90-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 50 : 20</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>50</td><td>20</td><td>170</td></tr><tr><td>250</td><td>125</td><td>50</td><td>425</td></tr><tr><td>500</td><td>250</td><td>100</td><td>850</td></tr><tr><td>1000</td><td>500</td><td>200</td><td>1700</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 50 : 20</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>50</td><td>20</td><td>170</td></tr><tr><td>250</td><td>125</td><td>50</td><td>425</td></tr><tr><td>500</td><td>250</td><td>100</td><td>850</td></tr><tr><td>1000</td><td>500</td><td>200</td><td>1700</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>2 год</dd></div><div><dt>В’язкість</dt><dd>17 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (RP)</dd></div><div><dt>Тиск</dt><dd>1,7–2,2 бар (RP)</dd></div><div><dt>Шари</dt><dd>2 (перший ≈80 %, другий повний)</dd></div><div><dt>Між шарами</dt><dd>15 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>20 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-923.HS90.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>ТДС Palinal 923.HS90 (PDF, RU, копія дилера) ↗</a><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Затверджувач",
+     "o": [
+      "стандартний · 993.MS",
+      "швидкий · 993.FAST",
+      "повільний · 993.SL0W",
+      "Без затверджувача"
+     ]
+    }
+   ],
+   "hardener_note": "Пропорція 2:1 за об’ємом + 20 % розчинника."
   },
   {
    "id": "pal-923-mat5",
@@ -4145,8 +4488,21 @@
    "name": "Palinal 923 MAT5 — матовий лак",
    "description": "Матовий лак Palinal 923 (мат 5).",
    "price_eur": 32.4,
-   "price_label": "1 л",
-   "variants": null,
+   "price_label": null,
+   "variants": [
+    {
+     "label": "1 л без затверджувача",
+     "price_eur": 32.4
+    },
+    {
+     "label": "1 л · стандартний 293.HS20",
+     "price_eur": null
+    },
+    {
+     "label": "1 л · повільний 293.HS30",
+     "price_eur": null
+    }
+   ],
    "price_note": "Ціна за прайсом Palinal, дійсним з 01.12.2026",
    "price_uah_original": null,
    "source": [
@@ -4217,7 +4573,18 @@
    },
    "sub": "lak",
    "mix_html": "<details class=\"tds mix\" open><summary><svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v3M5 21h14l-1.5-9h-11z\"/><path d=\"M8 12V8h8v4\"/></svg> Як розводити за вагою та об’ємом</summary><div class=\"mix__in\"><dl class=\"mix__codes\"><div><dt>Затверджувач</dt><dd>293.HS20 — стандартний (у таблиці ТДС також 293.HS30)</dd></div><div><dt>Розчинник</dt><dd>075.0020 — стандартний, 075.0030 — повільний, 075.0040 — дуже повільний</dd></div></dl><p class=\"mix__note\">Для чистого 923 MAT5 (≈2–3 од. глянцю). Суміші з лаком 223 для іншого глянцю — у таблиці A.1 ТДС (за вагою).</p><div class=\"mix__tabs\"><input type=\"radio\" name=\"mx-pal-923-mat5-0\" id=\"mx-pal-923-mat5-0-w\" checked><label for=\"mx-pal-923-mat5-0-w\">За вагою (г)</label><input type=\"radio\" name=\"mx-pal-923-mat5-0\" id=\"mx-pal-923-mat5-0-v\"><label for=\"mx-pal-923-mat5-0-v\">За об’ємом (мл)</label><div class=\"mix__panes\"><section class=\"mix__pane mix__pane--w\"><h4>За вагою</h4><p class=\"mix__ratio\">На 100 г: <b>100 : 15 : 50</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>г</th><th>Затверджувач,<br>г</th><th>Розчинник,<br>г</th><th>Разом,<br>г</th></tr><tr><td>100</td><td>15</td><td>50</td><td>165</td></tr><tr><td>250</td><td>37,5</td><td>125</td><td>412,5</td></tr><tr><td>500</td><td>75</td><td>250</td><td>825</td></tr><tr><td>1000</td><td>150</td><td>500</td><td>1650</td></tr></table><p class=\"mix__fine\">Грами — з таблиці змішування ТДС Palinal.</p></section><section class=\"mix__pane mix__pane--v\"><h4>За об’ємом</h4><p class=\"mix__ratio\">Об’ємні частини за ТДС: <b>100 : 15 : 40–50</b> (основа : затверджувач : розчинник)</p><table class=\"mix__tbl\"><tr><th>Основа,<br>мл</th><th>Затверджувач,<br>мл</th><th>Розчинник,<br>мл</th><th>Разом,<br>мл</th></tr><tr><td>100</td><td>15</td><td>40–50</td><td>155–165</td></tr><tr><td>250</td><td>37,5</td><td>100–125</td><td>387,5–412,5</td></tr><tr><td>500</td><td>75</td><td>200–250</td><td>775–825</td></tr><tr><td>1000</td><td>150</td><td>400–500</td><td>1550–1650</td></tr></table><p class=\"mix__fine\">Мілілітри — та сама пропорція ТДС за об’ємом. Об’єм не переводимо у вагу: густини ТДС не наводить.</p></section></div></div><dl class=\"tds__dl mix__app\"><div><dt>Життєздатність (20 °C)</dt><dd>2 год</dd></div><div><dt>В’язкість</dt><dd>18 ± 1 с DIN4</dd></div><div><dt>Дюза</dt><dd>1,2–1,3 мм (HVLP/LVLP, RP)</dd></div><div><dt>Тиск</dt><dd>2 бар</dd></div><div><dt>Шари</dt><dd>2</dd></div><div><dt>Між шарами</dt><dd>10 хв</dd></div><div><dt>Витримка перед сушінням</dt><dd>10 хв</dd></div></dl><p class=\"tds__src\">Джерело — технічний паспорт (ТДС) виробника: <a href=\"tds/palinal-923.MAT5.pdf\" target=\"_blank\" rel=\"noopener\" data-tds-link>Оригінал ТДС від виробника (PDF, EN) ↗</a> <span>· TDS D108, 12/2021</span><br><span>Значення за ТДС для стандартного нанесення; у разі розбіжностей діє оригінал.</span></p></div></details>",
-   "price_set_at": "2026-11-24T18:40:00+02:00"
+   "price_set_at": "2026-11-24T18:40:00+02:00",
+   "variant_axes": [
+    {
+     "t": "Затверджувач",
+     "o": [
+      "Без затверджувача",
+      "стандартний · 293.HS20",
+      "повільний · 293.HS30"
+     ]
+    }
+   ],
+   "hardener_note": "Чистий 923.MAT5: 100 г лаку + 15 г затверджувача 293.HS20 + 50 г розчинника 075.0030."
   },
   {
    "id": "pal-873-filler-51",

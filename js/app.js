@@ -557,7 +557,8 @@
   function pillHTML(p, cls) {
     if (!hasPrice(p)) return '<span class="pill pill--ask">Ціну уточнюйте</span>';
     // «від» лише коли ціни варіантів різні (08.10: однакова ціна для всіх кольорів — без «від»)
-    var from = p.variants && p.variants.length > 1 && new Set(p.variants.map(function (v) { return v && v.price_eur != null ? uah(v.price_eur) : '-'; })).size > 1 ? '<small>від</small>' : '';
+    var nums = (p.variants || []).filter(function (v) { return v && v.price_eur != null; }).map(function (v) { return uah(v.price_eur); });
+    var from = nums.length > 1 && new Set(nums).size > 1 ? '<small>від</small>' : '';
     var old = oldOf(p);
     var pill = '<span class="pill' + (old != null ? ' pill--sale' : '') + '">' + from + uah(p.price_eur) + '</span>';
     var till = p.promoUntil ? '<span class="puntil" title="Знижка діє до ' + untilTxt(p.promoUntil, true) + '">до ' + untilTxt(p.promoUntil) + '</span>' : '';
@@ -1916,15 +1917,16 @@
           var c = cur.slice(); c[ai] = oi; var on = cur[ai] === oi;
           return '<button type="button" class="var' + (on ? ' on' : '') + '" data-var="' + idxOf(c) + '" role="radio" aria-checked="' + on + '">' + esc(o) + '</button>';
         }).join('') + '</div>';
-      }).join('') + '<p class="vars__sel muted small">Обрано: ' + esc(uahText(p.variants[pmState.vi].label)) + (p.variants[pmState.vi].price_eur != null ? ' — ' + uah(p.variants[pmState.vi].price_eur) : '') + '</p>';
+      }).join('') + '<p class="vars__sel muted small">Обрано: ' + esc(uahText(p.variants[pmState.vi].label)) + (p.variants[pmState.vi].price_eur != null ? ' — ' + uah(p.variants[pmState.vi].price_eur) : ' — ціну уточнюйте') + '</p>' + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '');
     } else
     var vars = p.variants ? (vtl ? '<div class="vars__t">' + esc(vtl) + '</div>' : '') + '<div class="vars" role="radiogroup" aria-label="' + esc(vtl || 'Варіант') + '">' + p.variants.map(function (v, i) {
       var vpr = v.price_eur != null ? '<b>' + uah(v.price_eur) + (oldOf(v) != null ? ' <s class="var__old">' + uah(oldOf(v)) + '</s>' : '') + '</b>' : '';
       return '<button type="button" class="var' + (i === pmState.vi ? ' on' : '') + '" data-var="' + i + '" role="radio" aria-checked="' + (i === pmState.vi) + '">' + esc(uahText(v.label)) + vpr + '</button>';
-    }).join('') + '</div>' : '';
-    var pmOld = hasPrice(p) ? unitOld(p, pmState.vi) : null;
-    var price = hasPrice(p) ? '<span class="pill' + (pmOld != null ? ' pill--sale' : '') + '" style="font-size:22px;padding:7px 16px">' + uah(unitPrice(p, pmState.vi)) + (unitLabel(p, pmState.vi) ? ' <small>· ' + esc(uahText(unitLabel(p, pmState.vi))) + '</small>' : '') + '</span>' + oldHTML(pmOld, unitPrice(p, pmState.vi), 'pold--pm')
-      : '<span class="pill pill--ask" style="font-size:16px;padding:7px 16px">Ціну уточнюйте</span>' + (p.price_uah_original ? ' <span class="muted small">у пості: ' + esc(p.price_uah_original) + '</span>' : '');
+    }).join('') + '</div>' + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '') : '';
+    var upNow = unitPrice(p, pmState.vi);
+    var pmOld = upNow != null ? unitOld(p, pmState.vi) : null;
+    var price = upNow != null ? '<span class="pill' + (pmOld != null ? ' pill--sale' : '') + '" style="font-size:22px;padding:7px 16px">' + uah(upNow) + (unitLabel(p, pmState.vi) ? ' <small>· ' + esc(uahText(unitLabel(p, pmState.vi))) + '</small>' : '') + '</span>' + oldHTML(pmOld, upNow, 'pold--pm')
+      : '<span class="pill pill--ask" style="font-size:16px;padding:7px 16px">Ціну уточнюйте</span>' + (unitLabel(p, pmState.vi) ? ' <small class="muted">· ' + esc(uahText(unitLabel(p, pmState.vi))) + '</small>' : '') + (p.price_uah_original ? ' <span class="muted small">у пості: ' + esc(p.price_uah_original) + '</span>' : '');
     var src = (p.source || []).filter(function (u) { return /^https:\/\/t\.me\//.test(u); })[0];
     var tgAsk = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/alex_bes_shoping') + '&text=' + encodeURIComponent('Вітаю! Цікавить: ' + p.name + (hasPrice(p) ? '' : ' — яка ціна?'));
     $('#pm').innerHTML =
