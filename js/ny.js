@@ -201,11 +201,14 @@
   function setupBanner() {
     if (!nyb) return;
     var inn = nyb.querySelector('.nyb__in');
-    LIGHTS.forEach(function (p, i) {
+    /* 17.12.2026: Pixar-відео в банері — вогники, розставлені під попередню картинку, не малюємо */
+    var vid = nyb.querySelector('#nyb-vid');
+    if (!vid) LIGHTS.forEach(function (p, i) {
       var s = el('i', 'nyb__lt'); s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
       s.style.animationDelay = (-rnd(0, 1.8)).toFixed(2) + 's'; s.style.animationDuration = rnd(1.3, 2.4).toFixed(2) + 's';
       inn.appendChild(s);
     });
+    if (vid) setupVideo(vid);
     ecv = nyb.querySelector('.nyb__embers'); ectx = ecv.getContext('2d');
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bannerVisible = e[0].isIntersecting; }).observe(nyb);
     var frame = nyb.querySelector('.nyb__frame');
@@ -216,6 +219,27 @@
       burst(r.left + 10, r.top + r.height, 10, 'gold', 160); burst(r.right - 10, r.top + r.height, 10, 'fest', 160);
     });
   }
+  /* ---------- відео новорічного банера: inline на iPhone (без нативного повноекранного плеєра) ---------- */
+  function setupVideo(v) {
+    function lock() {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.controls = false; v.removeAttribute('controls');
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+      v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
+    }
+    lock();
+    v.addEventListener('webkitbeginfullscreen', function () { try { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (e) {} lock(); });
+    v.addEventListener('play', lock);
+    if (window.MutationObserver) new MutationObserver(function () { if (!v.hasAttribute('playsinline') || !v.hasAttribute('webkit-playsinline') || !v.muted || v.controls) lock(); }).observe(v, { attributes: true });
+    function sync() {
+      if (RM || document.hidden || nyb.hidden || !bannerVisible) { v.pause(); return; }
+      lock(); var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function () { setTimeout(sync, 0); }, { threshold: [0, .1] }).observe(nyb);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('hashchange', function () { setTimeout(sync, 50); });
+    sync();
+  }
+
   function sizeEmbers() {
     if (!ecv) return;
     var r = ecv.getBoundingClientRect();

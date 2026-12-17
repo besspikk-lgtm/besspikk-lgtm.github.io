@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217x';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217y';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -67,8 +67,8 @@
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><!-- GB-57: без зсуву макета, коли догружається латиниця -->
 <link rel="preload" href="img/banner-bodywork-poster.webp?v=20261125e" as="image" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261217x">
-<link rel="stylesheet" href="css/ny.css?v=20261217x">
+<link rel="stylesheet" href="css/ux.css?v=20261217y">
+<link rel="stylesheet" href="css/ny.css?v=20261217y">
 <link rel="stylesheet" href="css/reviews.css?v=2">
 <script src="/js/site-settings.js?v=7"></script>
 </head>
@@ -132,7 +132,14 @@
   <section class="nyb" id="nyb" aria-label="З Новим роком!">
     <div class="nyb__frame">
       <div class="nyb__in">
-        <img src="img/ny-banner.webp?v=20261217x" width="1280" height="720" alt="З Новим роком! Миру, добра та вдалих проєктів! — Alex_bes" decoding="async">
+        <!-- 17.12.2026 (Alex): живе Pixar-відео (3 динамічні кадри) замість статичної картинки; inline-атрибути проти повноекранного плеєра на iPhone — як у банера «Кузовні роботи» -->
+        <video class="nyb__vid" id="nyb-vid" width="1280" height="720" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="img/ny-banner-poster.webp?v=20261217y" aria-hidden="true" tabindex="-1">
+          <source src="img/ny-banner.mp4?v=20261217y" type="video/mp4">
+        </video>
+        <div class="nyb__greet">
+          <p class="nyb__greet-t">З Новим роком!</p>
+          <p class="nyb__greet-s"><i class="nyb__greet-bar" aria-hidden="true"></i><span>Миру, добра та вдалих проєктів!</span></p>
+        </div>
         <span class="nyb__gold" aria-hidden="true"></span>
         <span class="nyb__sheen" aria-hidden="true"></span>
       </div>
@@ -533,11 +540,11 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261217x"></script>
+<script defer src="data/products.js?v=20261217y"></script>
 <script defer src="js/media.js?v=2"></script>
-<script defer src="js/invoice.js?v=20261217x"></script>
-<script defer src="js/app.js?v=20261217x"></script>
-<script defer src="js/ny.js?v=20261217x"></script>
+<script defer src="js/invoice.js?v=20261217y"></script>
+<script defer src="js/app.js?v=20261217y"></script>
+<script defer src="js/ny.js?v=20261217y"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=18"></script>
 <script type="module" src="js/reviews.js?v=4"></script>
