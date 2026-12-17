@@ -188,7 +188,8 @@ function rowsNow() {
   // ім'я / телефон із замовлень, якщо профіль порожній
   orders.forEach((o) => { const a = acctOf(o); if (!a || !a.uid) return; const id = docIdCache[a.uid]; if (!id) return; const r = byId[id] || (byId[id] = { id, uid: a.uid, name: '', phone: '', email: '' }); if (!r.name && o.name) r.name = o.name; if (!r.phone && o.phone) r.phone = o.phone; });
   Object.keys(ledgers).forEach((id) => { if (!byId[id]) byId[id] = { id, uid: '', name: '', phone: '', email: '', unknown: true }; });
-  return Object.values(byId).map((r) => { const L = ledgers[r.id] || emptyL(); return Object.assign(r, bonusState(L), { L }); });
+  return Object.values(byId).map((r) => { const L = ledgers[r.id] || emptyL(); return Object.assign(r, bonusState(L), { L }); })
+    .filter((r) => !(r.unknown && !r.bal && !r.pend && !r.total && !r.L.h.length)); // порожній запис без профілю (напр. видалене тестове замовлення) — не показуємо
 }
 export function renderBonus() {
   const box = $('#bon-box'); if (!box) return;

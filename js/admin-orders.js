@@ -1,6 +1,6 @@
 /* Alex_bes — адмінка: «Замовлення» (orders/{id}) і «Статистика» (stats/{YYYY-MM-DD} + cart_events/{id} — що додають у кошик). Підключає js/admin.js. */
 import { authErr, esc, ADMIN_EMAIL } from './fb-common.js?v=2';
-import { bonusSync, bonusOrderHTML } from './admin-bonus.js?v=1'; // 17.12.2026 (GB-54): бонуси
+import { bonusSync, bonusOrderHTML } from './admin-bonus.js?v=2'; // 17.12.2026 (GB-54): бонуси
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
