@@ -24,7 +24,22 @@
     return !(q && q.value.trim());
   }
   function place(node, after) { if (node && after && after.nextSibling !== node) after.parentNode.insertBefore(node, after.nextSibling); return node || after; }
+  /* 17.12.2026 (t1343u/t1344u): перед перестановкою блоків ставимо відео на паузу (якщо грало), після — знову фіксуємо inline-атрибути; iOS може скинути playsinline, якщо вузол з відео, що грає, переміщують у DOM */
+  function nyVids() { return [document.getElementById('nyb-vid'), document.getElementById('bnr-vid')].filter(Boolean); }
+  function lockVid(v) {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.controls = false; v.removeAttribute('controls');
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+    v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
+  }
   function arrange() {
+    if (!main || !nyb) return;
+    var playing = nyVids().filter(function (v) { return !v.paused; });
+    playing.forEach(function (v) { v.pause(); });
+    arrangeInner();
+    nyVids().forEach(lockVid);
+    playing.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+  }
+  function arrangeInner() {
     if (!main || !nyb) return;
     if (isHome()) {
       var a = consult || main.firstElementChild;
