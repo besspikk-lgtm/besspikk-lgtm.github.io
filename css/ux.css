@@ -230,3 +230,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
 .cpayinv{margin:0 0 14px}
 .cpayinv__h{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--text)}
 .cdone .pay{margin-top:4px}
+
+/* 17.12.2026 (GB-57): назва товару й «Разом з цим купують» — посилання <a> замість <button> */
+a.card__name{text-decoration:none}
+a.rel__open{text-decoration:none;cursor:pointer}

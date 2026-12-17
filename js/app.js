@@ -948,7 +948,7 @@
       giftHTML(p, 'gift--card') +
       '<div class="card__body">' +
         '<span class="card__cat">' + esc(p.category_name) + (p.tds ? ' <span class="tdsb" title="Є технічні дані (ТДС)">ТДС</span>' : '') + (videosOf(p).length ? ' <span class="vidb" title="Є відео"><svg class="ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Відео</span>' : '') + '</span>' +
-        '<button class="card__name" type="button" data-open="' + p.id + '">' + esc(p.name) + '</button>' +
+        (seoHref(p) ? '<a class="card__name" href="' + seoHref(p) + '" data-open="' + p.id + '">' + esc(p.name) + '</a>' : '<button class="card__name" type="button" data-open="' + p.id + '">' + esc(p.name) + '</button>') + // 17.12.2026 (GB-57): справжнє посилання /p/<id>/ для пошуковиків, клік — як раніше (SPA)
         '<div class="card__foot">' + pillHTML(p) + stockHTML(p) +
         (!hasPrice(p) && p.price_uah_original ? '<span class="uah">у пості: ' + esc(p.price_uah_original) + '</span>' : '') +
         '</div>' +
@@ -2023,10 +2023,11 @@
     return '<section class="rel" aria-labelledby="rel-ttl"><p class="rel__ttl" id="rel-ttl"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg> Разом з цим купують</p>' +
       '<ul class="rel__list">' + list.map(function (x) {
         var pr = unitPrice(x, 0), po = unitOld(x, 0), lb = x.variants && x.variants.length > 1 ? unitLabel(x, 0) : '', pm = promoText(x);
-        return '<li class="rel__it"><button class="rel__open" type="button" data-open="' + esc(x.id) + '" aria-label="Відкрити: ' + esc(x.name) + '">' +
-          '<span class="rel__img"><img ' + mainImg(x, SZ_SM) + ' alt="" loading="lazy" decoding="async" width="200" height="200">' + (pm ? '<span class="rel__tag">' + esc(pm) + '</span>' : '') + '</span>' +
+        var sh = seoHref(x); // 17.12.2026 (GB-57): <a href="/p/<id>/"> замість <button>, alt з назвою
+        return '<li class="rel__it">' + (sh ? '<a class="rel__open" href="' + sh + '"' : '<button class="rel__open" type="button"') + ' data-open="' + esc(x.id) + '" aria-label="Відкрити: ' + esc(x.name) + '">' +
+          '<span class="rel__img"><img ' + mainImg(x, SZ_SM) + ' alt="' + esc(x.name) + '" loading="lazy" decoding="async" width="200" height="200">' + (pm ? '<span class="rel__tag">' + esc(pm) + '</span>' : '') + '</span>' +
           '<span class="rel__nm">' + esc(x.name) + '</span>' +
-          '<span class="rel__pr">' + (pr != null ? uah(pr) + (po != null ? ' <s class="rel__old">' + uah(po) + '</s>' : '') + (lb ? ' <small>· ' + esc(uahText(lb)) + '</small>' : '') : '<small>Ціну уточнюйте</small>') + '</span></button>' +
+          '<span class="rel__pr">' + (pr != null ? uah(pr) + (po != null ? ' <s class="rel__old">' + uah(po) + '</s>' : '') + (lb ? ' <small>· ' + esc(uahText(lb)) + '</small>' : '') : '<small>Ціну уточнюйте</small>') + '</span>' + (sh ? '</a>' : '</button>') +
           '<button class="rel__add" type="button" data-radd="' + esc(x.id) + '">В кошик</button></li>';
       }).join('') + '</ul></section>';
   }
@@ -3143,7 +3144,7 @@
     if (t.hasAttribute('data-map')) { track('карта', 'Як доїхати (Google Maps, ST Service)'); return; } // repair banner: link opens Google Maps in a new tab
     if (t.hasAttribute('data-consult')) { e.preventDefault(); consultEvent(); track('консультація', 'Отримати консультацію (форма)'); openConsult(); return; } // 17.12.2026: форма на сайті → orders/* → бот пише Alex; без «Старт» // 02.11.2026: бот ?start=consult — одразу сповіщає Alex
     if (t.hasAttribute('data-order')) { var op = byId[t.getAttribute('data-order')]; if (op) track('замовити/' + op.id, 'Замовити: ' + op.name); return; } // no preventDefault: link opens the bot as usual
-    if (t.hasAttribute('data-open')) { location.hash = '#/p/' + t.getAttribute('data-open'); return; }
+    if (t.hasAttribute('data-open')) { if (t.tagName === 'A') { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); } location.hash = '#/p/' + t.getAttribute('data-open'); return; } // GB-57: <a href="/p/<id>/"> відкриває картку в SPA; Ctrl/⌘-клік — статична сторінка
     if (t.hasAttribute('data-add')) {
       e.preventDefault(); e.stopPropagation();
       var p = byId[t.getAttribute('data-add')];
@@ -3274,6 +3275,9 @@
 
   /* ---------- Firebase bridge (js/fb.js is optional: if it never loads, everything above works from static data) ---------- */
   var BASE = {}; ALL_STATIC.forEach(function (p) { BASE[p.id] = p; });
+  // 17.12.2026 (GB-57): адреса статичної сторінки товару (лише ті, що в sitemap; партнерські/приховані — без посилання)
+  var NOSEO = { 'gun-mini-08': 1, 'pdr-hook': 1 };
+  function seoHref(p) { var b = p && BASE[p.id]; return b && b.category !== 'partners' && !b.hidden && !NOSEO[p.id] && !/vens/i.test(p.id + ' ' + (b.name || '')) ? '/p/' + encodeURIComponent(p.id) + '/' : ''; }
   var STATIC_ORDER = ALL_STATIC.slice(); // разом із прихованими за замовчуванням (адмінка може їх показати)
   var STATIC_IDX = {}; STATIC_ORDER.forEach(function (p, i) { STATIC_IDX[p.id] = i; });
   // promo з Firestore повністю замінює позначки каталогу (в т.ч. «Гаряча пропозиція»: код hot, порожньо = зняти). Полів, яких у документі немає, не затираємо. hidden — окремо, нижче.
