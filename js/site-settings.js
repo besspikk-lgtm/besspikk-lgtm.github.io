@@ -75,11 +75,13 @@
      Оголошення про реєстрацію/бонуси (як задане в адмінці зараз) показуємо як заклик зареєструватися:
      заголовок + один рядок підпису (лише те, що справді дає акаунт: кошик в акаунті на всіх пристроях) + кнопка,
      що відкриває наявне вікно «Реєстрація або вхід» (js/fb.js, [data-open-acct]); на сторінках без цього вікна — перехід на /?signup=1.
-     Інший текст оголошення з адмінки показуємо як є (без емодзі), у тому ж стилі. Закрити — хрестик, запам'ятовується в localStorage для цього тексту. */
+     Інший текст оголошення з адмінки показуємо як є (без емодзі), у тому ж стилі.
+     17.12.2026 (Alex): хрестика немає — смугу не можна закрити; вона показується всім, хто не ввійшов в акаунт (старі записи про закриття ігноруються),
+     і зникає лише після входу/реєстрації. */
   var NK = 'alexbes_notice_x2'; /* 17.12.2026: новий ключ — хто закрив попередню смугу, побачить нову */
   var IC_USER = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.7 3.9-5.6 7.4-5.6s6.5 1.9 7.4 5.6"/><path d="M19.5 3.2v4M17.5 5.2h4"/></svg>';
   var IC_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  var CSS = '#site-notice.sn{position:relative;background:linear-gradient(180deg,#ffe14d 0%,#ffd700 55%,#f5c800 100%);color:#08111f;border-bottom:1px solid rgba(8,17,31,.25);box-shadow:0 6px 18px rgba(0,0,0,.25);padding:11px 40px 12px 14px;text-align:left;font-weight:400;box-sizing:border-box}' +
+  var CSS = '#site-notice.sn{position:relative;background:linear-gradient(180deg,#ffe14d 0%,#ffd700 55%,#f5c800 100%);color:#08111f;border-bottom:1px solid rgba(8,17,31,.25);box-shadow:0 6px 18px rgba(0,0,0,.25);padding:11px 14px 12px 14px;text-align:left;font-weight:400;box-sizing:border-box}' +
     '#site-notice .sn__in{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}' +
     '#site-notice .sn__ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ffd700;background:#08111f;box-shadow:inset 0 0 0 1px rgba(255,215,0,.35)}' +
     '#site-notice .sn__tx{flex:1 1 auto;min-width:0}' +
@@ -90,7 +92,7 @@
     '#site-notice .sn__x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:rgba(8,17,31,.7);cursor:pointer;padding:0}' +
     '#site-notice .sn__x:hover{color:#08111f;background:rgba(8,17,31,.1)}' +
     '#site-notice .sn__plain{font-size:15.5px;line-height:1.35;font-weight:700;color:#08111f;white-space:pre-line}' +
-    '@media (max-width:699px){#site-notice.sn{padding:10px 34px 11px 12px}#site-notice .sn__in{flex-wrap:wrap;gap:8px 10px}#site-notice .sn__ic{width:38px;height:38px;border-radius:11px}#site-notice .sn__tx{flex:1 1 calc(100% - 48px)}#site-notice .sn__h{font-size:16.5px}#site-notice .sn__s{font-size:15px}#site-notice .sn__b{flex:1 1 100%;width:100%;min-height:44px;font-size:16px}}';
+    '@media (max-width:699px){#site-notice.sn{padding:10px 12px 11px 12px}#site-notice .sn__in{flex-wrap:wrap;gap:8px 10px}#site-notice .sn__ic{width:38px;height:38px;border-radius:11px}#site-notice .sn__tx{flex:1 1 calc(100% - 48px)}#site-notice .sn__h{font-size:16.5px}#site-notice .sn__s{font-size:15px}#site-notice .sn__b{flex:1 1 100%;width:100%;min-height:44px;font-size:16px}}';
   function clean(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{FFFD}\u{200D}]/gu, '').replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').trim(); }
   /* Смуга вставляється над усім вмістом уже після першого показу сторінки, і браузер (scroll anchoring)
      зсуває сторінку вниз рівно на її висоту — смуга опиняється над видимою частиною. Якщо відвідувач ще не гортав,
@@ -111,20 +113,18 @@
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function renderNotice(nb, raw) {
-    var key = raw, hidden = false;
-    try { hidden = localStorage.getItem(NK) === key; } catch (e) {}
-    if (hidden || loggedIn()) { nb.remove(); return; }
+    var key = raw;
+    if (loggedIn()) { nb.remove(); return; } /* 17.12.2026: закриття більше немає — збережені alexbes_notice_x / _x2 не враховуємо */
     if (!document.getElementById('site-notice-css')) { var st = document.createElement('style'); st.id = 'site-notice-css'; st.textContent = CSS; document.head.appendChild(st); }
     nb.className = 'sn'; nb.setAttribute('data-key', key);
     keepTop(nb);
     var signup = /реєстрац|бонус/i.test(raw);
-    var x = '<button type="button" class="sn__x" data-sn-x aria-label="Закрити оголошення">' + IC_X + '</button>';
     if (signup) {
       nb.innerHTML = '<div class="sn__in"><span class="sn__ic">' + IC_USER + '</span><span class="sn__tx"><b class="sn__h">Кожна покупка приносить бонуси</b>' +
         '<span class="sn__s">Зареєструйся зараз, купуй і обмінюй бонуси на знижки та товари.</span></span>' +
-        '<button type="button" class="sn__b" data-sn-signup>Зареєструватися</button></div>' + x;
+        '<button type="button" class="sn__b" data-sn-signup>Зареєструватися</button></div>';
     } else {
-      nb.innerHTML = '<div class="sn__in"><span class="sn__tx sn__plain">' + esc(clean(raw)) + '</span></div>' + x;
+      nb.innerHTML = '<div class="sn__in"><span class="sn__tx sn__plain">' + esc(clean(raw)) + '</span></div>';
     }
   }
   function openSignup() {
@@ -133,11 +133,10 @@
     location.href = '/?signup=1';
   }
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('#site-notice [data-sn-x], #site-notice [data-sn-signup]') : null;
+    var t = e.target && e.target.closest ? e.target.closest('#site-notice [data-sn-signup]') : null;
     if (!t) return;
     var nb = document.getElementById('site-notice');
-    if (t.hasAttribute('data-sn-x')) { try { localStorage.setItem(NK, nb.getAttribute('data-key') || ''); } catch (er) {} nb.remove(); }
-    else openSignup();
+    openSignup();
   });
   // вхід в акаунт після завантаження сторінки — смугу ховаємо
   try {

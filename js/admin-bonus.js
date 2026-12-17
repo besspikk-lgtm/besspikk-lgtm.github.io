@@ -56,7 +56,24 @@ function discPctOf(o, uid) {
   [o.phone, u && u.phone].forEach((ph) => { const k = 'p' + normPhone(ph); if (normPhone(ph) && discs[k] >= 1 && discs[k] <= 90) out.push(discs[k] | 0); });
   return out.length ? Math.max.apply(null, out) : RATE;
 }
-export function earnOf(o, uid) { const a = uid ? null : acctOf(o); return typeof o.total_uah === 'number' && o.total_uah > 0 ? Math.floor(o.total_uah * discPctOf(o, uid || (a && a.uid)) / 100) : 0; }
+// 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — максимум 3%; решта позицій — за ставкою клієнта.
+// Знижка й списані бонуси розподіляються на позиції поза guns (пропорційно). Підсумок масштабується до фактично сплаченої суми (total_uah).
+const GUN_MIN = 15000;
+const MIN_SPEND = 777;
+const CAT = {}; ((window.ALEXBES_DATA && window.ALEXBES_DATA.products) || []).forEach((p) => { CAT[p.id] = p; });
+function isGun(id) { const p = CAT[id]; return !!(p && (p.category === 'guns' || (Array.isArray(p.also_cats) && p.also_cats.includes('guns')))); }
+export function earnOf(o, uid) {
+  if (!(typeof o.total_uah === 'number' && o.total_uah > 0)) return 0;
+  const a = acctOf(o) || {}, rate = discPctOf(o, uid || a.uid), cap = Math.min(rate, RATE);
+  let items = []; try { items = (JSON.parse(o.items || '[]') || []).filter((x) => x && typeof x === 'object' && x.id !== '_acct'); } catch (e) { items = []; }
+  const rows = items.filter((x) => typeof x.price_uah === 'number' && x.price_uah > 0).map((x) => ({ line: x.price_uah * Math.max(1, parseInt(x.qty, 10) || 1), gun: isGun(x.id), cap: isGun(x.id) && x.price_uah >= GUN_MIN }));
+  const sum = rows.reduce((s, r) => s + r.line, 0);
+  if (!rows.length || sum <= 0) return Math.floor(o.total_uah * rate / 100);
+  const elig = rows.filter((r) => !r.gun).reduce((s, r) => s + r.line, 0), cut = Math.max(0, sum - o.total_uah);
+  let pts = 0;
+  rows.forEach((r) => { const paid = r.gun ? r.line : r.line - (elig > 0 ? cut * r.line / elig : 0); pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100; });
+  return Math.max(0, Math.floor(pts + 1e-9));
+}
 const normPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '0') d = '38' + d; if (d.length === 9) d = '380' + d; return d.length >= 9 ? d : ''; };
 
 /* ---------- вхідні дані ---------- */
@@ -122,16 +139,18 @@ async function syncOnce() {
       if (st === 'cancelled') { if (L.p[k]) delete L.p[k]; if (!L.d[k]) { L.d[k] = [0, 0, 'c']; } continue; }
       if (st === 'paid') {
         if (L.d[k]) continue;
-        const sEff = Math.min(r.s, L.b), e = r.e;
+        const lowBal = r.s > 0 && L.b < MIN_SPEND; // 17.12.2026 (Alex): списання лише від 777 бонусів на балансі
+        const sEff = lowBal ? 0 : Math.min(r.s, L.b), e = r.e;
         L.b = L.b - sEff + e; L.e += e;
         if (sEff) L.h.push([now, no, -sEff, 's', '']);
         if (e) L.h.push([now, no, e, 'e', '']);
         L.d[k] = [e, sEff, '']; delete L.p[k]; L.t = now;
-        if (sEff < r.s) toast('Замовлення №' + no + ': заявлено списання ' + r.s + ' бонусів, на балансі було ' + sEff + ' — списано ' + sEff);
+        if (lowBal) toast('Замовлення №' + no + ': заявлено списання ' + r.s + ' бонусів, але на балансі ' + L.b + ' (менше ' + MIN_SPEND + ') — не списано');
+        else if (sEff < r.s) toast('Замовлення №' + no + ': заявлено списання ' + r.s + ' бонусів, на балансі було ' + sEff + ' — списано ' + sEff);
         continue;
       }
       if (!r.e && !r.s) { if (L.p[k]) delete L.p[k]; continue; }
-      const want = { e: r.e, s: r.s, t: r.c || now, n: no };
+      const want = { e: r.e, s: L.b < MIN_SPEND ? 0 : r.s, t: r.c || now, n: no }; // баланс < 777 — списання не резервуємо
       const cur = L.p[k];
       if (!cur || cur.e !== want.e || cur.s !== want.s || cur.n !== no) L.p[k] = want;
     }
@@ -141,6 +160,7 @@ async function syncOnce() {
     let left = L.b;
     for (const r of rows) {
       const w = [];
+      if (PEND.has(r.st) && r.s && L.b < MIN_SPEND) w.push('списання ' + r.s + ' при балансі ' + L.b + ' — менше ' + MIN_SPEND + ', не списувати');
       if (PEND.has(r.st) && r.s) { if (r.s > left) w.push('заявлено списання ' + r.s + ', доступно ' + Math.max(0, left)); left -= Math.min(r.s, Math.max(0, left)); }
       if (r.claimE && r.claimE > r.e + 1) w.push('сайт показав нарахування +' + r.claimE + ', за сумою замовлення +' + r.e);
       const u = (users || []).find((x) => x.uid === uid);

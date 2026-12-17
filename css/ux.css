@@ -215,3 +215,5 @@ html.fs-on,html.fs-on body{overflow:hidden}
 .bon__h b.pos{color:#7ee39f}
 .bon__h b.neg{color:#ff9b8f}
 .acct__tabs button{padding:9px 6px;font-size:14px;line-height:1.2}
+.cbon--lock{opacity:.85;cursor:default}
+.bon__min{margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px dashed rgba(212,175,95,.5);background:rgba(212,175,95,.06);color:#e6c983;font-size:13px;line-height:1.4}

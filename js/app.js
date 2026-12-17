@@ -2198,7 +2198,7 @@
     if (m.uid) { // 17.12.2026 (GB-54): заявка на бонуси — адмінка й бот перевіряють її за реальним балансом
       var bSum = parts && parts.sum != null ? parts.sum : 0, bD = m.discountAmount || 0, bs = withBonus ? bonusSpend(parts, d) : 0;
       if (bs > 0) { m.bonusSpend = bs; m.totalBeforeBonus = bSum - bD; m.total = bSum - bD - bs; }
-      var be = bonusEarn(bSum - bD - bs); if (be > 0) m.bonusEarn = be;
+      var be = parts && parts.qlines ? bonusEarnLines(parts.qlines, bD, bs) : (parts === cartPartsRef ? bonusEarnCart(bD, bs) : bonusEarn(bSum - bD - bs)); if (be > 0) m.bonusEarn = be;
     }
     return m;
   }
@@ -2209,6 +2209,8 @@
      Замовлення в записі — за хешем id (сам id не світимо: за ним читається замовлення).
      Формат запису: { b: доступно, e: всього нараховано, p: { ключ: { e, s, t } } — очікують, d: { ключ: [e, s, позначка] } — оброблені,
      h: [[час, №, зміна, тип, коментар]] — історія, t: остання зміна }. */
+  var cartPartsRef = null;
+  var BON_MIN_SPEND = 777;
   var BON_PCT = 3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
   function bonDocId(uid) { return sha256hex('alexbes-b:' + uid).then(function (h) { return '_b-' + h; }); }
   function bonOrdKey(oid) { return sha256hex('alexbes-o:' + oid).then(function (h) { return h.slice(0, 16); }); }
@@ -2246,6 +2248,7 @@
   // скільки списати: не більше доступного і не більше суми до сплати за товари поза «Фарбопультами» (після знижки)
   function bonusSpend(parts, di) {
     var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
+    if (b.avail < BON_MIN_SPEND) return 0; // 17.12.2026 (Alex, 16:48): списати можна від 777 бонусів
     var cap = Math.max(0, (parts.eligible || 0) - (di ? di.amount : 0));
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
@@ -2264,6 +2267,30 @@
     }, function () { discsBusy = false; discsT = Date.now(); });
   }
   function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * bonusRate() / 100)) : 0; }
+  /* 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — бонуси максимум 3%
+     (ставка = min(ставка клієнта, 3%)); решта позицій — за ставкою клієнта. Особиста знижка на всі товари розділу guns
+     не діє, як і раніше (discExempt) — для пультів до 15 000 грн нічого не змінюється. */
+  var BON_GUN_MIN = 15000;
+  function bonusGunCap(p, upUah) { return discExempt(p) && upUah >= BON_GUN_MIN; }
+  // lines: кошик або [{id, up (грн за од.), qty}]; знижка й списані бонуси розподіляються на позиції поза guns (пропорційно)
+  function bonusEarnLines(lines, dAmt, bs) {
+    if (!acct || !acct.uid) return 0;
+    var rate = bonusRate(), cap = Math.min(rate, BON_PCT), elig = 0, rows = [];
+    (lines || []).forEach(function (l) {
+      var p = byId[l.id], up = l.up != null ? l.up : (function () { var u = unitPrice(p, l.vi); return u != null ? toUah(u) : null; })();
+      if (up == null) return;
+      var line = up * Math.max(1, Math.min(9999, l.qty | 0)), ex = discExempt(p);
+      rows.push({ line: line, ex: ex, cap: bonusGunCap(p, up) });
+      if (!ex) elig += line;
+    });
+    var cut = Math.max(0, (dAmt || 0) + (bs || 0)), pts = 0;
+    rows.forEach(function (r) {
+      var paid = r.ex ? r.line : r.line - (elig > 0 ? cut * r.line / elig : 0);
+      pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100;
+    });
+    return Math.max(0, Math.floor(pts + 1e-9));
+  }
+  function bonusEarnCart(dAmt, bs) { return bonusEarnLines(cart, dAmt, bs); }
   function bonW(n) { n = Math.abs(n) % 100; var l = n % 10; return n > 10 && n < 20 ? 'бонусів' : l === 1 ? 'бонус' : l >= 2 && l <= 4 ? 'бонуси' : 'бонусів'; }
   function metaOfData(data) { try { var a = JSON.parse(data.items); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === '_acct') return a[i]; } catch (e) {} return null; }
   function sha256hex(t) {
@@ -2314,7 +2341,8 @@
     });
     var json = JSON.stringify(items);
     while (json.length > 14500 && items.length > 1) { items.pop(); json = JSON.stringify(items); } // ліміт правил — решта є в text
-    var meta = acctMeta(cartDiscParts(), true);
+    cartPartsRef = cartDiscParts();
+    var meta = acctMeta(cartPartsRef, true);
     var pay = payOf();
     // Правила Firestore не дозволяють окремого поля payment у orders/* — пишемо в службовий _acct (як ch) і в text.
     if (pay) {
@@ -2514,7 +2542,7 @@
     var di = discInfo(cartDiscParts()), dsc = di ? di.amount : 0;
     if (dsc) lines.push('Сума: ' + fmtUah(sum), 'Знижка ' + di.pct + '% ' + di.label + ': −' + fmtUah(dsc) + (di.guns ? ' (на фарбопульти не діє)' : ''), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
     else { lines.push('Разом: ' + fmtUah(sum) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : '')); if (di && di.guns) lines.push(DISC_GUNS_NOTE); }
-    var bsT = bonusSpend(cartDiscParts(), di), beT = bonusEarn(sum - dsc - bsT);
+    var bsT = bonusSpend(cartDiscParts(), di), beT = bonusEarnCart(dsc, bsT);
     if (bsT) lines.push('Списано бонусів: −' + fmtUah(bsT), 'До сплати: ' + fmtUah(sum - dsc - bsT));
     if (beT) lines.push('Бонуси за замовлення: +' + beT + ' (після оплати)');
     var gf = giftOf(sum - dsc); if (gf && gf.ok) lines.push('+ ' + gf.txt + ' (замовлення від ' + fmtUah(gf.min) + ')');
@@ -2568,8 +2596,10 @@
     if (acct && acct.uid) discsRefresh();
     if (!acct || !acct.uid) return { row: '', note: '<div class="cbon cbon--guest">' + I_BON + '<p>Зареєструйся і отримуй бонуси за кожну покупку</p><button class="btn btn--o cbon__reg" type="button" data-open-acct data-acct-view="signup">Зареєструватися</button></div>' };
     bonusLoad();
-    var b = bonusNow(), row = '', note = '', be = bonusEarn(pay);
-    if (b && (b.avail > 0 || bs > 0)) {
+    var b = bonusNow(), row = '', note = '', be = bonusEarnCart(discAmt(parts), bs);
+    if (b && b.avail > 0 && b.avail < BON_MIN_SPEND) {
+      row = '<div class="cbon cbon--use cbon--lock">' + I_BON + '<span class="cbon__t">Списати бонуси<small>Використати бонуси можна від ' + BON_MIN_SPEND + ' бонусів. У вас: ' + b.avail + '</small></span></div>';
+    } else if (b && (b.avail > 0 || bs > 0)) {
       row = '<label class="cbon cbon--use">' + '<input type="checkbox" data-bon-use' + (bonUseOn() ? ' checked' : '') + '>' +
         '<span class="cbon__t">Списати бонуси<small>Доступно ' + b.avail + ' ' + bonW(b.avail) + ' (1 бонус = 1 грн)</small></span>' +
         '<b>' + (bs ? '\u2212' + nb(bs) : '') + '</b></label>' +
@@ -3501,7 +3531,7 @@
       '1. ' + L.name + ' — ' + quick.qty + ' шт' + (L.up != null ? ' × ' + uahTxt(L.up) + ' = ' + fmtUah(L.sum) : ' — ціну уточнити'),
       '', "Ім'я: " + name, 'Телефон: ' + phone, '', 'Передзвоніть, будь ласка, для підтвердження.'].join('\n');
     var qsum = L.sum != null ? L.sum : 0;
-    var qparts = { sum: qsum, eligible: discExempt(p) ? 0 : qsum, guns: discExempt(p) ? qsum : 0 };
+    var qparts = { sum: qsum, eligible: discExempt(p) ? 0 : qsum, guns: discExempt(p) ? qsum : 0, qlines: [{ id: p.id, up: L.up != null ? toUah(L.up) : null, qty: quick.qty }] };
     var qm = acctMeta(qparts);
     if (quick.tg) { qm = qm || { id: '_acct', uid: '' }; qm.ch = quick.wa ? 'whatsapp' : 'telegram-personal'; text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Підтвердіть, будь ласка, замовлення.'); }
     var qit = qm ? [it, qm] : [it];

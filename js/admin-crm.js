@@ -4,7 +4,7 @@
    Персональна знижка (%) — у products/_discs (hidden, JSON у description; читає сайт у кошику; писати може лише адмін).
    Дубль % також у crm meta.d — для відображення в картці, якщо _discs ще не підвантажився. */
 import { authErr, esc } from './fb-common.js?v=2';
-import { bonusForUids } from './admin-bonus.js?v=3'; // 17.12.2026 (GB-54): баланс бонусів у картці клієнта
+import { bonusForUids } from './admin-bonus.js?v=4'; // 17.12.2026 (GB-54): баланс бонусів у картці клієнта
 
 const $ = (s, r) => (r || document).querySelector(s);
 const TZ = 'Europe/Kyiv';
@@ -251,7 +251,7 @@ function cardHTML(c) {
     '<h4>Персональна знижка</h4><div class="crm-disc"><label>Знижка, % <span class="muted small">(1–90; порожньо = без знижки)</span><input id="crm-disc" type="number" inputmode="numeric" min="1" max="90" step="1" value="' + (m.d ? m.d : '') + '" placeholder="немає"></label>' +
     '<button class="btn btn--y adm-sm" type="button" data-crm-savedisc>Зберегти знижку</button>' +
     (m.d ? '<button class="btn btn--o adm-sm" type="button" data-crm-cleardisc>Прибрати</button>' : '') + '</div>' +
-    '<p class="muted small crm-bonrate">Цей % — також ставка бонусів клієнта (замість стандартних 3%). Зміна діє на майбутні нарахування; уже нараховані бонуси не змінюються. Без персонального % — 3%.</p>' +
+    '<p class="muted small crm-bonrate">Цей % — також ставка бонусів клієнта (замість стандартних 3%). Зміна діє на майбутні нарахування; уже нараховані бонуси не змінюються. Без персонального % — 3%. Фарбопульти від 15 000 грн: бонуси максимум 3%, персональна знижка на них не діє (як і на всі фарбопульти).</p>' +
     '<p class="muted small">' + (c.key.indexOf('p') === 0 ? 'Діє в кошику сайту, коли покупець вкаже цей номер телефону. ' : 'Увага: у цього клієнта немає телефону в ключі — знижка на сайті не застосується, доки не буде замовлення з номером. ') + 'Клієнт сам собі знижку виставити не може (запис products/_discs пише лише адмін). На фарбопульти (розділ «Фарбопульти/пістолети») персональна знижка не діє.</p>' +
     '<h4>Теги</h4><div class="crm-tagpick">' + Array.from(tags).map((x) => '<label class="chip' + ((m.t || []).includes(x) ? ' on' : '') + '"><input type="checkbox" data-crm-tag="' + esc(x) + '"' + ((m.t || []).includes(x) ? ' checked' : '') + '>' + esc(x) + '</label>').join('') +
     '<input id="crm-newtag" maxlength="30" placeholder="Свій тег + Enter"></div>' +
