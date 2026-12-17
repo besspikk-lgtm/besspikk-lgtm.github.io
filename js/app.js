@@ -941,7 +941,7 @@
     return m ? '<strong class="pm__ltd">' + esc(m[1]) + '</strong>' + esc(t.slice(m[0].length)) : esc(t);
   }
   function cardHTML(p, i) {
-    var eager = i < 8 ? 'eager' : 'lazy';
+    var eager = i < 4 ? 'eager' : 'lazy'; // GB-57: на мобільному видно 2–4 картки; решта — lazy (менше запитів до LCP)
     return '<li class="card"><div class="card__in">' +
       '<div class="card__media"><button class="card__img is-ld" type="button" data-open="' + p.id + '" aria-label="' + esc(p.name) + '"><img ' + mainImg(p, SZ_CARD) + ' alt="' + esc(p.name) + '" loading="' + eager + '" decoding="async" width="400" height="400">' + promoHTML(p) + (spinOf(p) ? '<span class="spinb" title="Є обертання 360°">' + SPIN_IC + '360°</span>' : '') + '</button>' +
       favBtnHTML(p, 'favb--card') + viewsBadgeHTML(p.id, 'vw--card') + '</div>' +

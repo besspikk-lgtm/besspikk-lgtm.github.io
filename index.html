@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217m';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217n';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -40,6 +40,8 @@
   "image": "https://alexbes.com.ua/img/og-logo-2026-10-16.jpg",
   "description": "Офіційний представник Meiji і PALINAL в Україні. Фарбопульти Meiji, SATA і бюджетні (NTools), автоемалі, базові фарби, лаки, ґрунти, шпаклівки та розчинники Palinal, Savex, інструмент для маляра та ПДР. Кузовні роботи, ремонт авто і відновлення биток з США у Чернівцях.",
   "telephone": "+380995264262",
+  "address": { "@type": "PostalAddress", "addressLocality": "Чернівці", "addressRegion": "Чернівецька область", "addressCountry": "UA" },
+  "currenciesAccepted": "UAH",
   "areaServed": [
     { "@type": "City", "name": "Чернівці" },
     { "@type": "Country", "name": "Україна" }
@@ -64,7 +66,7 @@
 <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/banner-bodywork-poster.webp?v=20261125e" as="image" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261217m">
+<link rel="stylesheet" href="css/ux.css?v=20261217n">
 <link rel="stylesheet" href="css/reviews.css?v=2">
 <script src="/js/site-settings.js?v=7"></script>
 </head>
@@ -129,9 +131,10 @@
     <div class="bnr__track" id="bnr-track" aria-live="off">
       <div class="bnr__slide" data-slide="body">
         <div class="hero__frame">
-          <video class="hero__img bnr__vid" id="bnr-vid" width="720" height="404" muted loop playsinline preload="none"
-            poster="img/banner-bodywork-poster.webp?v=20261125e" disablepictureinpicture disableremoteplayback
-            aria-label="Alex_bes — кузовні роботи любої складності під ключ. Телефон +380 (99) 526 42 62 — запис та консультація. Маляр фарбує авто фарбопультом">
+          <!-- 17.12.2026 (GB-57): постер — звичайне зображення (швидкий LCP), відео з’являється поверх, коли почне грати -->
+          <img class="hero__img bnr__vid bnr__poster" src="img/banner-bodywork-poster.webp?v=20261125e" width="720" height="404" fetchpriority="high" decoding="async" alt="Alex_bes — кузовні роботи любої складності під ключ. Телефон +380 (99) 526 42 62 — запис та консультація. Маляр фарбує авто фарбопультом">
+          <video class="hero__img bnr__vid bnr__vid--over" id="bnr-vid" width="720" height="404" muted loop playsinline preload="none"
+            disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
             <source src="img/banner-bodywork.mp4?v=20261125e" type="video/mp4">
           </video>
           <a class="bnr__tel" href="tel:+380995264262" aria-label="Подзвонити: +380 (99) 526 42 62 — запис та консультація">
@@ -147,7 +150,11 @@
         </div>
         <script>/* відео кузовних робіт: грає лише коли слайд видно; prefers-reduced-motion -> постер */
         (function(){var v=document.getElementById('bnr-vid');if(!v)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)'),on=!('IntersectionObserver'in window);
-        function sync(){if(on&&!document.hidden&&!(rm&&rm.matches)){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}
+        /* 17.12.2026 (GB-57, швидкість): відео (1,4 МБ) починає вантажитись і грати лише після першої дії користувача або через 3 с після завантаження сторінки — перший екран показує постер одразу */
+        var go=false,EV=['pointerdown','keydown','touchstart','wheel'];function allow(){if(go)return;go=true;EV.forEach(function(e){removeEventListener(e,allow,true);});sync();}
+        EV.forEach(function(e){addEventListener(e,allow,{capture:true,passive:true});});if(document.readyState==='complete')setTimeout(allow,3000);else addEventListener('load',function(){setTimeout(allow,3000);},{once:true});
+        v.addEventListener('playing',function(){v.classList.add('is-play');});
+        function sync(){if(go&&on&&!document.hidden&&!(rm&&rm.matches)){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}
         function pst(){var u=v.getAttribute('data-poster');if(u){v.poster=u;v.removeAttribute('data-poster');}} /* постер вантажиться, лише коли слайд починає з'являтися */
         if('IntersectionObserver'in window)new IntersectionObserver(function(e){if(e[0].isIntersecting)pst();on=e[0].intersectionRatio>=.5;sync();},{threshold:[0,.5]}).observe(v);else pst();
         document.addEventListener('visibilitychange',sync);if(rm&&rm.addEventListener)rm.addEventListener('change',sync);sync();})();</script>
@@ -294,6 +301,7 @@
     <p>Для фарбування — <a href="#/c/palinal/emal2k">Palinal (Палінал) автоемаль 2K у готових кольорах</a>, <a href="#/c/palinal/baza">базові фарби під лак</a>, <a href="#/c/palinal/lak">лаки</a>, <a href="#/c/palinal/grunt">ґрунти</a>, шпаклівки і розчинники, Savex та <a href="#/c/equip/tools">інструмент для маляра і ПДР</a>. Ціни в гривнях, замовлення — на сайті, у Telegram, <a href="https://wa.me/380995264262" target="_blank" rel="noopener">WhatsApp</a> або за телефоном <a href="tel:+380995264262">099 526 42 62</a>, доставка Новою Поштою по Україні. А в Чернівцях — ремонт авто, відновлення биток з США і кузовні роботи любої складності.</p>
     <!-- HOME_LANDINGS -->
     <p>Популярні розділи: <a href="palinal/">купити Palinal (Палінал) в Україні</a>, <a href="meiji/">купити фарбопульт Meiji (Мейджі)</a>, <a href="tuba/">фарбопульти TUBA</a>, <a href="byudzhetni-farbopulty/">бюджетні фарбопульти</a>, <a href="avtofarba/">автофарба</a>, <a href="avtolak/">автомобільний лак</a>, <a href="avtogrunt/">автомобільний ґрунт</a>, <a href="abrazyvy/">абразиви для шліфування</a>, <a href="pnevmoshlifmashynky/">пневмошліфмашинки</a>, додаткове обладнання для авторемонту.</p>
+    <p>Розділи каталогу: <a href="c/palinal/">продукція PALINAL: автоемалі, лаки, ґрунти</a>, <a href="c/guns/">фарбопульти та пістолети</a>, <a href="c/budget/">додаткове обладнання для маляра</a>, <a href="c/barpicar/">автомобільні матеріали BarpiCar</a>, <a href="c/polish/">полірування та догляд за кузовом</a>, <a href="c/abraz/">абразиви та підготовка поверхні</a>, <a href="c/sandwox/">абразиви SANDWOX</a>, <a href="c/druk3d/">інструменти для маляра з 3D-принтера</a>, <a href="c/mask/">маскувальні матеріали: папір і малярні стрічки</a>, <a href="c/savex/">розчинники та знежирювачі Savex</a>, <a href="c/chem/">автохімія та герметики</a>, <a href="c/odyag/">робочий одяг для автомаляра</a>.</p>
     <!-- /HOME_LANDINGS -->
     <!-- SEO_LIST:START (generated by _work/seo_list.py — do not edit by hand) -->
     <details class="seo__all">
@@ -505,10 +513,10 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261217m"></script>
+<script defer src="data/products.js?v=20261217n"></script>
 <script defer src="js/media.js?v=2"></script>
-<script defer src="js/invoice.js?v=20261217m"></script>
-<script defer src="js/app.js?v=20261217m"></script>
+<script defer src="js/invoice.js?v=20261217n"></script>
+<script defer src="js/app.js?v=20261217n"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=18"></script>
 <script type="module" src="js/reviews.js?v=4"></script>

@@ -234,3 +234,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
 /* 17.12.2026 (GB-57): назва товару й «Разом з цим купують» — посилання <a> замість <button> */
 a.card__name{text-decoration:none}
 a.rel__open{text-decoration:none;cursor:pointer}
+/* 17.12.2026 (GB-57): відео банера поверх постера (img) — видно, лише коли грає */
+.bnr__vid--over{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s ease}
+.bnr__vid--over.is-play{opacity:1}
+@media (prefers-reduced-motion:reduce){.bnr__vid--over{display:none}}
