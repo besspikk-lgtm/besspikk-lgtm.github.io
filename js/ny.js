@@ -24,23 +24,7 @@
     return !(q && q.value.trim());
   }
   function place(node, after) { if (node && after && after.nextSibling !== node) after.parentNode.insertBefore(node, after.nextSibling); return node || after; }
-  /* 17.12.2026 (t1343u/t1344u): перед перестановкою блоків ставимо відео на паузу (якщо грало), після — знову фіксуємо inline-атрибути; iOS може скинути playsinline, якщо вузол з відео, що грає, переміщують у DOM */
-  function nyVids() { return [document.getElementById('nyb-vid'), document.getElementById('bnr-vid')].filter(Boolean); }
-  function lockVid(v) {
-    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.controls = false; v.removeAttribute('controls');
-    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
-    v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
-  }
-  function arrange() {
-    if (!main || !nyb) return;
-    var playing = nyVids().filter(function (v) { return !v.paused; });
-    playing.forEach(function (v) { v.pause(); });
-    arrangeInner();
-    nyVids().forEach(lockVid);
-    playing.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
-    var nv = document.getElementById('nyb-vid'); // 17.12.2026 (t1345u): якщо новорічне відео ще не грало (наприклад, play() перервано перестановкою) — запускаємо його знову
-    if (nv && nv.paused && isHome() && !RM) { lockVid(nv); var np = nv.play(); if (np && np.catch) np.catch(function () {}); }
-  }
+  function arrange() { arrangeInner(); } // 17.12.2026 (t1346u/t1347u): банери — анімований WebP (<img>), відео більше немає
   function arrangeInner() {
     if (!main || !nyb) return;
     if (isHome()) {
@@ -219,13 +203,12 @@
     if (!nyb) return;
     var inn = nyb.querySelector('.nyb__in');
     /* 17.12.2026: Pixar-відео в банері — вогники, розставлені під попередню картинку, не малюємо */
-    var vid = nyb.querySelector('#nyb-vid');
+    var vid = nyb.querySelector('#nyb-img');
     if (!vid) LIGHTS.forEach(function (p, i) {
       var s = el('i', 'nyb__lt'); s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
       s.style.animationDelay = (-rnd(0, 1.8)).toFixed(2) + 's'; s.style.animationDuration = rnd(1.3, 2.4).toFixed(2) + 's';
       inn.appendChild(s);
     });
-    if (vid) setupVideo(vid);
     ecv = nyb.querySelector('.nyb__embers'); ectx = ecv.getContext('2d');
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bannerVisible = e[0].isIntersecting; }).observe(nyb);
     var frame = nyb.querySelector('.nyb__frame');
@@ -236,40 +219,6 @@
       burst(r.left + 10, r.top + r.height, 10, 'gold', 160); burst(r.right - 10, r.top + r.height, 10, 'fest', 160);
     });
   }
-  /* ---------- відео новорічного банера: inline на iPhone (без нативного повноекранного плеєра) ---------- */
-  function setupVideo(v) {
-    function lock() {
-      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.controls = false; v.removeAttribute('controls');
-      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
-      v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
-    }
-    lock();
-    v.addEventListener('webkitbeginfullscreen', function () { try { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (e) {} lock(); });
-    v.addEventListener('play', lock);
-    if (window.MutationObserver) new MutationObserver(function () { if (!v.hasAttribute('playsinline') || !v.hasAttribute('webkit-playsinline') || !v.muted || v.controls) lock(); }).observe(v, { attributes: true });
-    /* 17.12.2026 (t1345u): банер має бути живий на iPhone — якщо автозапуск не спрацював (Low Power Mode тощо), повторюємо play() на canplay/loadeddata/pageshow і на перший дотик/прокрутку */
-    var GESTURES = ['touchstart', 'touchend', 'pointerdown', 'click', 'scroll', 'keydown'];
-    function disarm() { GESTURES.forEach(function (g) { window.removeEventListener(g, onGesture, true); }); }
-    function onGesture() { sync(); }
-    function arm() { GESTURES.forEach(function (g) { window.addEventListener(g, onGesture, { capture: true, passive: true }); }); }
-    v.addEventListener('playing', function () { if (!v.paused) disarm(); });
-    function sync() {
-      if (RM || document.hidden || nyb.hidden || !bannerVisible) { v.pause(); return; }
-      if (!v.paused && v.readyState >= 3) return;
-      lock();
-      if (v.preload !== 'auto') v.preload = 'auto';
-      var p = v.play();
-      if (p && p.catch) p.catch(function () { arm(); });
-    }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function () { setTimeout(sync, 0); }, { threshold: [0, .1] }).observe(nyb);
-    ['canplay', 'loadeddata', 'loadedmetadata'].forEach(function (ev) { v.addEventListener(ev, function () { if (v.paused) sync(); }); });
-    window.addEventListener('pageshow', function () { setTimeout(sync, 0); });
-    document.addEventListener('visibilitychange', sync);
-    window.addEventListener('hashchange', function () { setTimeout(sync, 50); });
-    arm();
-    sync();
-  }
-
   function sizeEmbers() {
     if (!ecv) return;
     var r = ecv.getBoundingClientRect();
