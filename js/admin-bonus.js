@@ -92,7 +92,7 @@ async function loadUsers() {
   if (!fb) return;
   try {
     const qs = await fb.F.getDocs(fb.F.collection(fb.db, 'users'));
-    users = []; qs.forEach((d) => { if (d.id === adminUid) return; const x = d.data() || {}; users.push({ uid: d.id, name: typeof x.name === 'string' ? x.name : '', phone: typeof x.phone === 'string' ? x.phone : '', email: typeof x.email === 'string' ? x.email : '' }); });
+    users = []; qs.forEach((d) => { if (d.id === adminUid) return; const x = d.data() || {}; users.push({ uid: d.id, name: typeof x.name === 'string' ? x.name : '', phone: typeof x.phone === 'string' ? x.phone : '', email: typeof x.email === 'string' ? x.email : '', city: typeof x.city === 'string' ? x.city : '', np: typeof x.np === 'string' ? x.np : '' }); });
     usersErr = '';
     await Promise.all(users.map((u) => docIdOf(u.uid)));
   } catch (e) { usersErr = authErr(e); users = users || []; }
@@ -100,7 +100,9 @@ async function loadUsers() {
   if (curTab() === 'bonus') renderBonus();
 }
 // викликає admin-orders.js при кожному оновленні замовлень
-export function bonusSync(list, cb) { orders = list || []; ordersCb = cb || ordersCb; syncRun(); }
+export function bonusSync(list, cb) { orders = list || []; ordersCb = cb || ordersCb; syncRun();
+  // uid → запис бонусів і для акаунтів без профілю (щоб показати дані з їхніх замовлень)
+  Promise.all(orders.map((o) => { const a = acctOf(o); return a && typeof a.uid === 'string' && a.uid ? docIdOf(a.uid) : null; })).then(() => { if (curTab() === 'bonus') renderBonus(); }).catch(() => {}); }
 const curTab = () => (location.hash || '').slice(1);
 
 /* ---------- синхронізація: очікування, проведення, скасування ---------- */
@@ -214,18 +216,60 @@ export async function bonusForUids(uids) {
 /* ---------- вкладка «Бонуси клієнтів» ---------- */
 function rowsNow() {
   const byId = {};
-  (users || []).forEach((u) => { const id = docIdCache[u.uid]; if (id) byId[id] = { id, uid: u.uid, name: u.name, phone: u.phone, email: u.email }; });
+  (users || []).forEach((u) => { const id = docIdCache[u.uid]; if (id) byId[id] = { id, uid: u.uid, name: u.name, phone: u.phone, email: u.email, city: u.city || '', np: u.np || '' }; });
   // ім'я / телефон із замовлень, якщо профіль порожній
-  orders.forEach((o) => { const a = acctOf(o); if (!a || !a.uid) return; const id = docIdCache[a.uid]; if (!id) return; const r = byId[id] || (byId[id] = { id, uid: a.uid, name: '', phone: '', email: '' }); if (!r.name && o.name) r.name = o.name; if (!r.phone && o.phone) r.phone = o.phone; });
-  Object.keys(ledgers).forEach((id) => { if (!byId[id]) byId[id] = { id, uid: '', name: '', phone: '', email: '', unknown: true }; });
-  return Object.values(byId).map((r) => { const L = ledgers[r.id] || emptyL(); return Object.assign(r, bonusState(L), { L }); })
+  orders.forEach((o) => { const a = acctOf(o); if (!a || !a.uid) return; const id = docIdCache[a.uid]; if (!id) return; const r = byId[id] || (byId[id] = { id, uid: a.uid, name: '', phone: '', email: '', city: '', np: '' }); if (!r.name && o.name) r.name = o.name; if (!r.phone && o.phone) r.phone = o.phone; });
+  Object.keys(ledgers).forEach((id) => { if (!byId[id]) byId[id] = { id, uid: '', name: '', phone: '', email: '', city: '', np: '', unknown: true }; });
+  const rows = Object.values(byId).map((r) => { const L = ledgers[r.id] || emptyL(); return Object.assign(r, bonusState(L), { L }); })
     .filter((r) => !(r.unknown && !r.bal && !r.pend && !r.total && !r.L.h.length)); // порожній запис без профілю (напр. видалене тестове замовлення) — не показуємо
+  { const known = new Set((users || []).map((u) => u.uid)); rows.forEach((r) => { if (!r.uid || !known.has(r.uid)) r.unknown = true; }); } // акаунт без профілю — і той, що є лише в замовленнях
+  rows.forEach(fillFromOrders);
+  return rows;
+}
+/* 17.12.2026 (Alex: «вказуй повну інформацію клієнта. Телефон місто відділення нп»):
+   профіль users/{uid} (name, phone, city, np) — основне джерело; чого там немає — з останнього замовлення цього акаунта
+   (за uid; якщо профіль без телефону — далі ще й замовлення з тим самим телефоном). У замовленні одне поле city = «місто, відділення НП». */
+function splitOrderCity(s) {
+  s = String(s || '').trim();
+  const i = s.indexOf(',');
+  return i < 0 ? { city: s.slice(0, 120), np: '' } : { city: s.slice(0, i).trim().slice(0, 120), np: s.slice(i + 1).trim().slice(0, 120) };
+}
+const isConsult = (o) => { try { return JSON.parse(o.items || '[]').some((x) => x && x.consult); } catch (e) { return false; } };
+function fillFromOrders(r) {
+  const uidOfDoc = {}; Object.keys(docIdCache).forEach((u) => { uidOfDoc[docIdCache[u]] = u; });
+  const uid = r.uid || uidOfDoc[r.id] || '';
+  const newest = (a, b) => msOf(b.createdAt) - msOf(a.createdAt);
+  let list = uid ? orders.filter((o) => { const a = acctOf(o); return a && a.uid === uid; }) : [];
+  const ph0 = normPhone(r.phone) || normPhone((list.find((o) => o.phone) || {}).phone);
+  if (ph0) { const extra = orders.filter((o) => o.phone && normPhone(o.phone) === ph0 && !list.includes(o)); list = list.concat(extra); }
+  list = list.filter((o) => !isConsult(o)).sort(newest);
+  for (const o of list) {
+    if (!r.name && o.name) r.name = o.name;
+    if (!r.phone && o.phone) r.phone = o.phone;
+    if (!r.email && typeof o.email === 'string' && o.email) r.email = o.email;
+    if ((!r.city || !r.np) && typeof o.city === 'string' && o.city.trim()) {
+      const c = splitOrderCity(o.city);
+      if (!r.city && c.city) r.city = c.city;
+      if (!r.np && c.np) r.np = c.np;
+    }
+    if (r.city && r.np && r.name && r.phone) break;
+  }
+}
+function telHref(p) { const d = String(p || '').replace(/[^\d+]/g, ''); if (!d) return ''; return 'tel:' + (d[0] === '+' ? d : (d.length === 10 && d[0] === '0' ? '+38' + d : (d.length === 12 ? '+' + d : d))); }
+function whoHTML(r) {
+  const dash = '<span class="bon-na">—</span>';
+  const th = telHref(r.phone);
+  return '<span class="bon-who"><b>' + esc(r.name || (r.unknown ? 'Акаунт без профілю' : 'Без імені')) + '</b>' +
+    '<small class="bon-ci"><span class="bon-ci__l">Тел.</span>' + (r.phone ? (th ? '<a href="' + esc(th) + '">' + esc(r.phone) + '</a>' : esc(r.phone)) : dash) + '</small>' +
+    '<small class="bon-ci"><span class="bon-ci__l">Email</span>' + (r.email ? esc(r.email) : dash) + '</small>' +
+    '<small class="bon-ci"><span class="bon-ci__l">Місто</span>' + (r.city ? esc(r.city) : dash) + '</small>' +
+    '<small class="bon-ci"><span class="bon-ci__l">НП</span>' + (r.np ? esc(r.np) : dash) + '</small></span>';
 }
 export function renderBonus() {
   const box = $('#bon-box'); if (!box) return;
   if (!ledReady || !users) { box.innerHTML = '<h2 class="crm-h">Бонуси клієнтів</h2><p class="muted">Завантаження…</p>'; return; }
   const ql = q.trim().toLowerCase();
-  let rows = rowsNow().filter((r) => !ql || [r.name, r.phone, r.email, normPhone(r.phone)].join(' ').toLowerCase().includes(ql));
+  let rows = rowsNow().filter((r) => !ql || [r.name, r.phone, r.email, normPhone(r.phone), r.city, r.np].join(' ').toLowerCase().includes(ql));
   const S = { avail: (a, b) => b.avail - a.avail || b.pend - a.pend, pend: (a, b) => b.pend - a.pend, total: (a, b) => b.total - a.total, last: (a, b) => (b.t || 0) - (a.t || 0), name: (a, b) => (a.name || a.email || '').localeCompare(b.name || b.email || '', 'uk') };
   rows.sort(S[sortBy] || S.avail);
   const sum = rows.reduce((s, r) => s + r.avail, 0), sp = rows.reduce((s, r) => s + r.pend, 0);
@@ -233,11 +277,11 @@ export function renderBonus() {
     '<p class="muted small">Кожна покупка зареєстрованого клієнта приносить бонуси за всі товари: ' + RATE + '% від сплаченої суми; якщо в клієнта є персональна знижка — стільки ж % у бонусах замість ' + RATE + '% (після знижки й списаних бонусів), 1 бонус = 1 грн. ' +
       'Нараховуються, коли статус замовлення «Оплачено»; «Скасовано» — знімає. Клієнт бачить баланс у кабінеті й може списати бонуси в кошику (крім фарбопультів). Змінювати баланс може лише адмінка.</p>' +
     (usersErr ? '<p class="ed__msg">Профілі клієнтів не прочитано: ' + esc(usersErr) + '</p>' : '') +
-    '<div class="cl-tools"><label class="cl-q"><input id="bon-q" type="search" placeholder="Пошук: ім’я, телефон, email" value="' + esc(q) + '"></label>' +
+    '<div class="cl-tools"><label class="cl-q"><input id="bon-q" type="search" placeholder="Пошук: ім’я, телефон, email, місто, відділення НП" value="' + esc(q) + '"></label>' +
     '<label class="bon-sort">Сортувати <select id="bon-sort">' + [['avail', 'за балансом'], ['pend', 'за очікуваними'], ['total', 'за нарахованим усього'], ['last', 'за останньою зміною'], ['name', 'за ім’ям']].map((x) => '<option value="' + x[0] + '"' + (x[0] === sortBy ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label></div>' +
     '<p class="adm-stats">' + rows.length + ' клієнтів · доступно разом: <b>' + nf(sum) + '</b> · очікують: <b>' + nf(sp) + '</b></p>' +
     '<div class="bon-tbl"><div class="bon-tr bon-th"><span>Клієнт</span><span>Доступно</span><span>Очікують</span><span>Усього нараховано</span><span>Остання зміна</span><span></span></div>' +
-    rows.map((r) => '<div class="bon-tr"><span class="bon-who"><b>' + esc(r.name || (r.unknown ? 'Акаунт без профілю' : 'Без імені')) + '</b><small>' + esc([r.phone, r.email].filter(Boolean).join(' · ') || '—') + '</small></span>' +
+    rows.map((r) => '<div class="bon-tr">' + whoHTML(r) +
       '<span data-l="Доступно"><b class="bon-av">' + nf(r.avail) + '</b></span><span data-l="Очікують">' + nf(r.pend) + '</span><span data-l="Усього">' + nf(r.total) + '</span><span data-l="Зміна">' + esc(fdt(r.t)) + '</span>' +
       '<span><details class="bon-adj"><summary>Змінити</summary><div class="bon-adj__f">' +
         '<input type="number" step="1" inputmode="numeric" placeholder="+100 або −50" data-badj-n="' + esc(r.id) + '">' +

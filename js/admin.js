@@ -3,7 +3,7 @@ import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isN
 // rv2: admin-orders.js без відгуків
 import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=24';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=9';
-import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=4'; // 17.12.2026 (GB-54)
+import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=5'; // 17.12.2026 (GB-54)
 import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=7';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };

@@ -4,7 +4,7 @@
    Персональна знижка (%) — у products/_discs (hidden, JSON у description; читає сайт у кошику; писати може лише адмін).
    Дубль % також у crm meta.d — для відображення в картці, якщо _discs ще не підвантажився. */
 import { authErr, esc } from './fb-common.js?v=2';
-import { bonusForUids } from './admin-bonus.js?v=4'; // 17.12.2026 (GB-54): баланс бонусів у картці клієнта
+import { bonusForUids } from './admin-bonus.js?v=5'; // 17.12.2026 (GB-54): баланс бонусів у картці клієнта
 
 const $ = (s, r) => (r || document).querySelector(s);
 const TZ = 'Europe/Kyiv';
