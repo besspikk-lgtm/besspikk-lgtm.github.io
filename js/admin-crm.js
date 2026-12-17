@@ -4,6 +4,7 @@
    Персональна знижка (%) — у products/_discs (hidden, JSON у description; читає сайт у кошику; писати може лише адмін).
    Дубль % також у crm meta.d — для відображення в картці, якщо _discs ще не підвантажився. */
 import { authErr, esc } from './fb-common.js?v=2';
+import { bonusForUids } from './admin-bonus.js?v=1'; // 17.12.2026 (GB-54): баланс бонусів у картці клієнта
 
 const $ = (s, r) => (r || document).querySelector(s);
 const TZ = 'Europe/Kyiv';
@@ -246,6 +247,7 @@ function cardHTML(c) {
     '<div class="crm-acts">' + contactLinks(c) + '</div>' +
     '<dl class="crm-tot"><div><dt>Замовлень</dt><dd>' + c.orders.length + '</dd></div><div><dt>Сума покупок</dt><dd>' + grn(c.sum) + '</dd></div><div><dt>Середній чек</dt><dd>' + (c.paidN ? grn(c.avg) : '—') + '</dd></div><div><dt>Перше</dt><dd>' + (c.first ? dtf.format(new Date(c.first)) : '—') + '</dd></div><div><dt>Останнє</dt><dd>' + (c.last ? dtf.format(new Date(c.last)) : '—') + '</dd></div><div><dt>Канали</dt><dd>' + chHTML(c.ch) + '</dd></div></dl>' +
     '<p class="muted small">Сума — без скасованих замовлень і позицій «ціну уточнити».</p>' +
+    '<div class="crm-bon" data-crm-bon="' + esc(c.key) + '"></div>' +
     '<h4>Персональна знижка</h4><div class="crm-disc"><label>Знижка, % <span class="muted small">(1–90; порожньо = без знижки)</span><input id="crm-disc" type="number" inputmode="numeric" min="1" max="90" step="1" value="' + (m.d ? m.d : '') + '" placeholder="немає"></label>' +
     '<button class="btn btn--y adm-sm" type="button" data-crm-savedisc>Зберегти знижку</button>' +
     (m.d ? '<button class="btn btn--o adm-sm" type="button" data-crm-cleardisc>Прибрати</button>' : '') + '</div>' +
@@ -275,8 +277,22 @@ export function renderCrm() {
     h += c ? cardHTML(c) : toolsHTML() + listHTML();
   }
   box.innerHTML = h;
+  crmBonFill();
   if (keep) { const i = $('#crm-q'); if (i) { i.focus(); try { i.setSelectionRange(keep[0], keep[0]); } catch (e) {} } }
   badge();
+}
+
+// 17.12.2026 (GB-54): бонуси клієнта (за uid із його замовлень з акаунта; баланс — products/_b-…, див. js/admin-bonus.js)
+function crmBonFill() {
+  const el = document.querySelector('[data-crm-bon]'); if (!el) return;
+  const c = clientsMap()[el.getAttribute('data-crm-bon')]; if (!c) return;
+  const ids = new Set(c.orders.map((o) => o.id)), uids = new Set();
+  (orders || []).forEach((o) => { if (!ids.has(o.id)) return; try { const a = JSON.parse(o.items || '[]').find((x) => x && x.id === '_acct'); if (a && a.uid) uids.add(a.uid); } catch (e) {} });
+  if (!uids.size) { el.innerHTML = '<h4>Бонуси</h4><p class="muted small">Замовлень з акаунта немає — бонуси нараховуються лише зареєстрованим.</p>'; return; }
+  bonusForUids(Array.from(uids)).then((b) => {
+    el.innerHTML = '<h4>Бонуси</h4><dl class="crm-tot"><div><dt>Доступно</dt><dd>' + (b ? b.avail : 0) + '</dd></div><div><dt>Очікують</dt><dd>' + (b ? b.pend : 0) + '</dd></div><div><dt>Усього нараховано</dt><dd>' + (b ? b.total : 0) + '</dd></div></dl>' +
+      '<p class="muted small"><a href="#bonus">Бонуси клієнтів</a> — змінити баланс з коментарем.</p>';
+  });
 }
 
 /* ---------- події ---------- */

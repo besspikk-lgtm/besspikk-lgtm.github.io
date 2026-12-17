@@ -172,3 +172,46 @@ html.fs-on,html.fs-on body{overflow:hidden}
 .pcode button{height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--yellow,#ffd500);background:transparent;color:var(--yellow,#ffd500);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pcode__m{flex-basis:100%;margin:0;font-size:13px;opacity:.8}
 .cdisc__n{margin:0 0 8px;padding:0 2px;font-size:13px;line-height:1.35;color:var(--muted);font-weight:600}
+/* 17.12.2026 (GB-54): бонуси — кошик, екран «Дякуємо», кабінет */
+.cbon{display:flex;align-items:center;gap:10px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,95,.4);background:linear-gradient(135deg,rgba(212,175,95,.12),rgba(212,175,95,.03));color:#e6c983}
+.cbon .ico{flex:none}
+.cbon--guest p{flex:1;margin:0;font-size:13.5px;line-height:1.35;font-weight:600}
+.cbon__reg{flex:none;padding:7px 12px;font-size:13px;min-height:0}
+.cbon--use{cursor:pointer;font-weight:600}
+.cbon--use input{flex:none;width:20px;height:20px;margin:0;accent-color:#d4af5f;cursor:pointer}
+.cbon__t{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.cbon__t small{font-size:12px;font-weight:500;color:var(--muted)}
+.cbon--use b{white-space:nowrap}
+.cbon__e{display:flex;align-items:flex-start;gap:8px;margin:8px 0 2px;font-size:13px;line-height:1.4;color:var(--text2)}
+.cbon__e .ico{flex:none;color:#e6c983;margin-top:1px}
+.cbon__e b{color:#e6c983}
+.cdone__bon{max-width:340px;margin:-6px auto 16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(212,175,95,.4);background:rgba(212,175,95,.07);text-align:left}
+.cdone__bon p{display:flex;justify-content:space-between;margin:2px 0;font-size:14px;color:var(--text2)}
+.cdone__bon b{color:#e6c983}
+.cdone__bon small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.acct__tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.bonchip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(212,175,95,.4);background:linear-gradient(135deg,rgba(212,175,95,.12),rgba(212,175,95,.03));color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.bonchip .ico,.bonchip>svg{flex:none;color:#e6c983}
+.bonchip>span:nth-child(2){flex:1}
+.bonchip b{color:#e6c983;font-size:16px}
+.bonchip i{font-style:normal;color:var(--muted);font-size:13px}
+.bonchip__go{font-size:12.5px;color:#e6c983;font-weight:700}
+.bon__cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bon__c{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.bon__c span{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.bon__c b{font-size:26px;line-height:1.1;color:var(--text)}
+.bon__c small{font-size:12px;color:var(--muted);line-height:1.3}
+.bon__c--main{border-color:rgba(212,175,95,.5);background:linear-gradient(135deg,rgba(212,175,95,.14),rgba(212,175,95,.03))}
+.bon__c--main b{color:#e6c983}
+.bon__how{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--text2)}
+.bon__ttl{margin:4px 0 6px;font-size:15px}
+.bon__h{list-style:none;margin:0;padding:0}
+.bon__h li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.bon__h li.pend{opacity:.85}
+.bon__d{color:var(--muted);font-size:12px;white-space:nowrap}
+.bon__x{display:flex;flex-direction:column;gap:1px}
+.bon__x small{font-size:11.5px;color:var(--muted)}
+.bon__h b{white-space:nowrap}
+.bon__h b.pos{color:#7ee39f}
+.bon__h b.neg{color:#ff9b8f}
+.acct__tabs button{padding:9px 6px;font-size:14px;line-height:1.2}

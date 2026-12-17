@@ -507,3 +507,34 @@ label.btn{cursor:pointer}
 .crm-badge{margin-left:6px}
 @media (max-width:600px){.crm-row{flex-direction:column}.crm-row__s{align-items:flex-start;text-align:left}}
 .ab__b{flex:1;min-width:0;display:grid;gap:6px}.ab__a{display:flex;gap:6px;flex-wrap:wrap}
+/* 17.12.2026 (GB-54): «Бонуси клієнтів» + бонуси в картці замовлення */
+.ocard__bon{color:#e6c983}
+.ocard__bonw{color:#ff9b8f;border-color:rgba(255,120,100,.45)!important;background:rgba(255,120,100,.08)!important}
+.bon-box .cl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bon-box .cl-q{flex:1;min-width:220px}
+.bon-box .cl-q input{width:100%}
+.bon-sort{display:flex;align-items:center;gap:8px;font-size:13px}
+.bon-tbl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bon-tr{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr 1fr 1.2fr auto;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--bg2,#0b1626);border:1px solid var(--line,rgba(255,255,255,.09))}
+.bon-th{background:none;border:0;padding:0 12px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bon-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bon-who small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.bon-av{color:#e6c983;font-size:16px}
+.bon-adj summary{cursor:pointer;color:#e6c983;font-weight:700;font-size:13px;list-style:none}
+.bon-adj summary::-webkit-details-marker{display:none}
+.bon-adj[open]{grid-column:1/-1}
+.bon-adj__f{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bon-adj__f input{height:36px;border-radius:9px;border:1px solid var(--line,rgba(255,255,255,.15));background:transparent;color:inherit;padding:0 10px;font:inherit}
+.bon-adj__f input[type=number]{width:130px}
+.bon-adj__f input[type=text]{flex:1;min-width:160px}
+.bon-hist{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px}
+.bon-hist li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:4px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.bon-hist span:first-child{color:var(--muted)}
+.crm-bon h4{margin-top:14px}
+@media (max-width:760px){
+  .bon-th{display:none}
+  .bon-tr{grid-template-columns:1fr 1fr 1fr}
+  .bon-who{grid-column:1/-1}
+  .bon-tr>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
+  .bon-tr>span:last-child{grid-column:1/-1}
+}

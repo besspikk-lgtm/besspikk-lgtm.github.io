@@ -1,5 +1,6 @@
 /* Alex_bes — адмінка: «Замовлення» (orders/{id}) і «Статистика» (stats/{YYYY-MM-DD} + cart_events/{id} — що додають у кошик). Підключає js/admin.js. */
 import { authErr, esc, ADMIN_EMAIL } from './fb-common.js?v=2';
+import { bonusSync, bonusOrderHTML } from './admin-bonus.js?v=1'; // 17.12.2026 (GB-54): бонуси
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -54,6 +55,7 @@ export function startOrders() {
     orders = all.filter((o) => !isReviewDoc(o) && !isConsultDoc(o)); // 09.10: відгуки — у боті, не в замовленнях; 17.12: консультації — окремим списком нижче
     loaded = true; oErr = '';
     renderOrders();
+    bonusSync(orders, renderOrders); // очікування / проведення бонусів за статусом (пише лише адмінка)
   }, (e) => { oErr = authErr(e); renderOrders(); });
 }
 export function stopOrders() { if (unsubO) { unsubO(); unsubO = null; } orders = []; }
@@ -116,7 +118,7 @@ function orderHTML(o) {
       '<div>📞 ' + (o.phone ? '<a href="tel:' + esc(telHref(o.phone)) + '">' + esc(o.phone) + '</a>' : '<span class="muted">телефон не вказано</span>') + '</div>' +
       '<div>📍 ' + (o.city ? esc(o.city) : '<span class="muted">місто / НП не вказано</span>') + '</div>' +
     '</div>' +
-    itemsHTML(o) + totalHTML(o) + giftHTML(o) +
+    itemsHTML(o) + totalHTML(o) + bonusOrderHTML(o) + giftHTML(o) +
     (payOf(o) ? '<div class="ocard__pay">Оплата: ' + esc(payOf(o)) + '</div>' : '') +
     (o.note ? '<div class="ocard__note">💬 ' + esc(o.note) + '</div>' : '') +
     '<div class="ocard__a"><label class="ocard__sel"><span>Статус</span><select data-ost="' + esc(o.id) + '" aria-label="Статус замовлення">' +

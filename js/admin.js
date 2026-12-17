@@ -1,8 +1,9 @@
 /* Alex_bes😈 — адмінка товарів. Доступ: лише besspikk@gmail.com (перевірка в UI + правила Firestore). */
 import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isNetErr } from './fb-common.js?v=2';
 // rv2: admin-orders.js без відгуків
-import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=22';
-import { initCrm, loadCrmOrders } from './admin-crm.js?v=5';
+import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=23';
+import { initCrm, loadCrmOrders } from './admin-crm.js?v=6';
+import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=1'; // 17.12.2026 (GB-54)
 import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=7';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };
@@ -119,7 +120,7 @@ function typeFor(v) {
 }
 
 /* ---------- tabs: #products | #orders | #stats | #clients ---------- */
-const TABS = ['home', 'products', 'orders', 'stats', 'clients', 'reviews', 'promo', 'settings'];
+const TABS = ['home', 'products', 'orders', 'stats', 'clients', 'bonus', 'reviews', 'promo', 'settings'];
 let statsLoaded = false;
 function curTab() { const h = (location.hash || '').slice(1); return TABS.includes(h) ? h : 'home'; }
 function showTab() {
@@ -134,6 +135,7 @@ function showTab() {
   if (tab === 'reviews') loadReviews();
   if (tab === 'home') loadDash();
   if (tab === 'promo') renderPromo();
+  if (tab === 'bonus') renderBonus();
   if (tab === 'settings') renderSettings(svc);
 }
 window.addEventListener('hashchange', showTab);
@@ -187,12 +189,13 @@ function onUser(u) {
   $('#adm-cat').innerHTML = '<option value="all">Усі розділи</option>' + ED_CATS().map((c) => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
   const { F, db } = fb;
   unsub = F.onSnapshot(F.collection(db, 'products'), (qs) => {
-    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
-    readCfg();
+    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$|b-)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
+    readCfg(); setLedgers(svc);
     if (curTab() === 'settings') renderSettings(svc);
     renderList(); bulkInfo();
   }, (e) => { $('#adm-stats').textContent = 'Помилка читання: ' + authErr(e); });
   renderList();
+  initBonus(fb, toast, u); // 17.12.2026 (GB-54): «Бонуси клієнтів»
   initCrm(fb, toast, u).then(() => { if (curTab() === 'clients') loadCrmOrders(); }); // 22.10: міні-CRM (приватно: users/{uid}.np)
   startOrders(); // лічильник нових замовлень видно на вкладці з будь-якого розділу
   showTab();
@@ -1417,6 +1420,7 @@ async function onClick(e) {
   const t = e.target.closest('button, a, [data-x]'); if (!t) return;
   const { A, auth, F, db } = fb || {};
   if (extrasClick(t)) return;
+  if (t.closest('[data-pane="bonus"]') && bonusClick(t)) return;
   if (t.hasAttribute('data-rv-f')) { rvF = t.getAttribute('data-rv-f'); $$('[data-rv-f]').forEach((b) => b.classList.toggle('on', b === t)); renderReviews(); return; }
   if (t.hasAttribute('data-rv-reload')) { loadReviews(true); return; }
   if (t.hasAttribute('data-rv-del')) { rejectReview(t.getAttribute('data-rv-del'), t); return; }
@@ -1513,6 +1517,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target 
 function onInput(e) {
   const t = e.target;
   if (extrasInput(t)) return;
+  if (bonusInput(t)) return;
   if (t.id === 'adm-q') { renderList(); return; }
   if (t.name === 'price_uah' || t.name === 'price_old_uah') {
     const f = $('#ed-form'); const oh = $('[data-old-hint]'); if (oh && f) oh.textContent = oldHintU(f.elements.price_uah.value, f.elements.price_old_uah.value);
@@ -1526,6 +1531,7 @@ function onInput(e) {
 async function onChange(e) {
   const t = e.target;
   if (extrasChange(t)) return;
+  if (bonusChange(t)) return;
   if (t.hasAttribute && t.hasAttribute('data-sel')) { const id = t.getAttribute('data-sel'); if (t.checked) sel.add(id); else sel.delete(id); const li = t.closest('.arow'); if (li) li.classList.toggle('is-sel', t.checked); massInfo(); return; }
   if (t.closest && t.closest('#adm-share')) { shareRender(); return; }
   if (t.id === 'adm-cat') { const ob = $('#adm-order'); if (ob) ob.disabled = !t.value || t.value === 'all'; const ts = $('#adm-type'); if (ts) ts.value = ''; renderList(); bulkInfo(); return; }

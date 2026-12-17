@@ -2183,7 +2183,7 @@
     };
   }
   function discAmt(parts) { var d = discInfo(parts); return d ? d.amount : 0; }
-  function acctMeta(parts) {
+  function acctMeta(parts, withBonus) {
     if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
     var d = discInfo(parts);
     if ((!acct || !acct.uid) && !d) return null;
@@ -2195,8 +2195,63 @@
       m.discountBase = d.base; m.discountGuns = d.guns || 0;
       if (d.code) m.promoCode = String(d.code).slice(0, 40);
     }
+    if (m.uid) { // 17.12.2026 (GB-54): заявка на бонуси — адмінка й бот перевіряють її за реальним балансом
+      var bSum = parts && parts.sum != null ? parts.sum : 0, bD = m.discountAmount || 0, bs = withBonus ? bonusSpend(parts, d) : 0;
+      if (bs > 0) { m.bonusSpend = bs; m.totalBeforeBonus = bSum - bD; m.total = bSum - bD - bs; }
+      var be = bonusEarn(bSum - bD - bs); if (be > 0) m.bonusEarn = be;
+    }
     return m;
   }
+  /* ---------- 17.12.2026 (GB-54): бонуси для зареєстрованих ----------
+     Нараховуємо частку від фактично сплаченої суми (після знижки й списаних бонусів), округлення вниз; 1 бонус = 1 грн.
+     Баланс клієнт НЕ пише: products/_b-<sha256(uid)> (hidden, JSON у description) пише лише адмінка (правила: products/* — тільки адмін).
+     Сайт лише читає баланс і передає в _acct заявку bonusSpend/bonusEarn; адмінка і бот перевіряють її за реальним балансом.
+     Замовлення в записі — за хешем id (сам id не світимо: за ним читається замовлення).
+     Формат запису: { b: доступно, e: всього нараховано, p: { ключ: { e, s, t } } — очікують, d: { ключ: [e, s, позначка] } — оброблені,
+     h: [[час, №, зміна, тип, коментар]] — історія, t: остання зміна }. */
+  var BON_PCT = 3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
+  function bonDocId(uid) { return sha256hex('alexbes-b:' + uid).then(function (h) { return '_b-' + h; }); }
+  function bonOrdKey(oid) { return sha256hex('alexbes-o:' + oid).then(function (h) { return h.slice(0, 16); }); }
+  function bonParse(d) {
+    var L = null; try { L = JSON.parse((d && d.description) || 'null'); } catch (e) { L = null; }
+    if (!L || typeof L !== 'object') L = {};
+    return { b: Math.max(0, L.b | 0), e: Math.max(0, L.e | 0), p: L.p && typeof L.p === 'object' ? L.p : {}, d: L.d && typeof L.d === 'object' ? L.d : {}, h: Array.isArray(L.h) ? L.h : [], t: +L.t || 0 };
+  }
+  function bonLocal() { // замовлення з цього пристрою, яких адмінка ще не внесла в запис балансу
+    var L = bonSt.L || bonParse(null), out = [];
+    if (!acct || !acct.uid) return out;
+    myOrders(acct.uid).forEach(function (r) { if (r && r.k && (r.bs || r.be) && !L.p[r.k] && !L.d[r.k] && Date.now() - (r.t || 0) < 90 * 864e5) out.push(r); });
+    return out;
+  }
+  function bonusNow() {
+    if (!acct || !acct.uid || bonSt.uid !== acct.uid || !bonSt.L) return null;
+    var L = bonSt.L, res = 0, pend = 0;
+    Object.keys(L.p).forEach(function (k) { var x = L.p[k] || {}; res += Math.max(0, x.s | 0); pend += Math.max(0, x.e | 0); });
+    bonLocal().forEach(function (r) { res += Math.max(0, r.bs | 0); pend += Math.max(0, r.be | 0); });
+    return { avail: Math.max(0, L.b - res), pend: pend, total: L.e, hist: L.h, t: L.t, bal: L.b, local: bonLocal() };
+  }
+  function bonNotify() { if (openModalEl && openModalEl === $('#cmodal')) renderCart(); bonListeners.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function bonusLoad(force) {
+    if (!acct || !acct.uid || !bonLoader) return;
+    var uid = acct.uid;
+    if (bonSt.uid !== uid) bonSt = { uid: uid, L: null, t: 0, busy: false };
+    if (bonSt.busy || (!force && Date.now() - bonSt.t < 60000)) return;
+    bonSt.busy = true;
+    bonDocId(uid).then(function (id) { return bonLoader(id); }).then(function (d) {
+      if (bonSt.uid !== uid) return;
+      bonSt.L = bonParse(d); bonSt.t = Date.now(); bonSt.busy = false; bonNotify();
+    }, function () { if (bonSt.uid === uid) { bonSt.busy = false; bonSt.t = Date.now(); } });
+  }
+  function bonUseOn() { return load(BON_USE_KEY, false) === true; }
+  // скільки списати: не більше доступного і не більше суми до сплати за товари поза «Фарбопультами» (після знижки)
+  function bonusSpend(parts, di) {
+    var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
+    var cap = Math.max(0, (parts.eligible || 0) - (di ? di.amount : 0));
+    return Math.max(0, Math.min(b.avail, cap)) | 0;
+  }
+  function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * BON_PCT / 100)) : 0; }
+  function bonW(n) { n = Math.abs(n) % 100; var l = n % 10; return n > 10 && n < 20 ? 'бонусів' : l === 1 ? 'бонус' : l >= 2 && l <= 4 ? 'бонуси' : 'бонусів'; }
+  function metaOfData(data) { try { var a = JSON.parse(data.items); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === '_acct') return a[i]; } catch (e) {} return null; }
   function sha256hex(t) {
     if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('no crypto'));
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
@@ -2215,9 +2270,12 @@
     }).catch(function () { pcodeMsg = 'Не вдалося перевірити промокод у цьому браузері'; renderCart(); });
   }
   var pcodeMsg = '';
-  function rememberOrder(id) {
+  function rememberOrder(id, data) {
     if (!acct || !acct.uid) return;
-    var a = myOrders(acct.uid); a.unshift({ id: id, t: Date.now() }); save(MYORD + acct.uid, a.slice(0, 100));
+    var uid = acct.uid, m = data ? metaOfData(data) : null, r = { id: id, t: Date.now() };
+    if (m && m.uid === uid && (m.bonusSpend || m.bonusEarn)) { r.bs = m.bonusSpend | 0; r.be = m.bonusEarn | 0; }
+    var a = myOrders(uid); a.unshift(r); save(MYORD + uid, a.slice(0, 100));
+    if (r.bs || r.be) bonOrdKey(id).then(function (k) { var b = myOrders(uid); b.forEach(function (x) { if (x && x.id === id) x.k = k; }); save(MYORD + uid, b); if (r.bs) save(BON_USE_KEY, false); bonNotify(); }, function () {});
   }
   function genOrderId() {
     var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', id = '';
@@ -2242,7 +2300,7 @@
     });
     var json = JSON.stringify(items);
     while (json.length > 14500 && items.length > 1) { items.pop(); json = JSON.stringify(items); } // ліміт правил — решта є в text
-    var meta = acctMeta(cartDiscParts());
+    var meta = acctMeta(cartDiscParts(), true);
     var pay = payOf();
     // Правила Firestore не дозволяють окремого поля payment у orders/* — пишемо в службовий _acct (як ch) і в text.
     if (pay) {
@@ -2250,7 +2308,7 @@
       meta.payment = pay;
     }
     if (meta) { items.push(meta); json = JSON.stringify(items); }
-    if (meta && meta.discountAmount) sum = meta.total;
+    if (meta && (meta.discountAmount || meta.bonusSpend)) sum = meta.total;
     return {
       v: 1, items: json, count: cart.length, total_uah: Math.min(1e9, sum), ask: ask,
       text: clipS(orderText(), 6000),
@@ -2269,9 +2327,9 @@
     // з іншими способами (бот з кошиком у посиланні, Telegram, дзвінок). Якщо запис усе ж пройде пізніше — звичайне «Дякуємо!».
     var settled = false, to = setTimeout(function () { if (!settled) orderFailShow('тайм-аут'); }, ORDER_WAIT);
     p.then(function () {
-      settled = true; clearTimeout(to); orderFail = null; rememberOrder(id);
+      settled = true; clearTimeout(to); orderFail = null; rememberOrder(id, data);
       stat('o_botok', 'o_botok:' + id); // «Оформлено»: +1 ЛИШЕ після того, як orders/<id> збережено (кожне замовлення окремо)
-      track('бот/кошик-firestore', 'Замовлення з кошика передано боту'); formChanged('order'); orderPlaced(id, snap, stxt);
+      track('бот/кошик-firestore', 'Замовлення з кошика передано боту'); formChanged('order'); orderPlaced(id, snap, stxt, metaOfData(data));
     }, function (e) {
       settled = true; clearTimeout(to);
       try { console.warn('order doc not saved', e && e.code); } catch (x) {}
@@ -2297,7 +2355,7 @@
       var id = genOrderId(), p = orderWriter(id, data);
       save(MSG_ORD_KEY, { k: key, t: Date.now(), id: id });
       if (p && typeof p.then === 'function') p.then(function () {
-        rememberOrder(id); stat('o_botok', 'o_botok:' + id); track('месенджер/' + ch, 'Замовлення збережено (' + ch + ')');
+        rememberOrder(id, data); stat('o_botok', 'o_botok:' + id); track('месенджер/' + ch, 'Замовлення збережено (' + ch + ')');
       }, function (e) { save(MSG_ORD_KEY, null); try { console.warn('msg order not saved', e && e.code); } catch (x) {} });
     } catch (e) {}
   }
@@ -2306,7 +2364,7 @@
      2) надсилання через месенджер / копіювання / дзвінок — сайт не знає, чи дійшло: ставимо позначку і при поверненні питаємо «Очистити кошик?» */
   var lastOrder = null; // { id, text, t } — для екрана «Дякуємо!» у кошику
   function orderNo(id) { return String(id).slice(-6); } // в адмінці «Замовлення» — повний id, ці 6 символів — його кінець
-  function orderPlaced(id, snap, text) {
+  function orderPlaced(id, snap, text, meta) {
     snap.forEach(function (s) {
       for (var i = 0; i < cart.length; i++) if (cart[i].id === s.id && cart[i].vi === s.vi) {
         if (cart[i].qty > s.qty) cart[i].qty -= s.qty; else cart.splice(i, 1); // додали ще після замовлення — залишок лишається
@@ -2314,7 +2372,7 @@
       }
     });
     saveCart(); updateBadges(); dropPending(); promptHide();
-    lastOrder = { id: id, text: text, t: Date.now() };
+    lastOrder = { id: id, text: text, t: Date.now(), bs: meta && meta.bonusSpend | 0, be: meta && meta.bonusEarn | 0 };
     if (openModalEl && openModalEl === $('#cmodal')) renderCart();
     else toast('Замовлення №' + orderNo(id) + ' прийнято. Кошик очищено');
   }
@@ -2392,6 +2450,8 @@
     return '<div class="cdone"><span class="cdone__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m7.8 12.3 2.8 2.8 5.6-5.8"/></svg></span>' +
       '<h3 class="cdone__t">Дякуємо! Замовлення №' + esc(no) + ' прийнято</h3>' +
       '<p class="cdone__s">Ми зв’яжемося з вами, щоб підтвердити ціну, наявність і доставку. Кошик очищено.</p>' +
+      (o.bs || o.be ? '<div class="cdone__bon">' + (o.bs ? '<p><span>Списано бонусів</span><b>\u2212' + o.bs + '</b></p>' : '') +
+        (o.be ? '<p><span>Нараховано бонусів</span><b>+' + o.be + '</b></p><small>Стануть доступні після оплати замовлення. Баланс — у кабінеті.</small>' : '') + '</div>' : '') +
       '<div class="cactions">' +
         '<a class="btn btn--bot btn--full" href="' + CONFIG.whatsapp + '?text=' + encodeURIComponent(o.text + '\n\nЗамовлення №' + no) + '" target="_blank" rel="noopener">' + svgI(IC.wa, 18) + 'Надіслати також у WhatsApp</a>' +
         '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(o.text + '\n\nЗамовлення №' + no) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
@@ -2440,6 +2500,9 @@
     var di = discInfo(cartDiscParts()), dsc = di ? di.amount : 0;
     if (dsc) lines.push('Сума: ' + fmtUah(sum), 'Знижка ' + di.pct + '% ' + di.label + ': −' + fmtUah(dsc) + (di.guns ? ' (на фарбопульти не діє)' : ''), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
     else { lines.push('Разом: ' + fmtUah(sum) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : '')); if (di && di.guns) lines.push(DISC_GUNS_NOTE); }
+    var bsT = bonusSpend(cartDiscParts(), di), beT = bonusEarn(sum - dsc - bsT);
+    if (bsT) lines.push('Списано бонусів: −' + fmtUah(bsT), 'До сплати: ' + fmtUah(sum - dsc - bsT));
+    if (beT) lines.push('Бонуси за замовлення: +' + beT + ' (після оплати)');
     var gf = giftOf(sum - dsc); if (gf && gf.ok) lines.push('+ ' + gf.txt + ' (замовлення від ' + fmtUah(gf.min) + ')');
     var f = form;
     if (f.name) lines.push("Ім'я: " + f.name);
@@ -2478,11 +2541,27 @@
     var askT = ask ? ' <span class="muted small">(+ ' + ask + ' поз. на уточненні)</span>' : '';
     var gift = cgiftHTML(sum - d);
     var gunN = (di && di.guns > 0) ? '<p class="cdisc__n">' + esc(DISC_GUNS_NOTE) + '</p>' : '';
-    if (d) return gift + pcode + '<div class="ctotal ctotal--sub"><span>Сума</span><b>' + nb(sum) + '</b></div>' +
-      '<div class="cdisc"><span>' + I_TAG + 'Знижка ' + di.pct + '% ' + esc(di.label) + '</span><b>\u2212' + nb(d) + '</b></div>' +
-      gunN +
-      '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum - d) + '</b></div>';
-    return gift + pcode + gunN + '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum) + '</b></div>';
+    var bs = bonusSpend(parts, di), bon = cbonHTML(parts, bs, sum - d - bs);
+    return gift + pcode + (d || bs ? '<div class="ctotal ctotal--sub"><span>Сума</span><b>' + nb(sum) + '</b></div>' : '') +
+      (d ? '<div class="cdisc"><span>' + I_TAG + 'Знижка ' + di.pct + '% ' + esc(di.label) + '</span><b>\u2212' + nb(d) + '</b></div>' : '') +
+      gunN + bon.row +
+      '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum - d - bs) + '</b></div>' + bon.note;
+  }
+  // 17.12.2026 (GB-54): бонуси в кошику — гостю підказка з реєстрацією, зареєстрованому перемикач «Списати бонуси» і скільки нарахуємо
+  var I_BON = '<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.2 9.7c0-1.2 1.2-2 2.8-2s2.8.8 2.8 2-1.2 1.7-2.8 2.1-2.8 1-2.8 2.2 1.2 2 2.8 2 2.8-.8 2.8-2"/></svg>';
+  function cbonHTML(parts, bs, pay) {
+    var nb = function (n) { return fmtUah(n).replace(/ /g, '\u00a0'); };
+    if (!acct || !acct.uid) return { row: '', note: '<div class="cbon cbon--guest">' + I_BON + '<p>Зареєструйся і отримуй бонуси за кожну покупку</p><button class="btn btn--o cbon__reg" type="button" data-open-acct data-acct-view="signup">Зареєструватися</button></div>' };
+    bonusLoad();
+    var b = bonusNow(), row = '', note = '', be = bonusEarn(pay);
+    if (b && (b.avail > 0 || bs > 0)) {
+      row = '<label class="cbon cbon--use">' + '<input type="checkbox" data-bon-use' + (bonUseOn() ? ' checked' : '') + '>' +
+        '<span class="cbon__t">Списати бонуси<small>Доступно ' + b.avail + ' ' + bonW(b.avail) + ' (1 бонус = 1 грн)</small></span>' +
+        '<b>' + (bs ? '\u2212' + nb(bs) : '') + '</b></label>' +
+        (bonUseOn() && !bs && parts.guns > 0 ? '<p class="cdisc__n">На фарбопульти бонуси не списуються</p>' : '');
+    }
+    if (be > 0) note = '<p class="cbon__e">' + I_BON + '<span>За це замовлення <b>+' + be + ' ' + bonW(be) + '</b>. Нарахуємо після оплати замовлення.</span></p>';
+    return { row: row, note: note };
   }
   // 23.10.2026: маска +380 XX XXX XX XX (порожнє поле лишається порожнім)
   function maskPhone(v) {
@@ -3159,8 +3238,8 @@
   var PRICE_KEYS = { price_eur: 1, price_old_eur: 1, price_label: 1, variants: 1 };
   function applyRemote(docs) {
     lastDocs = docs = (docs || []);
-    readSettings(docs.filter(function (d) { return d && /^_(cfg|ord-|site$|qty$|discs$|potd$)/.test(d.id || ''); }));
-    docs = docs.filter(function (d) { return !(d && /^_(cfg|ord-|site$|qty$|discs$|potd$)/.test(d.id || '')); });
+    readSettings(docs.filter(function (d) { return d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-)/.test(d.id || ''); }));
+    docs = docs.filter(function (d) { return !(d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-)/.test(d.id || '')); });
     var list = [], seen = {};
     STATIC_ORDER.forEach(function (bp) { list.push(bp); });
     (docs || []).forEach(function (d) { if (d && typeof d.id === 'string' && /^[\w-]{1,80}$/.test(d.id)) seen[d.id] = d; });
@@ -3421,7 +3500,7 @@
       var msgBase = quick.wa ? CONFIG.whatsapp : CONFIG.orderTelegram, msgName = quick.wa ? 'WhatsApp' : 'Telegram';
       try { window.open(msgBase + '?text=' + encodeURIComponent(text + '\n\nЗамовлення №' + id.slice(0, 6).toUpperCase() + '\n' + productUrl(p)), '_blank', 'noopener'); } catch (e) {}
       var tw = null; try { tw = orderWriter ? orderWriter(id, data) : null; } catch (e) { tw = null; }
-      if (tw && typeof tw.then === 'function') tw.then(function () { rememberOrder(id); stat(tq.wa ? 'o_wa' : 'o_tg', (tq.wa ? 'o_wa:' : 'o_tg:') + id); track('telegram/надіслано/' + p.id, 'Замовлення в Telegram (збережено): ' + p.name); formChanged('order'); },
+      if (tw && typeof tw.then === 'function') tw.then(function () { rememberOrder(id, data); stat(tq.wa ? 'o_wa' : 'o_tg', (tq.wa ? 'o_wa:' : 'o_tg:') + id); track('telegram/надіслано/' + p.id, 'Замовлення в Telegram (збережено): ' + p.name); formChanged('order'); },
         function (e) { try { console.warn('tg order not saved', e && e.code); } catch (x) {} track('telegram/помилка/' + p.id, 'Замовлення в Telegram (не збережено): ' + p.name); });
       tq.busy = false;
       $('#sheetbody').innerHTML = '<div class="qk__done"><span class="qk__ok">' + svgI(IC.check, 44) + '</span>' +
@@ -3448,7 +3527,7 @@
     if (!w || typeof w.then !== 'function') return fail('немає з’єднання з базою');
     var to = setTimeout(function () { fail('тайм-аут'); }, 12000);
     w.then(function () {
-      clearTimeout(to); if (done) return; done = true; q.busy = false; rememberOrder(id);
+      clearTimeout(to); if (done) return; done = true; q.busy = false; rememberOrder(id, data);
       track('швидке/надіслано/' + p.id, 'Купити в один клік (надіслано): ' + p.name);
       formChanged('order');
       if (sheetKind !== 'quick' || quick !== q) return;
@@ -3483,6 +3562,7 @@
   document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'qkform') { e.preventDefault(); quickSubmit(); } });
   document.addEventListener('submit', function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-pcode')) { e.preventDefault(); pcodeMsg = ''; applyCode(e.target.elements.pcode.value); } });
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-pcode-x]'); if (b) { e.preventDefault(); pcodeMsg = ''; applyCode(''); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-bon-use')) { save(BON_USE_KEY, !!t.checked); renderCart(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#sheet') && !$('#sheet').hidden) { e.preventDefault(); e.stopImmediatePropagation(); sheetClose(); } }, true);
 
   window.AlexBes = {
@@ -3493,8 +3573,14 @@
     setCart: function (lines) { splitCart(lines); saveCart(true); updateBadges(); if (openModalEl && openModalEl === $('#cmodal')) renderCart(); },
     onCartChange: function (fn) { cartListeners.push(fn); },
     getForm: function () { return Object.assign({}, form); },
-    setAcct: function (a) { acct = a && a.uid ? { uid: a.uid, phone: a.phone || '' } : null; if (openModalEl && openModalEl === $('#cmodal')) renderCart(); },
+    setAcct: function (a) { acct = a && a.uid ? { uid: a.uid, phone: a.phone || '' } : null; bonusLoad(); if (openModalEl && openModalEl === $('#cmodal')) renderCart(); },
     myOrders: function () { return acct && acct.uid ? myOrders(acct.uid) : []; },
+    // 17.12.2026 (GB-54): бонуси — fb.js дає читача запису products/<id> (лише читання), кабінет бере стан звідси
+    setBonusLoader: function (fn) { bonLoader = typeof fn === 'function' ? fn : null; bonusLoad(true); },
+    bonus: function () { return bonusNow(); },
+    bonusLoad: function (force) { bonusLoad(force); },
+    onBonus: function (fn) { if (typeof fn === 'function') bonListeners.push(fn); },
+    bonusOrdKey: bonOrdKey,
     setOrderWriter: function (fn) { orderWriter = typeof fn === 'function' ? fn : null; },
     setCartEventWriter: function (fn) { cartEvWriter = typeof fn === 'function' ? fn : null; if (cartEvWriter) { var q = cartEvQ; cartEvQ = []; q.forEach(cartEvSend); } },
     setStatWriter: function (fn) { statWriter = typeof fn === 'function' ? fn : null; if (statWriter) { var q = statQ; statQ = []; q.forEach(function (x) { statSend(x[0], x[1]); }); } },

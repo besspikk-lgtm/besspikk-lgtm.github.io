@@ -54,6 +54,7 @@ const I_CART = '<path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0
 const I_KEY = '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>';
 const I_GEAR = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>';
 const I_OUT = '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>';
+const I_BON = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.2 9.7c0-1.2 1.2-2 2.8-2s2.8.8 2.8 2-1.2 1.7-2.8 2.1-2.8 1-2.8 2.2 1.2 2 2.8 2 2.8-.8 2.8-2"/>';
 const I_ADD = '<path d="M15 19.5c-.6-2.6-2.8-4.4-6-4.4s-5.4 1.8-6 4.4"/><circle cx="9" cy="8.5" r="3.6"/><path d="M18.5 8v6M15.5 11h6"/>';
 
 // shown photo: own upload > Google account photo > none
@@ -143,6 +144,9 @@ async function main() {
     const s = await F.getDoc(F.doc(db, 'photos', id));
     return s.exists() ? s.data().data : null;
   });
+  // 17.12.2026 (GB-54): баланс бонусів — лише читання products/_b-<хеш uid> (пише тільки адмінка)
+  if (AB.setBonusLoader) AB.setBonusLoader((id) => F.getDoc(F.doc(db, 'products', id)).then((s) => (s.exists() ? s.data() : null)));
+  if (AB.onBonus) AB.onBonus(onBonus);
   F.getDocs(F.collection(db, 'products')).then((qs) => {
     const docs = qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
     AB.applyRemote(docs);
@@ -227,7 +231,7 @@ async function onUser(u) {
     // the photo stays in the account; drop the device copy unless it never reached the server
     if (prev) { const la = localAva(prev.uid); if (la && la.synced) LS.del(avaKey(prev.uid)); }
     avatar = null; avaLocal = false; serverPhoto = null; avaTok++;
-    view = (view === 'account' || view === 'orders') ? 'login' : view;
+    view = (view === 'account' || view === 'orders' || view === 'bonus') ? 'login' : view;
     if (AB.setAcct) AB.setAcct(null);
     syncAdminViews(null);
     setBtn(); render();
@@ -357,6 +361,7 @@ function msgHTML() { return '<p class="acct__msg' + (msg.ok ? ' ok' : '') + '" r
 function render() {
   const box = $('#acctbody'); if (!box) return;
   if (user && view === 'orders') { box.innerHTML = acctTabs() + '<div class="myord" data-myord>' + myOrdersHTML() + '</div>'; loadMyOrders(); return; }
+  if (user && view === 'bonus') { box.innerHTML = acctTabs() + '<div class="bon" data-bon>' + bonusHTML() + '</div>'; if (AB.bonusLoad) AB.bonusLoad(true); return; }
   if (user) {
     const adm = isAdminUser(user);
     const pw = user.providerData.some((p) => p.providerId === 'password');
@@ -365,6 +370,7 @@ function render() {
       acctTabs() +
       photoField('account') +
       (!user.emailVerified && pw ? '<p class="acct__warn">Email ще не підтверджено. Перевірте пошту (і «Спам»). <button type="button" class="acct__link" data-a="verify">Надіслати лист ще раз</button></p>' : '') +
+      bonChipHTML() +
       '<p class="acct__ok acct__ok--ic">' + svgI(I_CART, 18) + '<span>Кошик збережено в акаунті: <b data-cartn>' + cartN() + '</b> шт. Він доступний на всіх ваших пристроях.</span></p>' +
       '<form class="acct__form cform" data-form="profile" novalidate>' +
         '<p class="acct__sub full">Дані для замовлень <span class="muted small">(необов’язково)</span></p>' +
@@ -466,8 +472,39 @@ const ORD_HINT = { new: 'Отримали замовлення, скоро зв�
 const myOrd = {}; // id -> { d: дані | null, err }
 function acctTabs() {
   return '<h2 id="acct-ttl" class="acct__ttl">' + svgI(I_USER, 22) + '<span>Мій профіль</span></h2>' +
-    '<div class="acct__tabs" role="tablist"><button type="button" role="tab" data-a="v-account" class="' + (view !== 'orders' ? 'on' : '') + '">Профіль</button>' +
-    '<button type="button" role="tab" data-a="v-orders" class="' + (view === 'orders' ? 'on' : '') + '">Мої замовлення</button></div>';
+    '<div class="acct__tabs" role="tablist"><button type="button" role="tab" data-a="v-account" class="' + (view !== 'orders' && view !== 'bonus' ? 'on' : '') + '">Профіль</button>' +
+    '<button type="button" role="tab" data-a="v-orders" class="' + (view === 'orders' ? 'on' : '') + '">Мої замовлення</button>' +
+    '<button type="button" role="tab" data-a="v-bonus" class="' + (view === 'bonus' ? 'on' : '') + '">Бонуси</button></div>';
+}
+// ---- 17.12.2026 (GB-54): «Бонуси» в кабінеті. Стан рахує js/app.js (AlexBes.bonus()): доступно = баланс мінус бонуси,
+// заявлені в ще не оплачених замовленнях; очікують = бонуси за замовлення, які Alex ще не позначив «Оплачено». Писати баланс клієнт не може.
+const BON_KIND = { e: 'Нараховано за замовлення', s: 'Списано в замовленні', r: 'Скасовано: замовлення', a: 'Коригування' };
+function bonW(n) { n = Math.abs(n) % 100; const l = n % 10; return n > 10 && n < 20 ? 'бонусів' : l === 1 ? 'бонус' : l >= 2 && l <= 4 ? 'бонуси' : 'бонусів'; }
+function bonChipHTML() {
+  const b = AB.bonus ? AB.bonus() : null;
+  return '<button type="button" class="bonchip" data-a="v-bonus" data-bonchip>' + svgI(I_BON, 18) + '<span>Бонуси: <b>' + (b ? b.avail : '…') + '</b> ' + (b ? bonW(b.avail) : '') +
+    (b && b.pend ? ' <i>· очікують ' + b.pend + '</i>' : '') + '</span><span class="bonchip__go">Детальніше</span></button>';
+}
+function bonusHTML() {
+  const b = AB.bonus ? AB.bonus() : null;
+  if (!b) return '<p class="muted small">Завантаження бонусів…</p>';
+  const rows = [];
+  (b.local || []).forEach((r) => rows.push({ t: r.t, txt: 'Замовлення №' + String(r.id).slice(-6), d: (r.be || 0), s: r.bs || 0, pend: true }));
+  (b.hist || []).forEach((h) => { if (Array.isArray(h)) rows.push({ t: +h[0] || 0, txt: h[3] === 'a' ? (h[4] ? String(h[4]) : BON_KIND.a) : (BON_KIND[h[3]] || 'Зміна') + (h[1] ? ' №' + String(h[1]) : ''), d: h[2] | 0 }); });
+  rows.sort((x, y) => y.t - x.t);
+  const sg = (n) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
+  const list = rows.length ? '<ul class="bon__h">' + rows.slice(0, 60).map((r) => '<li' + (r.pend ? ' class="pend"' : '') + '><span class="bon__d">' + esc(fmtDt(r.t)) + '</span><span class="bon__x">' + esc(r.txt) +
+    (r.pend ? '<small>' + (r.s ? 'списано ' + r.s + ', ' : '') + 'очікує оплати</small>' : '') + '</span><b class="' + (r.pend ? '' : r.d < 0 ? 'neg' : 'pos') + '">' + (r.pend ? (r.d ? '+' + r.d : '\u2212' + r.s) : sg(r.d)) + '</b></li>').join('') + '</ul>'
+    : '<p class="muted small">Історія з’явиться після першого замовлення в акаунті.</p>';
+  return '<div class="bon__cards"><div class="bon__c bon__c--main"><span>Доступно</span><b>' + b.avail + '</b><small>' + bonW(b.avail) + ' · 1 бонус = 1 грн</small></div>' +
+    '<div class="bon__c"><span>Очікують</span><b>' + b.pend + '</b><small>стануть доступні після оплати замовлень</small></div></div>' +
+    '<p class="bon__how">Бонуси нараховуються за кожну покупку в акаунті, коли замовлення оплачено. Їх можна списати в кошику як знижку (перемикач «Списати бонуси») або накопичувати. На фарбопульти бонуси не списуються.</p>' +
+    '<h3 class="bon__ttl">Історія</h3>' + list;
+}
+function onBonus() {
+  if (!isOpen() || !user) return;
+  if (view === 'bonus') { const box = $('[data-bon]'); if (box) box.innerHTML = bonusHTML(); }
+  else if (view === 'account') { const c = $('[data-bonchip]'); if (c) c.outerHTML = bonChipHTML(); }
 }
 const grn = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0грн';
 function fmtDt(ms) { try { return new Date(ms).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
@@ -503,10 +540,10 @@ async function loadMyOrders() {
 
 async function onClick(e) {
   const t = e.target.closest('[data-open-acct], [data-a]'); if (!t) return;
-  if (t.hasAttribute('data-open-acct')) { e.preventDefault(); msg = { t: '', ok: false }; render(); AB.showModal('#amodal'); return; }
+  if (t.hasAttribute('data-open-acct')) { e.preventDefault(); msg = { t: '', ok: false }; if (!user && t.getAttribute('data-acct-view') === 'signup') view = 'signup'; render(); AB.showModal('#amodal'); return; }
   const a = t.getAttribute('data-a');
   const { auth, A } = fb;
-  if (a === 'v-account' || a === 'v-orders') { view = a.slice(2); msg = { t: '', ok: false }; render(); return; }
+  if (a === 'v-account' || a === 'v-orders' || a === 'v-bonus') { view = a.slice(2); msg = { t: '', ok: false }; render(); return; }
   if (a === 'v-login' || a === 'v-signup' || a === 'v-reset') { const em = $('#acctbody input[name=email]'); view = a.slice(2); msg = { t: '', ok: false }; render(); if (em && em.value) { const n = $('#acctbody input[name=email]'); if (n) n.value = em.value; } return; }
   if (a === 'google') {
     say('', false);
