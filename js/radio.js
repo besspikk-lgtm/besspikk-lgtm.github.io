@@ -1,5 +1,5 @@
-/* Alex_bes😈 — міні-плеєр «🎸 Радіо ROKS» (02.10.2026).
-   Потік — офіційний з плеєра play.tavr.media/radioroks (ТАВР Медіа): https://online.radioroks.ua/RadioROKS (MP3 128 кбіт/с).
+/* Alex_bes😈 — міні-плеєр «🎸 Сучасна класика» (02.10.2026).
+   17.12.2026 (Alex): потік — Popera Radio, класична музика в сучасній обробці (classical crossover): https://listen.nobexradio.com/station_poperaradio (MP3 128 кбіт/с, HTTPS). Раніше — Радіо ROKS (online.radioroks.ua).
    Автостарт: пробуємо audio.play() одразу; якщо браузер блокує звук без дії користувача — вмикаємо на першу взаємодію
    (дотик / клік / клавіша / прокрутка; прокрутка сама по собі браузером не вважається дозволом, тож тоді чекаємо на дотик).
    Поставили на паузу — запам'ятовуємо в localStorage (alexbes_radio_off) і більше не вмикаємо самі. В адмінці не працює.
@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (/admin\.html$/i.test(location.pathname)) return; // ніколи не стартуємо в адмінці
-  var STREAM = 'https://online.radioroks.ua/RadioROKS';
+  var STREAM = 'https://listen.nobexradio.com/station_poperaradio'; // 17.12.2026 (Alex): замість Сучасна класика — Popera Radio, класична музика в сучасній обробці (classical crossover), MP3 128 кбіт/с, HTTPS
   var OFF_KEY = 'alexbes_radio_off', VOL_KEY = 'alexbes_radio_vol';
   var box = document.getElementById('radio'), btns = [].slice.call(document.querySelectorAll('[data-radio-toggle]'));
   var volBtn = document.getElementById('radio-volbtn'), volBox = document.getElementById('radio-vol'), range = document.getElementById('radio-range');
@@ -42,8 +42,8 @@
     btns.forEach(function (b) {
       b.setAttribute('data-state', s);
       b.setAttribute('aria-pressed', act ? 'true' : 'false');
-      b.setAttribute('aria-label', act ? 'Пауза — Радіо ROKS' : 'Увімкнути Радіо ROKS');
-      b.title = s === 'err' ? 'Не вдалося підключитися до Радіо ROKS — спробуйте ще раз' : act ? 'Пауза — Радіо ROKS' : 'Радіо ROKS';
+      b.setAttribute('aria-label', act ? 'Пауза — Сучасна класика' : 'Увімкнути Сучасна класика');
+      b.title = s === 'err' ? 'Не вдалося підключитися до Сучасна класика — спробуйте ще раз' : act ? 'Пауза — Сучасна класика' : 'Сучасна класика';
     });
   }
   function play(fromUser) {

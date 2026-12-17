@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217y';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217z';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -67,8 +67,8 @@
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><!-- GB-57: без зсуву макета, коли догружається латиниця -->
 <link rel="preload" href="img/banner-bodywork-poster.webp?v=20261125e" as="image" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261217y">
-<link rel="stylesheet" href="css/ny.css?v=20261217y">
+<link rel="stylesheet" href="css/ux.css?v=20261217z">
+<link rel="stylesheet" href="css/ny.css?v=20261217z">
 <link rel="stylesheet" href="css/reviews.css?v=2">
 <script src="/js/site-settings.js?v=7"></script>
 </head>
@@ -107,11 +107,11 @@
       <a href="#/" data-nav="catalog">Каталог</a>
       <a href="#how" data-nav="how">Як замовити</a>
       <a href="poradi/">Поради</a>
-      <!-- Радіо ROKS (js/radio.js): десктоп — кнопка в шапці; мобільний — вкладка «Радіо» в нижньому меню -->
+      <!-- Сучасна класика (js/radio.js): десктоп — кнопка в шапці; мобільний — вкладка «Радіо» в нижньому меню -->
       <div class="hradio" id="radio" hidden>
-        <button class="hradio__btn" type="button" data-radio-toggle aria-pressed="false" aria-label="Увімкнути Радіо ROKS"><span class="hradio__ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><span class="req" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="hradio__txt">Радіо ROKS</span></button>
+        <button class="hradio__btn" type="button" data-radio-toggle aria-pressed="false" aria-label="Увімкнути Сучасна класика"><span class="hradio__ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><span class="req" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="hradio__txt">Сучасна класика</span></button>
         <button class="hradio__volbtn" type="button" id="radio-volbtn" aria-label="Гучність" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path class="hradio__wave" d="M16 9a5 5 0 0 1 0 6"/><path class="hradio__wave" d="M19.4 18.4a9 9 0 0 0 0-12.8"/><path class="hradio__mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
-        <div class="hradio__vol" id="radio-vol" hidden><input type="range" id="radio-range" min="0" max="100" step="5" value="70" aria-label="Гучність Радіо ROKS"></div>
+        <div class="hradio__vol" id="radio-vol" hidden><input type="range" id="radio-range" min="0" max="100" step="5" value="70" aria-label="Гучність Сучасна класика"></div>
       </div>
       <button class="acctbtn" type="button" data-open-acct hidden aria-label="Реєстрація або вхід">
         <span class="acctbtn__ava" data-acct-ava><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.7 3.9-5.9 7.4-5.9s6.5 2.2 7.4 5.9"/></svg></span>
@@ -133,8 +133,8 @@
     <div class="nyb__frame">
       <div class="nyb__in">
         <!-- 17.12.2026 (Alex): живе Pixar-відео (3 динамічні кадри) замість статичної картинки; inline-атрибути проти повноекранного плеєра на iPhone — як у банера «Кузовні роботи» -->
-        <video class="nyb__vid" id="nyb-vid" width="1280" height="720" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="img/ny-banner-poster.webp?v=20261217y" aria-hidden="true" tabindex="-1">
-          <source src="img/ny-banner.mp4?v=20261217y" type="video/mp4">
+        <video class="nyb__vid" id="nyb-vid" width="1280" height="720" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="img/ny-banner-poster.webp?v=20261217z" aria-hidden="true" tabindex="-1">
+          <source src="img/ny-banner.mp4?v=20261217z" type="video/mp4">
         </video>
         <div class="nyb__greet">
           <p class="nyb__greet-t">З Новим роком!</p>
@@ -433,7 +433,7 @@
 <nav class="tabbar" aria-label="Навігація">
   <a href="#/" data-nav="catalog" data-go-chips><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>На затарку!</a>
   <a href="#/" data-focus-search><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg></span>Пошук</a>
-  <button type="button" class="tab--radio" data-radio-toggle aria-pressed="false" aria-label="Увімкнути Радіо ROKS" hidden><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><span class="req" aria-hidden="true"><i></i><i></i><i></i></span></span>Радіо</button>
+  <button type="button" class="tab--radio" data-radio-toggle aria-pressed="false" aria-label="Увімкнути Сучасна класика" hidden><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><span class="req" aria-hidden="true"><i></i><i></i><i></i></span></span>Радіо</button>
   <a href="#/c/fav" class="tab--fav" data-nav="fav" data-go-chips="#/c/fav" aria-label="Вибране"><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="tab__heart" d="M12 20.3s-7.4-4.5-9.1-9.3C1.7 7.5 4 4.5 7.4 4.5c1.9 0 3.5 1 4.6 2.7 1.1-1.7 2.7-2.7 4.6-2.7 3.4 0 5.7 3 4.5 6.5-1.7 4.8-9.1 9.3-9.1 9.3z"/></svg><b class="badge" data-fav-count hidden>0</b></span>Вибране</a>
   <button type="button" data-open-cart><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><b class="badge" data-cart-count hidden>0</b></span>Кошик</button>
   <a href="#/c/sale" data-nav="sale" data-go-chips="#/c/sale"><span class="tab__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg></span>Акції</a>
@@ -540,15 +540,15 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261217y"></script>
+<script defer src="data/products.js?v=20261217z"></script>
 <script defer src="js/media.js?v=2"></script>
-<script defer src="js/invoice.js?v=20261217y"></script>
-<script defer src="js/app.js?v=20261217y"></script>
-<script defer src="js/ny.js?v=20261217y"></script>
+<script defer src="js/invoice.js?v=20261217z"></script>
+<script defer src="js/app.js?v=20261217z"></script>
+<script defer src="js/ny.js?v=20261217z"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=18"></script>
 <script type="module" src="js/reviews.js?v=4"></script>
-<script defer src="js/radio.js?v=2"></script>
+<script defer src="js/radio.js?v=3"></script>
 <script data-goatcounter="https://alexbes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
