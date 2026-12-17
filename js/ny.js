@@ -38,6 +38,8 @@
     arrangeInner();
     nyVids().forEach(lockVid);
     playing.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+    var nv = document.getElementById('nyb-vid'); // 17.12.2026 (t1345u): якщо новорічне відео ще не грало (наприклад, play() перервано перестановкою) — запускаємо його знову
+    if (nv && nv.paused && isHome() && !RM) { lockVid(nv); var np = nv.play(); if (np && np.catch) np.catch(function () {}); }
   }
   function arrangeInner() {
     if (!main || !nyb) return;
@@ -245,13 +247,26 @@
     v.addEventListener('webkitbeginfullscreen', function () { try { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (e) {} lock(); });
     v.addEventListener('play', lock);
     if (window.MutationObserver) new MutationObserver(function () { if (!v.hasAttribute('playsinline') || !v.hasAttribute('webkit-playsinline') || !v.muted || v.controls) lock(); }).observe(v, { attributes: true });
+    /* 17.12.2026 (t1345u): банер має бути живий на iPhone — якщо автозапуск не спрацював (Low Power Mode тощо), повторюємо play() на canplay/loadeddata/pageshow і на перший дотик/прокрутку */
+    var GESTURES = ['touchstart', 'touchend', 'pointerdown', 'click', 'scroll', 'keydown'];
+    function disarm() { GESTURES.forEach(function (g) { window.removeEventListener(g, onGesture, true); }); }
+    function onGesture() { sync(); }
+    function arm() { GESTURES.forEach(function (g) { window.addEventListener(g, onGesture, { capture: true, passive: true }); }); }
+    v.addEventListener('playing', function () { if (!v.paused) disarm(); });
     function sync() {
       if (RM || document.hidden || nyb.hidden || !bannerVisible) { v.pause(); return; }
-      lock(); var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (!v.paused && v.readyState >= 3) return;
+      lock();
+      if (v.preload !== 'auto') v.preload = 'auto';
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { arm(); });
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function () { setTimeout(sync, 0); }, { threshold: [0, .1] }).observe(nyb);
+    ['canplay', 'loadeddata', 'loadedmetadata'].forEach(function (ev) { v.addEventListener(ev, function () { if (v.paused) sync(); }); });
+    window.addEventListener('pageshow', function () { setTimeout(sync, 0); });
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('hashchange', function () { setTimeout(sync, 50); });
+    arm();
     sync();
   }
 
