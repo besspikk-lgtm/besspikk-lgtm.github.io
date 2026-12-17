@@ -75,6 +75,9 @@
   function aliasId(id) { return PROD_ALIAS[id] && !byId[id] ? PROD_ALIAS[id] : id; }
   var GUN_BRANDS = [{ k: 'meiji', t: 'Meiji', re: /meiji/i }, { k: 'sata', t: 'SATA', re: /sata/i }, { k: 'norber', t: 'Norber Alonso', re: /norber|\balonso\b|\bfoxy\b/i }, { k: 'ntools', t: 'NTools', re: /ntools/i }, { k: 'italco', t: 'ITALCO', re: /italco/i }, { k: 'auarita', t: 'Auarita', re: /auarita/i }, { k: 'tuba', t: 'TUBA', re: /\btuba\b/i }, { k: 'other', t: 'Інші', re: null }];
   function gunBrand(p) { var s = (p.brand || '') + ' ' + p.name; for (var i = 0; i < GUN_BRANDS.length - 1; i++) if (GUN_BRANDS[i].re.test(s)) return GUN_BRANDS[i].k; return 'other'; }
+  /* 17.12.2026 (Alex): у фільтрі «Бренд» розділу фарбопультів NTools, ITALCO, Auarita та «Інші» об’єднано в одну кнопку «Інші виробники» (ключ other). Бренд самого товару не змінюється. */
+  var GUN_MAIN_BRANDS = ['meiji', 'sata', 'norber', 'tuba'];
+  function gunBrandGroup(p) { var b = gunBrand(p); return GUN_MAIN_BRANDS.indexOf(b) >= 0 ? b : 'other'; }
   /* 22.11.2026: бренди в «Пропозиція від партнерів» — нормалізовані назви фірм; без бренду та рідкісні (< 3 у розділі) — в «Інші». */
   var PT_BRAND_MIN = 3;
   var PT_BRANDS = [
@@ -136,7 +139,7 @@
     return _ptFold[ptBrandCanon(p)] || 'other';
   }
   function catKeepsBrand() { return state.cat === 'guns' || state.cat === 'partners'; }
-  function brandOf(p) { return state.cat === 'partners' ? ptBrand(p) : gunBrand(p); }
+  function brandOf(p) { return state.cat === 'partners' ? ptBrand(p) : gunBrandGroup(p); }
   /* 04.10: підрозділи (чипи) всередині розділу: PALINAL — за типом товару; фарбопульти — за типом (+ фільтр бренду) */
   var GUN_MINI = /міні|mini|spot|\b0\.8\b/i;
   var SUBCATS = {
@@ -795,8 +798,8 @@
     if (!catKeepsBrand() || state.q) { el.hidden = true; el.classList.remove('bbar--sel'); return; }
     var si = subItem(state.cat, state.sub);
     var all = PRODUCTS.filter(function (p) { return inCatX(p, state.cat) && (!si || si.f(p)); });
-    var brands = state.cat === 'partners' ? PT_BRANDS : GUN_BRANDS;
-    var of = state.cat === 'partners' ? ptBrand : gunBrand;
+    var brands = state.cat === 'partners' ? PT_BRANDS : GUN_BRANDS.filter(function (b) { return b.k === 'other' || GUN_MAIN_BRANDS.indexOf(b.k) >= 0; });
+    var of = state.cat === 'partners' ? ptBrand : gunBrandGroup;
     var allLbl = state.cat === 'partners' ? 'Усі бренди' : 'Усі';
     var named = brands.filter(function (b) { return b.k !== 'other'; }).map(function (b) {
       return { k: b.k, t: b.t, n: all.filter(function (p) { return of(p) === b.k; }).length };
@@ -804,7 +807,7 @@
     if (state.cat === 'partners') named.sort(function (a, b) { return b.n - a.n || a.t.localeCompare(b.t, 'uk'); });
     var otherN = all.filter(function (p) { return of(p) === 'other'; }).length;
     var items = [{ k: '', t: allLbl, n: all.length }].concat(named);
-    if (otherN > 0 || state.brand === 'other') items.push({ k: 'other', t: 'Інші', n: otherN });
+    if (otherN > 0 || state.brand === 'other') items.push({ k: 'other', t: state.cat === 'guns' ? 'Інші виробники' : 'Інші', n: otherN });
     var useSel = state.cat === 'partners' && (named.length + ((otherN > 0 || state.brand === 'other') ? 1 : 0) > 14);
     el.classList.toggle('bbar--sel', useSel);
     el.classList.toggle('bbar--grid', !useSel);
@@ -2920,7 +2923,7 @@
       [m[2], m[3]].forEach(function (seg) {
         if (!seg) return;
         if (subItem(m[1], seg)) state.sub = seg;
-        else if (m[1] === 'guns' && GUN_BRANDS.some(function (b) { return b.k === seg; })) state.brand = seg;
+        else if (m[1] === 'guns' && GUN_BRANDS.some(function (b) { return b.k === seg; })) state.brand = (seg === 'other' || GUN_MAIN_BRANDS.indexOf(seg) >= 0) ? seg : 'other'; // старі посилання ntools/italco/auarita -> «Інші виробники»
         else if (m[1] === 'partners' && PT_BRANDS.some(function (b) { return b.k === seg; })) state.brand = seg;
       });
     } else state.cat = 'all';
