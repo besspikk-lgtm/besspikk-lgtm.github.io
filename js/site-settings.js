@@ -157,20 +157,12 @@
       }, 250);
     }
   } catch (e) {}
-  /* 17.12.2026 (Alex): на головній смуга реєстрації — під розділами (після сітки категорій #chips /
-     плиток #cattiles; на мобільному видно #chips, на комп'ютері — #cattiles, обидва стоять поруч), а не над сайтом.
-     На інших сторінках (товари, статті, розділи-лендінги) блоку розділів немає — там смуга лишається вгорі.
-     «Отримати консультацію» (.consulttop) перенесено під пошук — відступи для нього тут же. */
-  var PLACE_CSS = '.consulttop{margin:0 0 14px}.consulttop .hero__btn{margin-left:auto;margin-right:auto}#site-notice.sn--placed{margin:4px 0 24px;border-radius:16px;border-bottom:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:699px){#site-notice.sn--placed{margin:0 0 20px;border-radius:14px}}';
+  /* 17.12.2026: «Отримати консультацію» (.consulttop) — під пошуком, над відео; відступи для нього тут.
+     17.12.2026 17:39 (Alex: «Верни на самий верх»): смуга реєстрації знову на самому верху всіх сторінок. */
+  var PLACE_CSS = '.consulttop{margin:0 0 14px}.consulttop .hero__btn{margin-left:auto;margin-right:auto}';
   function placeNotice(nb) {
     if (!document.getElementById('site-notice-place-css')) { var st = document.createElement('style'); st.id = 'site-notice-place-css'; st.textContent = PLACE_CSS; document.head.appendChild(st); }
-    var chips = document.getElementById('chips'), tiles = document.getElementById('cattiles');
-    if (!/^\/(index\.html)?$/.test(location.pathname) || (!chips && !tiles)) { nb.classList.remove('sn--placed'); return; }
-    var after = chips || tiles;
-    if (tiles && chips && (tiles.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING) === 0) after = tiles;
-    if (after.nextElementSibling !== nb) after.parentNode.insertBefore(nb, after.nextSibling);
-    nb.classList.add('sn--placed');
-    /* смуга більше не над вмістом — повертати сторінку вгору не треба; якщо keepTop уже зсунув, лишаємо як є */
+    if (nb.parentNode !== document.body || document.body.firstElementChild !== nb) document.body.insertBefore(nb, document.body.firstChild);
   }
   function run() { try { apply(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
