@@ -49,16 +49,26 @@ function acctOf(o) { try { const a = JSON.parse(o.items || '[]'); return (Array.
 const msOf = (ts) => (ts && ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : 0));
 const stOf = (o) => (['new', 'confirmed', 'shipped', 'paid', 'cancelled'].includes(o.status) ? o.status : 'new');
 const int = (v) => (Number.isInteger(v) && v >= 0 && v <= 1e7 ? v : 0);
-export function earnOf(o) { return typeof o.total_uah === 'number' && o.total_uah > 0 ? Math.floor(o.total_uah * RATE / 100) : 0; }
+// 17.12.2026 (Alex): ставка = персональна знижка клієнта в % (products/_discs, ключ p+телефон), якщо є, інакше 3%; на всі товари
+let discs = {}, discsOk = false;
+function discPctOf(o, uid) {
+  const u = (users || []).find((x) => x.uid === uid), out = [];
+  [o.phone, u && u.phone].forEach((ph) => { const k = 'p' + normPhone(ph); if (normPhone(ph) && discs[k] >= 1 && discs[k] <= 90) out.push(discs[k] | 0); });
+  return out.length ? Math.max.apply(null, out) : RATE;
+}
+export function earnOf(o, uid) { const a = uid ? null : acctOf(o); return typeof o.total_uah === 'number' && o.total_uah > 0 ? Math.floor(o.total_uah * discPctOf(o, uid || (a && a.uid)) / 100) : 0; }
 const normPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '0') d = '38' + d; if (d.length === 9) d = '380' + d; return d.length >= 9 ? d : ''; };
 
 /* ---------- вхідні дані ---------- */
 export function initBonus(f, t, u) { fb = f; toast = t || toast; adminUid = u && u.uid ? u.uid : ''; loadUsers(); }
 export function setLedgers(svc) {
+  let dm = {}; try { dm = JSON.parse((svc._discs && svc._discs.description) || '{}') || {}; } catch (e) { dm = {}; }
+  const nd = {}; if (dm && typeof dm === 'object') Object.keys(dm).forEach((k) => { const v = dm[k] | 0; if (k && v >= 1 && v <= 90) nd[k] = v; });
+  const changed = JSON.stringify(nd) !== JSON.stringify(discs) || !discsOk; discs = nd; discsOk = true;
   const next = {};
   Object.keys(svc || {}).forEach((id) => { if (id.startsWith('_b-')) next[id] = parseL(svc[id]); });
   ledgers = next; ledReady = true;
-  syncRun();
+  if (changed) syncRun();
   if (curTab() === 'bonus') renderBonus();
 }
 async function loadUsers() {
@@ -78,7 +88,7 @@ const curTab = () => (location.hash || '').slice(1);
 
 /* ---------- синхронізація: очікування, проведення, скасування ---------- */
 async function syncRun() {
-  if (!fb || !ledReady || !orders.length) return;
+  if (!fb || !ledReady || !discsOk || !orders.length) return; // без products/_discs не рахуємо — інакше персональна ставка могла б стати 3%
   if (syncing) { syncAgain = true; return; }
   syncing = true;
   try {
@@ -94,7 +104,7 @@ async function syncOnce() {
     const a = acctOf(o); if (!a || typeof a.uid !== 'string' || !a.uid || a.uid.length > 128) continue;
     if (c && c < START) continue;
     const k = await keyOf(o.id);
-    (byUid[a.uid] = byUid[a.uid] || []).push({ o, a, k, c, st: stOf(o), e: earnOf(o), s: int(a.bonusSpend), claimE: int(a.bonusEarn) });
+    (byUid[a.uid] = byUid[a.uid] || []).push({ o, a, k, c, st: stOf(o), e: earnOf(o, a.uid), s: int(a.bonusSpend), claimE: int(a.bonusEarn) });
   }
   for (const uid of Object.keys(byUid)) {
     const id = await docIdOf(uid), L0 = ledgers[id] || emptyL(), L = clone(L0);
@@ -200,7 +210,7 @@ export function renderBonus() {
   rows.sort(S[sortBy] || S.avail);
   const sum = rows.reduce((s, r) => s + r.avail, 0), sp = rows.reduce((s, r) => s + r.pend, 0);
   box.innerHTML = '<h2 class="crm-h">Бонуси клієнтів</h2>' +
-    '<p class="muted small">Кожна покупка зареєстрованого клієнта приносить бонуси: ' + RATE + '% від сплаченої суми (після знижки й списаних бонусів), 1 бонус = 1 грн. ' +
+    '<p class="muted small">Кожна покупка зареєстрованого клієнта приносить бонуси за всі товари: ' + RATE + '% від сплаченої суми; якщо в клієнта є персональна знижка — стільки ж % у бонусах замість ' + RATE + '% (після знижки й списаних бонусів), 1 бонус = 1 грн. ' +
       'Нараховуються, коли статус замовлення «Оплачено»; «Скасовано» — знімає. Клієнт бачить баланс у кабінеті й може списати бонуси в кошику (крім фарбопультів). Змінювати баланс може лише адмінка.</p>' +
     (usersErr ? '<p class="ed__msg">Профілі клієнтів не прочитано: ' + esc(usersErr) + '</p>' : '') +
     '<div class="cl-tools"><label class="cl-q"><input id="bon-q" type="search" placeholder="Пошук: ім’я, телефон, email" value="' + esc(q) + '"></label>' +

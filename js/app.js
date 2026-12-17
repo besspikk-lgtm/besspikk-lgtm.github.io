@@ -2249,7 +2249,21 @@
     var cap = Math.max(0, (parts.eligible || 0) - (di ? di.amount : 0));
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
-  function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * BON_PCT / 100)) : 0; }
+  // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 3% (17.12.2026, Alex); для всіх товарів, фарбопульти теж
+  function bonusRate() { return clientDiscNow() || BON_PCT; }
+  // персональний % Alex змінює в адмінці — перечитуємо products/_discs перед показом кошика / кабінету, щоб не брати старе значення
+  var discsLoader = null, discsT = 0, discsBusy = false;
+  function discsRefresh() {
+    if (!discsLoader || discsBusy || Date.now() - discsT < 15000) return;
+    discsBusy = true;
+    discsLoader().then(function (d) {
+      discsBusy = false; discsT = Date.now();
+      var next = {};
+      try { var dm = JSON.parse((d && d.description) || '{}'); if (dm && typeof dm === 'object') Object.keys(dm).forEach(function (k) { var v = dm[k] | 0; if (k && v >= 1 && v <= 90) next[k] = v; }); } catch (e) {}
+      if (JSON.stringify(next) !== JSON.stringify(CLIENT_DISCS)) { CLIENT_DISCS = next; if (openModalEl && openModalEl === $('#cmodal')) renderCart(); bonListeners.forEach(function (f) { try { f(); } catch (x) {} }); }
+    }, function () { discsBusy = false; discsT = Date.now(); });
+  }
+  function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * bonusRate() / 100)) : 0; }
   function bonW(n) { n = Math.abs(n) % 100; var l = n % 10; return n > 10 && n < 20 ? 'бонусів' : l === 1 ? 'бонус' : l >= 2 && l <= 4 ? 'бонуси' : 'бонусів'; }
   function metaOfData(data) { try { var a = JSON.parse(data.items); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === '_acct') return a[i]; } catch (e) {} return null; }
   function sha256hex(t) {
@@ -2551,6 +2565,7 @@
   var I_BON = '<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.2 9.7c0-1.2 1.2-2 2.8-2s2.8.8 2.8 2-1.2 1.7-2.8 2.1-2.8 1-2.8 2.2 1.2 2 2.8 2 2.8-.8 2.8-2"/></svg>';
   function cbonHTML(parts, bs, pay) {
     var nb = function (n) { return fmtUah(n).replace(/ /g, '\u00a0'); };
+    if (acct && acct.uid) discsRefresh();
     if (!acct || !acct.uid) return { row: '', note: '<div class="cbon cbon--guest">' + I_BON + '<p>Зареєструйся і отримуй бонуси за кожну покупку</p><button class="btn btn--o cbon__reg" type="button" data-open-acct data-acct-view="signup">Зареєструватися</button></div>' };
     bonusLoad();
     var b = bonusNow(), row = '', note = '', be = bonusEarn(pay);
@@ -3578,7 +3593,8 @@
     // 17.12.2026 (GB-54): бонуси — fb.js дає читача запису products/<id> (лише читання), кабінет бере стан звідси
     setBonusLoader: function (fn) { bonLoader = typeof fn === 'function' ? fn : null; bonusLoad(true); },
     bonus: function () { return bonusNow(); },
-    bonusLoad: function (force) { bonusLoad(force); },
+    bonusLoad: function (force) { discsRefresh(); bonusLoad(force); },
+    setDiscsLoader: function (fn) { discsLoader = typeof fn === 'function' ? fn : null; },
     onBonus: function (fn) { if (typeof fn === 'function') bonListeners.push(fn); },
     bonusOrdKey: bonOrdKey,
     setOrderWriter: function (fn) { orderWriter = typeof fn === 'function' ? fn : null; },

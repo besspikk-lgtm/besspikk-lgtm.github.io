@@ -147,6 +147,7 @@ async function main() {
   // 17.12.2026 (GB-54): баланс бонусів — лише читання products/_b-<хеш uid> (пише тільки адмінка)
   if (AB.setBonusLoader) AB.setBonusLoader((id) => F.getDoc(F.doc(db, 'products', id)).then((s) => (s.exists() ? s.data() : null)));
   if (AB.onBonus) AB.onBonus(onBonus);
+  if (AB.setDiscsLoader) AB.setDiscsLoader(() => F.getDoc(F.doc(db, 'products', '_discs')).then((s) => (s.exists() ? s.data() : null)));
   F.getDocs(F.collection(db, 'products')).then((qs) => {
     const docs = qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
     AB.applyRemote(docs);
