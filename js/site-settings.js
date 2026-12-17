@@ -54,9 +54,8 @@
     var nb = document.getElementById('site-notice');
     if (v('notice') && S.show_notice !== false) {
       if (!nb) { nb = document.createElement('div'); nb.id = 'site-notice'; nb.setAttribute('role', 'note');
-        nb.style.cssText = 'background:var(--yellow);color:#062457;text-align:center;font-weight:700;padding:8px 14px;font-size:14px;line-height:1.35';
         document.body.insertBefore(nb, document.body.firstChild); }
-      nb.textContent = v('notice');
+      renderNotice(nb, v('notice'));
     } else if (nb) nb.remove();
     txt('.tgpromo__txt b', 'tg_title'); txt('.tgpromo__sub', 'tg_sub'); txt('.tgpromo__go', 'tg_btn');
     txt('.brand__sub', 'brand_sub'); txt('.ftr__about .ftr__line:not(.muted)', 'brand_sub');
@@ -71,6 +70,93 @@
     if (home && v('home_desc')) { var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', v('home_desc')); }
     contacts();
   }
+
+  /* 17.12.2026: верхня смуга-оголошення — читабельний вигляд і кнопка «Зареєструватися».
+     Оголошення про реєстрацію/бонуси (як задане в адмінці зараз) показуємо як заклик зареєструватися:
+     заголовок + один рядок підпису (лише те, що справді дає акаунт: кошик в акаунті на всіх пристроях) + кнопка,
+     що відкриває наявне вікно «Реєстрація або вхід» (js/fb.js, [data-open-acct]); на сторінках без цього вікна — перехід на /?signup=1.
+     Інший текст оголошення з адмінки показуємо як є (без емодзі), у тому ж стилі. Закрити — хрестик, запам'ятовується в localStorage для цього тексту. */
+  var NK = 'alexbes_notice_x';
+  var IC_USER = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.7 3.9-5.6 7.4-5.6s6.5 1.9 7.4 5.6"/><path d="M19.5 3.2v4M17.5 5.2h4"/></svg>';
+  var IC_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var CSS = '#site-notice.sn{position:relative;background:linear-gradient(180deg,#ffe14d 0%,#ffd700 55%,#f5c800 100%);color:#08111f;border-bottom:1px solid rgba(8,17,31,.25);box-shadow:0 6px 18px rgba(0,0,0,.25);padding:11px 40px 12px 14px;text-align:left;font-weight:400;box-sizing:border-box}' +
+    '#site-notice .sn__in{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}' +
+    '#site-notice .sn__ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ffd700;background:#08111f;box-shadow:inset 0 0 0 1px rgba(255,215,0,.35)}' +
+    '#site-notice .sn__tx{flex:1 1 auto;min-width:0}' +
+    '#site-notice .sn__h{display:block;font-size:17px;line-height:1.2;font-weight:800;color:#08111f;letter-spacing:.1px}' +
+    '#site-notice .sn__s{display:block;margin-top:3px;font-size:15px;line-height:1.3;font-weight:600;color:#14213a}' +
+    '#site-notice .sn__b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border:0;border-radius:12px;background:#08111f;color:#ffd700;font:800 15.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}' +
+    '#site-notice .sn__b:hover{background:#142338}' +
+    '#site-notice .sn__x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:rgba(8,17,31,.7);cursor:pointer;padding:0}' +
+    '#site-notice .sn__x:hover{color:#08111f;background:rgba(8,17,31,.1)}' +
+    '#site-notice .sn__plain{font-size:15.5px;line-height:1.35;font-weight:700;color:#08111f;white-space:pre-line}' +
+    '@media (max-width:699px){#site-notice.sn{padding:10px 34px 11px 12px}#site-notice .sn__in{flex-wrap:wrap;gap:8px 10px}#site-notice .sn__ic{width:38px;height:38px;border-radius:11px}#site-notice .sn__tx{flex:1 1 calc(100% - 48px)}#site-notice .sn__h{font-size:16.5px}#site-notice .sn__s{font-size:15px}#site-notice .sn__b{flex:1 1 100%;width:100%;min-height:44px;font-size:16px}}';
+  function clean(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{FFFD}\u{200D}]/gu, '').replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').trim(); }
+  /* Смуга вставляється над усім вмістом уже після першого показу сторінки, і браузер (scroll anchoring)
+     зсуває сторінку вниз рівно на її висоту — смуга опиняється над видимою частиною. Якщо відвідувач ще не гортав,
+     повертаємо сторінку на самий верх, щоб смугу було видно одразу. */
+  var userScrolled = false;
+  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { userScrolled = true; }, { passive: true }); });
+  function keepTop(nb) {
+    var fix = function () {
+      if (userScrolled || !nb.isConnected) return;
+      var y = window.scrollY || document.documentElement.scrollTop || 0, h = nb.offsetHeight;
+      if (y > 0 && y <= h + 2) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    };
+    fix(); setTimeout(fix, 60); setTimeout(fix, 400); setTimeout(fix, 1200);
+  }
+  function loggedIn() {
+    try { if (localStorage.getItem('alexbes_cart_uid')) return true; } catch (e) {}
+    var b = document.querySelector('.acctbtn.on'); return !!b;
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function renderNotice(nb, raw) {
+    var key = raw, hidden = false;
+    try { hidden = localStorage.getItem(NK) === key; } catch (e) {}
+    if (hidden || loggedIn()) { nb.remove(); return; }
+    if (!document.getElementById('site-notice-css')) { var st = document.createElement('style'); st.id = 'site-notice-css'; st.textContent = CSS; document.head.appendChild(st); }
+    nb.className = 'sn'; nb.setAttribute('data-key', key);
+    keepTop(nb);
+    var signup = /реєстрац|бонус/i.test(raw);
+    var x = '<button type="button" class="sn__x" data-sn-x aria-label="Закрити оголошення">' + IC_X + '</button>';
+    if (signup) {
+      nb.innerHTML = '<div class="sn__in"><span class="sn__ic">' + IC_USER + '</span><span class="sn__tx"><b class="sn__h">Зареєструйтеся на сайті</b>' +
+        '<span class="sn__s">Кошик зберігатиметься в акаунті на всіх ваших пристроях</span></span>' +
+        '<button type="button" class="sn__b" data-sn-signup>Зареєструватися</button></div>' + x;
+    } else {
+      nb.innerHTML = '<div class="sn__in"><span class="sn__tx sn__plain">' + esc(clean(raw)) + '</span></div>' + x;
+    }
+  }
+  function openSignup() {
+    var b = document.querySelector('[data-open-acct]');
+    if (b && document.getElementById('amodal')) { b.hidden = false; b.click(); return; }
+    location.href = '/?signup=1';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#site-notice [data-sn-x], #site-notice [data-sn-signup]') : null;
+    if (!t) return;
+    var nb = document.getElementById('site-notice');
+    if (t.hasAttribute('data-sn-x')) { try { localStorage.setItem(NK, nb.getAttribute('data-key') || ''); } catch (er) {} nb.remove(); }
+    else openSignup();
+  });
+  // вхід в акаунт після завантаження сторінки — смугу ховаємо
+  try {
+    var mo = new MutationObserver(function () { var nb = document.getElementById('site-notice'); if (nb && loggedIn()) nb.remove(); });
+    var startMo = function () { mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); };
+    if (document.body) startMo(); else document.addEventListener('DOMContentLoaded', startMo);
+  } catch (e) {}
+  // перехід зі сторінки товару: /?signup=1 — відкрити вікно реєстрації, щойно воно готове
+  try {
+    if (/[?&]signup=1(&|$)/.test(location.search)) {
+      var tries = 0, tm = setInterval(function () {
+        tries++;
+        var b = document.querySelector('[data-open-acct]');
+        if (b && !b.hidden && document.getElementById('amodal') && window.AlexBes) { /* !b.hidden — js/fb.js уже підключив обробник */ clearInterval(tm); b.hidden = false; b.click();
+          try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+        else if (tries > 60) clearInterval(tm);
+      }, 250);
+    }
+  } catch (e) {}
   function run() { try { apply(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   try {
