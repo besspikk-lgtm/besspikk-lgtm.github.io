@@ -217,3 +217,16 @@ html.fs-on,html.fs-on body{overflow:hidden}
 .acct__tabs button{padding:9px 6px;font-size:14px;line-height:1.2}
 .cbon--lock{opacity:.85;cursor:default}
 .bon__min{margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px dashed rgba(212,175,95,.5);background:rgba(212,175,95,.06);color:#e6c983;font-size:13px;line-height:1.4}
+/* 17.12.2026: реквізити для оплати та видаткова накладна після замовлення */
+.pay{margin:12px 0 14px;padding:14px;border-radius:14px;border:1px solid rgba(212,175,95,.45);background:linear-gradient(135deg,rgba(212,175,95,.10),rgba(212,175,95,.02));text-align:left}
+.pay__t{margin:0 0 8px;font-size:15px;color:#e6c983;letter-spacing:.01em}
+.pay__r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:center}
+.pay__k{grid-column:1/-1;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pay__v{font-size:14px;color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.pay__cp{justify-self:end;border:1px solid rgba(212,175,95,.55);background:transparent;color:#e6c983;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pay__rc{margin:10px 0;font-size:13px;line-height:1.45;color:var(--text2)}
+.pay__rc a{color:#e6c983;font-weight:700}
+.pay__pdf{margin-top:2px}
+.cpayinv{margin:0 0 14px}
+.cpayinv__h{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--text)}
+.cdone .pay{margin-top:4px}

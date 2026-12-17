@@ -2362,7 +2362,7 @@
     if (!orderWriter || !cart.length) return null;
     var id = genOrderId(), data;
     try { data = siteOrderData(); } catch (e) { return null; }
-    var snap = cart.map(function (l) { return { id: l.id, vi: l.vi, qty: l.qty }; }), stxt = orderText();
+    var snap = cart.map(function (l) { return { id: l.id, vi: l.vi, qty: l.qty }; }), stxt = orderText(), isnap = invoiceSnap();
     var p = orderWriter(id, data);
     if (!p || typeof p.then !== 'function') return null;
     // 08.10.2026: якщо запис не підтверджено за ORDER_WAIT (немає зв'язку) або відхилено — клієнт бачить у кошику повідомлення
@@ -2371,7 +2371,7 @@
     p.then(function () {
       settled = true; clearTimeout(to); orderFail = null; rememberOrder(id, data);
       stat('o_botok', 'o_botok:' + id); // «Оформлено»: +1 ЛИШЕ після того, як orders/<id> збережено (кожне замовлення окремо)
-      track('бот/кошик-firestore', 'Замовлення з кошика передано боту'); formChanged('order'); orderPlaced(id, snap, stxt, metaOfData(data));
+      track('бот/кошик-firestore', 'Замовлення з кошика передано боту'); formChanged('order'); invoiceRemember(id, data, isnap); orderPlaced(id, snap, stxt, metaOfData(data));
     }, function (e) {
       settled = true; clearTimeout(to);
       try { console.warn('order doc not saved', e && e.code); } catch (x) {}
@@ -2382,7 +2382,7 @@
   /* 19.10.2026: замовлення через месенджер (Telegram особисто, WhatsApp, Viber, Instagram, копіювання) теж зберігаємо
      в orders/<id> — адмінка «Замовлення» і бот бачать його. Канал — поле ch у службовому елементі _acct (нових полів
      правила Firestore не дозволяють). Той самий кошик + дані протягом 30 хв — не дублюємо. */
-  var MSG_ORD_KEY = 'alexbes_msgorder';
+  var MSG_ORD_KEY = 'alexbes_msgorder', msgOrderShown = null;
   function saveMsgOrder(ch) {
     try {
       if (!orderWriter || !cart.length) return;
@@ -2397,7 +2397,8 @@
       var id = genOrderId(), p = orderWriter(id, data);
       save(MSG_ORD_KEY, { k: key, t: Date.now(), id: id });
       if (p && typeof p.then === 'function') p.then(function () {
-        rememberOrder(id, data); stat('o_botok', 'o_botok:' + id); track('месенджер/' + ch, 'Замовлення збережено (' + ch + ')');
+        rememberOrder(id, data); invoiceRemember(id, data, invoiceSnap()); msgOrderShown = id; stat('o_botok', 'o_botok:' + id); track('месенджер/' + ch, 'Замовлення збережено (' + ch + ')');
+        if (openModalEl && openModalEl === $('#cmodal')) renderCart();
       }, function (e) { save(MSG_ORD_KEY, null); try { console.warn('msg order not saved', e && e.code); } catch (x) {} });
     } catch (e) {}
   }
@@ -2405,6 +2406,25 @@
      1) замовлення збережено в Firestore (кнопка «Бот для замовлень») → прибираємо з кошика саме замовлені позиції і показуємо «Дякуємо!»;
      2) надсилання через месенджер / копіювання / дзвінок — сайт не знає, чи дійшло: ставимо позначку і при поверненні питаємо «Очистити кошик?» */
   var lastOrder = null; // { id, text, t } — для екрана «Дякуємо!» у кошику
+  // 17.12.2026: реквізити для оплати + видаткова накладна (js/invoice.js) — знімок позицій на момент оформлення
+  function invoiceSnap() {
+    return cart.map(function (l) {
+      var p = byId[l.id] || {}, v = variantOf(p, l.vi), up = unitPrice(p, l.vi);
+      return { id: l.id, vi: l.vi, qty: Math.max(1, l.qty | 0), name: p.name || l.id, variant: v ? v.label : (p.price_label || ''), unit: up != null ? toUah(up) : null };
+    });
+  }
+  function invoiceRemember(id, data, snap) { try { if (window.AlexBesInvoice) window.AlexBesInvoice.remember(window.AlexBesInvoice.build(id, data, snap)); } catch (e) {} }
+  // замовлення через месенджер: кошик не очищається одразу — показуємо реквізити й накладну над кошиком (і при поверненні з месенджера, до 30 хв)
+  function msgInvoiceHTML() {
+    try {
+      if (!window.AlexBesInvoice) return '';
+      var inv = window.AlexBesInvoice.last(); if (!inv || Date.now() - inv.t > 30 * 60000) return '';
+      if (!msgOrderShown) { var pm = load(PENDING_KEY, null); if (!pm) return ''; msgOrderShown = inv.id; }
+      if (msgOrderShown !== inv.id) return '';
+      return '<div class="cpayinv"><p class="cpayinv__h">Замовлення №' + esc(inv.no) + ' прийнято</p>' + window.AlexBesInvoice.html(inv.id) + '</div>';
+    } catch (e) { return ''; }
+  }
+  function invoiceHTML(id) { try { return window.AlexBesInvoice ? window.AlexBesInvoice.html(id) : ''; } catch (e) { return ''; } }
   function orderNo(id) { return String(id).slice(-6); } // в адмінці «Замовлення» — повний id, ці 6 символів — його кінець
   function orderPlaced(id, snap, text, meta) {
     snap.forEach(function (s) {
@@ -2492,6 +2512,7 @@
     return '<div class="cdone"><span class="cdone__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m7.8 12.3 2.8 2.8 5.6-5.8"/></svg></span>' +
       '<h3 class="cdone__t">Дякуємо! Замовлення №' + esc(no) + ' прийнято</h3>' +
       '<p class="cdone__s">Ми зв’яжемося з вами, щоб підтвердити ціну, наявність і доставку. Кошик очищено.</p>' +
+      invoiceHTML(o.id) +
       (o.bs || o.be ? '<div class="cdone__bon">' + (o.bs ? '<p><span>Списано бонусів</span><b>\u2212' + o.bs + '</b></p>' : '') +
         (o.be ? '<p><span>Нараховано бонусів</span><b>+' + o.be + '</b></p><small>Стануть доступні після оплати замовлення. Баланс — у кабінеті.</small>' : '') + '</div>' : '') +
       '<div class="cactions">' +
@@ -2660,7 +2681,8 @@
         ((p.variants || []).length > 1 ? cartVarHTML(p, l, i) : '') + '</li>';
     }).join('');
     var fail = orderFail && Date.now() - orderFail.t < 30 * 60000 ? orderFailHTML() : '';
-    body.innerHTML = fail + cstepsHTML() + '<div class="csec" data-csec="1"><ul class="citems">' + items + '</ul>' +
+    var minv = msgInvoiceHTML();
+    body.innerHTML = fail + minv + cstepsHTML() + '<div class="csec" data-csec="1"><ul class="citems">' + items + '</ul>' +
       cdiscHTML(sum, ask) +
       (saved > 0 ? '<div class="csave"><span>Ваша економія зі знижками</span><b>\u2212' + fmtUah(saved).replace(/ /g, '\u00a0') + '</b></div>' : '') +
       '<p class="cnote">Ціни в гривнях. Остаточну ціну, наявність, доставку та оплату підтверджуємо в Telegram або телефоном.</p></div>' +
