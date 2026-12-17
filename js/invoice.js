@@ -66,6 +66,30 @@
       bs: bs, total: total, name: data.name || '', phone: data.phone || '', city: data.city || '', pay: meta.payment || '' };
   }
 
+  /* ---------- накладна зі збереженого замовлення orders/<id> (сторінка nakladna.html, посилання з Telegram / WhatsApp) ---------- */
+  function fromDoc(id, data) {
+    var raw = [];
+    try { raw = JSON.parse(data.items || '[]'); } catch (e) {}
+    var snap = (Array.isArray(raw) ? raw : []).filter(function (it) { return it && typeof it === 'object' && it.id !== '_acct'; }).map(function (it) {
+      return { name: String(it.name || it.id || ''), variant: it.variant ? String(it.variant) : '', qty: it.qty, unit: typeof it.price_uah === 'number' ? it.price_uah : null };
+    });
+    var inv = build(id, data, snap), c = data.createdAt, ts = null;
+    if (c && typeof c.toMillis === 'function') ts = c.toMillis();
+    else if (typeof c === 'number') ts = c;
+    else if (typeof c === 'string') ts = Date.parse(c) || null;
+    if (ts) { inv.t = ts; inv.date = fmtDate(ts); }
+    return inv;
+  }
+  // компактний блок для тексту замовлення в Telegram / WhatsApp
+  function msgBlock(inv, link) {
+    return ['', 'Реквізити для оплати:',
+      'Отримувач: ' + PAY.name, 'Код: ' + PAY.code, 'IBAN: ' + PAY.iban, 'Банк: ' + PAY.bank,
+      'Сума до сплати: ' + grp(inv.total) + ' грн',
+      'Призначення: ' + purpose(inv), '',
+      RECEIPT,
+      'Видаткова накладна (PDF): ' + link].join('\n');
+  }
+
   /* ---------- блок «Реквізити для оплати» ---------- */
   function payHTML(inv) {
     var row = function (k, v, copy) {
@@ -198,5 +222,5 @@
     }
   });
 
-  window.AlexBesInvoice = { build: build, remember: remember, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
+  window.AlexBesInvoice = { build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
 })();
