@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217u';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217v';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -67,7 +67,8 @@
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><!-- GB-57: без зсуву макета, коли догружається латиниця -->
 <link rel="preload" href="img/banner-bodywork-poster.webp?v=20261125e" as="image" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261217u">
+<link rel="stylesheet" href="css/ux.css?v=20261217v">
+<link rel="stylesheet" href="css/ny.css?v=20261217v">
 <link rel="stylesheet" href="css/reviews.css?v=2">
 <script src="/js/site-settings.js?v=7"></script>
 </head>
@@ -127,6 +128,18 @@
 <main id="catalog" class="wrap main">
   <!-- 17.12.2026 (Alex): «Отримати консультацію» — під пошуком, над відео -->
   <div class="consulttop"><a class="btn btn--y hero__btn" href="https://t.me/AlexBes_order_bot?start=consult" target="_blank" rel="noopener" data-consult><svg class="hero__btn-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.9A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.8h4.5"/></svg><span>Отримати консультацію</span></a></div>
+  <!-- 17.12.2026 (Alex): новорічний банер «З Новим роком!» — на головній одразу під «Отримати консультацію»; порядок блоків головної виставляє js/ny.js. Вимкнути в січні: прибрати цей блок, css/ny.css і js/ny.js -->
+  <section class="nyb" id="nyb" aria-label="З Новим роком!">
+    <div class="nyb__frame">
+      <div class="nyb__in">
+        <img src="img/ny-banner.webp" width="2048" height="768" alt="З Новим роком! Миру, добра та вдалих проєктів! — Alex_bes" decoding="async">
+        <span class="nyb__gold" aria-hidden="true"></span>
+        <span class="nyb__sheen" aria-hidden="true"></span>
+      </div>
+    </div>
+    <canvas class="nyb__embers" aria-hidden="true"></canvas>
+  </section>
+
   <section class="hero bnr bnr--single" id="bnr" aria-label="Кузовні роботи Alex_bes">
     <h1 class="sr-only">Alex_bes — фарбопульти Meiji, SATA, автоемалі Palinal, інструмент для маляра та кузовні роботи</h1>
     <div class="bnr__track" id="bnr-track" aria-live="off">
@@ -514,10 +527,11 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261217u"></script>
+<script defer src="data/products.js?v=20261217v"></script>
 <script defer src="js/media.js?v=2"></script>
-<script defer src="js/invoice.js?v=20261217u"></script>
-<script defer src="js/app.js?v=20261217u"></script>
+<script defer src="js/invoice.js?v=20261217v"></script>
+<script defer src="js/app.js?v=20261217v"></script>
+<script defer src="js/ny.js?v=20261217v"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=18"></script>
 <script type="module" src="js/reviews.js?v=4"></script>
