@@ -76,7 +76,7 @@
      заголовок + один рядок підпису (лише те, що справді дає акаунт: кошик в акаунті на всіх пристроях) + кнопка,
      що відкриває наявне вікно «Реєстрація або вхід» (js/fb.js, [data-open-acct]); на сторінках без цього вікна — перехід на /?signup=1.
      Інший текст оголошення з адмінки показуємо як є (без емодзі), у тому ж стилі. Закрити — хрестик, запам'ятовується в localStorage для цього тексту. */
-  var NK = 'alexbes_notice_x';
+  var NK = 'alexbes_notice_x2'; /* 17.12.2026: новий ключ — хто закрив попередню смугу, побачить нову */
   var IC_USER = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.7 3.9-5.6 7.4-5.6s6.5 1.9 7.4 5.6"/><path d="M19.5 3.2v4M17.5 5.2h4"/></svg>';
   var IC_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   var CSS = '#site-notice.sn{position:relative;background:linear-gradient(180deg,#ffe14d 0%,#ffd700 55%,#f5c800 100%);color:#08111f;border-bottom:1px solid rgba(8,17,31,.25);box-shadow:0 6px 18px rgba(0,0,0,.25);padding:11px 40px 12px 14px;text-align:left;font-weight:400;box-sizing:border-box}' +
@@ -120,8 +120,8 @@
     var signup = /реєстрац|бонус/i.test(raw);
     var x = '<button type="button" class="sn__x" data-sn-x aria-label="Закрити оголошення">' + IC_X + '</button>';
     if (signup) {
-      nb.innerHTML = '<div class="sn__in"><span class="sn__ic">' + IC_USER + '</span><span class="sn__tx"><b class="sn__h">Зареєструйтеся на сайті</b>' +
-        '<span class="sn__s">Кошик зберігатиметься в акаунті на всіх ваших пристроях</span></span>' +
+      nb.innerHTML = '<div class="sn__in"><span class="sn__ic">' + IC_USER + '</span><span class="sn__tx"><b class="sn__h">Кожна покупка приносить бонуси</b>' +
+        '<span class="sn__s">Зареєструйся зараз, купуй і обмінюй бонуси на знижки та товари.</span></span>' +
         '<button type="button" class="sn__b" data-sn-signup>Зареєструватися</button></div>' + x;
     } else {
       nb.innerHTML = '<div class="sn__in"><span class="sn__tx sn__plain">' + esc(clean(raw)) + '</span></div>' + x;
