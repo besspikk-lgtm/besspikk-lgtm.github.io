@@ -238,3 +238,7 @@ a.rel__open{text-decoration:none;cursor:pointer}
 .bnr__vid--over{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s ease}
 .bnr__vid--over.is-play{opacity:1}
 @media (prefers-reduced-motion:reduce){.bnr__vid--over{display:none}}
+/* 17.12.2026: відео банера «Кузовні роботи» не ловить дотики (iOS Safari не відкриває нативний плеєр); посилання «Як доїхати» і телефон — поверх */
+#bnr-vid,.bnr__vid--over{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bnr-vid::-webkit-media-controls,#bnr-vid::-webkit-media-controls-start-playback-button,#bnr-vid::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+#bnr .bnr__map,#bnr .bnr__tel{z-index:2;pointer-events:auto}
