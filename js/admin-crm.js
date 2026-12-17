@@ -173,7 +173,7 @@ export async function loadCrmOrders(force) {
   try {
     const { F, db } = fb;
     const qs = await F.getDocs(F.query(F.collection(db, 'orders'), F.orderBy('createdAt', 'desc'), F.limit(MAX_ORDERS)));
-    orders = qs.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((o) => !(typeof o.text === 'string' && o.text.startsWith('Відгук на товар')));
+    orders = qs.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((o) => !(typeof o.text === 'string' && (o.text.startsWith('Відгук на товар') || o.text.startsWith('Консультація з сайту'))));
     oErr = '';
   } catch (e) { oErr = authErr(e); }
   busy = false; renderCrm();

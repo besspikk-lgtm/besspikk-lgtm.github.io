@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261207b';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261217a';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -63,8 +63,8 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
 <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/banner-bodywork-poster.webp?v=20261125e" as="image" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=93">
-<link rel="stylesheet" href="css/ux.css?v=20261207b">
+<link rel="stylesheet" href="css/style.css?v=94">
+<link rel="stylesheet" href="css/ux.css?v=20261217a">
 <link rel="stylesheet" href="css/reviews.css?v=2">
 <script src="/js/site-settings.js?v=2"></script>
 </head>
@@ -404,6 +404,32 @@
 </nav>
 
 <!-- product modal -->
+<div class="modal modal--consult" id="consultmodal" hidden>
+  <div class="modal__bg" data-close></div>
+  <div class="modal__box csf" role="dialog" aria-modal="true" aria-labelledby="csf-ttl">
+    <button class="modal__x" type="button" data-close aria-label="Закрити">✕</button>
+    <div class="csf__in" id="csf-form-wrap">
+      <p class="csf__kicker">Консультація</p>
+      <h2 class="csf__ttl" id="csf-ttl">Отримати консультацію</h2>
+      <p class="csf__lead">Залиште ім’я та телефон — Олександр зв’яжеться з вами найближчим часом.</p>
+      <form class="csf__form" id="csf-form" novalidate>
+        <label class="csf__l"><span>Ім’я <i>*</i></span><input name="name" type="text" autocomplete="name" maxlength="100" required></label>
+        <label class="csf__l"><span>Телефон <i>*</i></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+380 __ ___ __ __" required></label>
+        <label class="csf__l"><span>Запитання або коментар</span><textarea name="note" rows="3" maxlength="1000" placeholder="Необов’язково"></textarea></label>
+        <label class="csf__l"><span>Товар / сторінка</span><input name="page" type="text" maxlength="200" readonly></label>
+        <div class="csf__hp" aria-hidden="true"><label>Сайт<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="csf__err" id="csf-err" role="alert" hidden></p>
+        <button class="btn btn--y btn--full csf__send" type="submit">Надіслати</button>
+      </form>
+      <a class="csf__tg" id="csf-tg" href="https://t.me/alex_bespik" target="_blank" rel="noopener">Написати в Телеграм</a>
+    </div>
+    <div class="csf__ok" id="csf-ok" hidden>
+      <h2 class="csf__ttl">Дякуємо, зв’яжемося найближчим часом</h2>
+      <button class="btn btn--y" type="button" data-close>Закрити</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="pmodal" hidden>
   <div class="modal__bg" data-close></div>
   <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="pm-name">
@@ -478,9 +504,9 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261207b"></script>
+<script defer src="data/products.js?v=20261217a"></script>
 <script defer src="js/media.js?v=2"></script>
-<script defer src="js/app.js?v=20261207b"></script>
+<script defer src="js/app.js?v=20261217a"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=15"></script>
 <script type="module" src="js/reviews.js?v=4"></script>

@@ -1258,6 +1258,94 @@
       }).catch(function () {});
     }
   }
+
+  /* ---------- 17.12.2026: форма консультації на сайті ----------
+     Пише orders/<id> за чинними правилами (як відгуки): text = «Консультація з сайту», name, phone, note = коментар,
+     city = товар/сторінка, items = [{"consult":1}]. Бот-сповіщувач надсилає Alex «Консультація». */
+  var CONSULT_MARK = 'Консультація з сайту';
+  var CONSULT_FS = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents';
+  var CONSULT_KEY = 'AIzaSyD5_dbpCMwmr7eu026qfqblotw1vTDkQW4';
+  var CONSULT_GAP = 60000;
+  function consultPageLabel() {
+    try {
+      var m = /^#\/p\/([^/?#]+)/.exec(location.hash || ''), p = m && byId[decodeURIComponent(m[1])];
+      if (p) return String(p.name || p.id).slice(0, 200);
+      if (state.q) return ('Пошук: ' + state.q).slice(0, 200);
+      if (state.cat && state.cat !== 'all') return String(catLabel(state.cat) || state.cat).slice(0, 200);
+    } catch (e) {}
+    return 'Головна';
+  }
+  function openConsult() {
+    var box = $('#consultmodal'); if (!box) return;
+    var f = $('#csf-form');
+    $('#csf-form-wrap').hidden = false; $('#csf-ok').hidden = true;
+    var err = $('#csf-err'); err.hidden = true; err.textContent = '';
+    if (f) {
+      f.page.value = consultPageLabel();
+      if (!f.name.value) { try { f.name.value = (JSON.parse(localStorage.getItem('alexbes_form') || '{}') || {}).name || ''; } catch (e) {} }
+      if (!f.phone.value) { try { var ph = (JSON.parse(localStorage.getItem('alexbes_form') || '{}') || {}).phone || ''; if (ph) f.phone.value = ph; } catch (e) {} }
+    }
+    var tg = $('#csf-tg'); if (tg) tg.href = CONFIG.orderTelegram || 'https://t.me/alex_bespik';
+    showModal('#consultmodal');
+    if (f && f.name) setTimeout(function () { try { f.name.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function consultPhone(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.length === 10 && d[0] === '0') d = '38' + d;
+    else if (d.length === 9) d = '380' + d;
+    else if (d.length === 11 && d.indexOf('80') === 0) d = '3' + d;
+    if (!/^380\d{9}$/.test(d)) return '';
+    if (d[3] === '0' || d[3] === '1') return '';
+    return '+' + d.slice(0, 3) + ' ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10, 12);
+  }
+  function consultErr(msg, html) {
+    var err = $('#csf-err'); if (!err) return;
+    if (html) err.innerHTML = msg; else err.textContent = msg;
+    err.hidden = false;
+  }
+  function consultId() {
+    var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', id = '', b = new Uint8Array(32);
+    while (id.length < 20) { crypto.getRandomValues(b); for (var j = 0; j < b.length && id.length < 20; j++) if (b[j] < 248) id += A.charAt(b[j] % 62); }
+    return id;
+  }
+  function sendConsult(name, phone, note, page) {
+    var id = consultId(), S2 = function (v) { return { stringValue: v }; };
+    var body = { writes: [{ update: { name: 'projects/alexbes-shop/databases/(default)/documents/orders/' + id, fields: {
+      v: { integerValue: '1' }, items: S2(JSON.stringify([{ consult: 1, id: '_consult', name: 'Консультація', qty: 1 }])),
+      name: S2(name), phone: S2(phone), note: S2(note), city: S2(page), text: S2(CONSULT_MARK), status: S2('new')
+    } }, currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }] }] };
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var to = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+    return fetch(CONSULT_FS + ':commit?key=' + CONSULT_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (to) clearTimeout(to); if (!r.ok) throw new Error('HTTP ' + r.status); return id; }, function (e) { if (to) clearTimeout(to); throw e; });
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f || f.id !== 'csf-form') return;
+    e.preventDefault();
+    var btn = f.querySelector('.csf__send');
+    var err0 = $('#csf-err'); if (err0) { err0.hidden = true; err0.textContent = ''; }
+    if (f.website && f.website.value) { $('#csf-form-wrap').hidden = true; $('#csf-ok').hidden = false; return; } // honeypot
+    var name = String(f.name.value || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+    var phone = consultPhone(f.phone.value);
+    var note = String(f.note.value || '').trim().slice(0, 1000);
+    var page = String(f.page.value || consultPageLabel()).slice(0, 200);
+    if (name.length < 2) { consultErr('Вкажіть ім’я.'); f.name.focus(); return; }
+    if (!phone) { consultErr('Вкажіть телефон у форматі +380 XX XXX XX XX.'); f.phone.focus(); return; }
+    var last = 0; try { last = +localStorage.getItem('alexbes_consult_ts') || 0; } catch (x) {}
+    if (Date.now() - last < CONSULT_GAP) { consultErr('Заявку вже надіслано. Зачекайте хвилину перед повторною.'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Надсилаємо…'; }
+    sendConsult(name, phone, note, page).then(function () {
+      try { localStorage.setItem('alexbes_consult_ts', String(Date.now())); } catch (x) {}
+      $('#csf-form-wrap').hidden = true; $('#csf-ok').hidden = false;
+      f.note.value = '';
+    }).catch(function () {
+      var tg = esc(CONFIG.orderTelegram || 'https://t.me/alex_bespik');
+      consultErr('Не вдалося надіслати. Зателефонуйте <a href="tel:' + esc(CONFIG.phone) + '">' + esc(CONFIG.phoneLabel) + '</a> або <a href="' + tg + '" target="_blank" rel="noopener">напишіть у Телеграм</a>.', true);
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = 'Надіслати'; }
+    });
+  });
+
   // 18.10.2026 / 02.11.2026: «Отримати консультацію» → бот ?start=consult[_<id>] — бот одразу пише Alex у Telegram
   function consultHref() {
     var start = 'consult';
@@ -2894,7 +2982,7 @@
     statClick(t);
     if (t.hasAttribute('data-close')) { e.preventDefault(); hideModal(); return; }
     if (t.hasAttribute('data-map')) { track('карта', 'Як доїхати (Google Maps, ST Service)'); return; } // repair banner: link opens Google Maps in a new tab
-    if (t.hasAttribute('data-consult')) { t.setAttribute('href', consultHref()); consultEvent(); track('консультація', 'Отримати консультацію (бот)'); return; } // 02.11.2026: бот ?start=consult — одразу сповіщає Alex
+    if (t.hasAttribute('data-consult')) { e.preventDefault(); consultEvent(); track('консультація', 'Отримати консультацію (форма)'); openConsult(); return; } // 17.12.2026: форма на сайті → orders/* → бот пише Alex; без «Старт» // 02.11.2026: бот ?start=consult — одразу сповіщає Alex
     if (t.hasAttribute('data-order')) { var op = byId[t.getAttribute('data-order')]; if (op) track('замовити/' + op.id, 'Замовити: ' + op.name); return; } // no preventDefault: link opens the bot as usual
     if (t.hasAttribute('data-open')) { location.hash = '#/p/' + t.getAttribute('data-open'); return; }
     if (t.hasAttribute('data-add')) {

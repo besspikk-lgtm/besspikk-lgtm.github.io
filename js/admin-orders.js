@@ -38,6 +38,9 @@ let orders = [], unsubO = null, flt = 'all', oq = '', loaded = false, oErr = '';
 export function initAdminExtras(c) { ctx = c; }
 // 09.10.2026: відгуки з сайту приходять як orders/* з text «Відгук на товар…» (модерація — кнопки в Telegram-боті)
 const isReviewDoc = (o) => typeof o.text === 'string' && o.text.startsWith('Відгук на товар');
+// 17.12.2026: консультації з форми на сайті — orders/* з text «Консультація з сайту» (не замовлення)
+const isConsultDoc = (o) => typeof o.text === 'string' && o.text.startsWith('Консультація з сайту');
+let consults = [];
 
 /* ---------- замовлення ---------- */
 export function startOrders() {
@@ -46,7 +49,9 @@ export function startOrders() {
   loaded = false; oErr = '';
   const q = F.query(F.collection(db, 'orders'), F.orderBy('createdAt', 'desc'), F.limit(MAX_ORDERS));
   unsubO = F.onSnapshot(q, (qs) => {
-    orders = qs.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((o) => !isReviewDoc(o)); // 09.10: відгуки — у боті, не в замовленнях
+    const all = qs.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    consults = all.filter(isConsultDoc);
+    orders = all.filter((o) => !isReviewDoc(o) && !isConsultDoc(o)); // 09.10: відгуки — у боті, не в замовленнях; 17.12: консультації — окремим списком нижче
     loaded = true; oErr = '';
     renderOrders();
   }, (e) => { oErr = authErr(e); renderOrders(); });
@@ -135,6 +140,22 @@ export function renderOrders() {
   info.textContent = 'Показано: ' + show.length + ' з ' + orders.length + ' · нових: ' + cnt.new + ' · час — київський' +
     (orders.length >= MAX_ORDERS ? ' · завантажено останні ' + MAX_ORDERS : '');
   list.innerHTML = show.map(orderHTML).join('') || '<li class="muted">' + (orders.length ? 'Немає замовлень з таким фільтром.' : 'Замовлень ще немає.') + '</li>';
+  renderConsults();
+}
+function renderConsults() {
+  const list = $('#ord-list'); if (!list || !list.parentNode) return;
+  let box = document.getElementById('consult-list-box');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'consult-list-box';
+    list.parentNode.insertBefore(box, list.nextSibling);
+  }
+  const rows = consults.map((o) => '<li class="ce-it"><div class="ce-p"><span class="ce-n">' + esc(o.name || '—') + '</span>' +
+    '<span class="ce-s">' + esc(o.phone || '—') + '</span>' +
+    '<span class="ce-s">Товар / сторінка: ' + esc(o.city || '—') + '</span>' +
+    (o.note ? '<span class="ce-s">Коментар: ' + esc(o.note) + '</span>' : '') + '</div>' +
+    '<div class="ce-m"><span class="ce-t">' + esc(fmtTs(o.createdAt)) + '</span></div></li>').join('');
+  box.innerHTML = '<h2 class="st-h2" style="margin-top:22px">Консультації з форми на сайті</h2>' +
+    (consults.length ? '<ul class="ce-feed">' + rows + '</ul>' : '<p class="muted small">Заявок з форми ще немає.</p>');
 }
 async function setStatus(sel) {
   const id = sel.getAttribute('data-ost'), v = sel.value, o = orders.find((x) => x.id === id);

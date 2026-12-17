@@ -1,8 +1,8 @@
 /* Alex_bes😈 — адмінка товарів. Доступ: лише besspikk@gmail.com (перевірка в UI + правила Firestore). */
 import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isNetErr } from './fb-common.js?v=2';
 // rv2: admin-orders.js без відгуків
-import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=21';
-import { initCrm, loadCrmOrders } from './admin-crm.js?v=4';
+import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=22';
+import { initCrm, loadCrmOrders } from './admin-crm.js?v=5';
 import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=7';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };
@@ -800,6 +800,7 @@ async function loadDash(force) {
     qs.forEach((d) => {
       const o = d.data();
       if (typeof o.text === 'string' && o.text.startsWith('Відгук на товар')) { reviews++; return; }
+      if (typeof o.text === 'string' && o.text.startsWith('Консультація з сайту')) return; // 17.12: консультації — не замовлення
       const ts = o.createdAt && o.createdAt.toMillis ? o.createdAt.toMillis() : (o.createdAt && o.createdAt.seconds ? o.createdAt.seconds * 1000 : +o.createdAt || 0);
       let items = []; try { items = JSON.parse(o.items || '[]'); } catch (e) {}
       orders.push({ id: d.id, ts, total: typeof o.total_uah === 'number' ? o.total_uah : 0, status: o.status || 'new', items: Array.isArray(items) ? items.filter((x) => x && x.id !== '_acct' && !x.review) : [] });
