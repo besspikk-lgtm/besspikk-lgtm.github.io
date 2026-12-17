@@ -42,11 +42,11 @@
 .nyb[hidden]{display:none}
 .nyb__frame{position:relative;border-radius:22px;padding:6px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(232,190,92,.24));border:1px solid rgba(255,236,190,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:nyGlass 3.6s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes nyGlass{0%,100%{box-shadow:0 0 14px rgba(170,210,255,.18),0 0 20px rgba(232,184,74,.25),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 24px rgba(170,210,255,.4),0 0 38px rgba(246,210,120,.55),inset 0 1px 0 rgba(255,255,255,.5)}}
-.nyb__in{position:relative;border-radius:16px;overflow:hidden;background:#0a0f1c;border:1px solid rgba(246,217,138,.55);aspect-ratio:2048/768}
+.nyb__in{position:relative;border-radius:16px;overflow:hidden;background:#0a0f1c;border:1px solid rgba(246,217,138,.55);aspect-ratio:16/9}
 .nyb__in img{display:block;width:100%;height:100%;object-fit:cover}
 .nyb__sheen{position:absolute;inset:-20% -40%;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,226,150,.0) 44%,rgba(255,236,180,.28) 49%,rgba(255,250,230,.42) 50%,rgba(255,236,180,.28) 51%,transparent 56%);mix-blend-mode:screen;transform:translateX(-70%);animation:nySheen 5.2s ease-in-out infinite}
 @keyframes nySheen{0%,15%{transform:translateX(-70%)}70%,100%{transform:translateX(70%)}}
-.nyb__gold{position:absolute;left:35%;top:28%;width:36%;height:36%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,140,.55),rgba(255,210,110,.18) 45%,transparent 72%);mix-blend-mode:screen;animation:nyGold 3s ease-in-out infinite}
+.nyb__gold{position:absolute;left:68%;top:46%;width:18%;height:26%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,140,.55),rgba(255,210,110,.18) 45%,transparent 72%);mix-blend-mode:screen;animation:nyGold 3s ease-in-out infinite}
 @keyframes nyGold{0%,100%{opacity:.25;transform:scale(.95)}50%{opacity:.8;transform:scale(1.05)}}
 .nyb__lt{position:absolute;width:2.6%;aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle,#FFFFFF 0%,#FFF1C2 30%,rgba(255,206,96,.75) 55%,transparent 75%);box-shadow:0 0 6px 2px rgba(255,214,120,.55);mix-blend-mode:screen;animation:nyLt 1.8s ease-in-out infinite}
 @keyframes nyLt{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.6)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}}
