@@ -97,7 +97,8 @@
       var bp = base[d.id], p = byId[d.id] ? Object.assign({}, byId[d.id]) : { id: d.id, name: '', price_eur: null, variants: null };
       // як у js/app.js applyRemote: price_set_at у каталозі — ціна каталогу новіша за стару правку в адмінці
       var psa = bp && bp.price_set_at ? Date.parse(bp.price_set_at) : 0;
-      var oldPrice = psa > 0 && !((Number(d.updatedAt) || 0) > psa);
+      var updAt = typeof d.updatedAt === 'number' ? d.updatedAt : (d.updatedAt && typeof d.updatedAt.seconds === 'number' ? d.updatedAt.seconds * 1000 : (Date.parse(d.updatedAt) || 0));
+      var oldPrice = psa > 0 && !(updAt > psa);
       if (!oldPrice) {
         ['name', 'price_eur', 'price_old_eur', 'variants'].forEach(function (k) { if (d[k] !== undefined) p[k] = d[k]; });
         if (p.price_eur !== null && typeof p.price_eur !== 'number') p.price_eur = parseFloat(p.price_eur) || null;
@@ -121,13 +122,23 @@
     var base = (window.ALEXBES_DATA && Array.isArray(window.ALEXBES_DATA.products))
       ? Promise.resolve(window.ALEXBES_DATA.products)
       : (catBase ? Promise.resolve(catBase) : fetch(new URL('data/products.json', location.href).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.products; }));
-    var remote = (typeof fetch === 'function' && Date.now() - catRemoteAt > 10 * 60000)
-      ? fetch(FS_PRODUCTS, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-          if (!d || !Array.isArray(d.documents)) return null;
-          catRemoteAt = Date.now();
-          return d.documents.map(function (x) { var o = {}, f = x.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); o.id = String(x.name || '').split('/').pop(); return o; });
-        }).catch(function () { return null; })
-      : Promise.resolve(null);
+    var lsRemote = null;
+    try {
+      var cr = JSON.parse(localStorage.getItem('alexbes_remote') || 'null');
+      if (cr && Array.isArray(cr.docs) && typeof cr.t === 'number' && (Date.now() - cr.t) < 15 * 60000) {
+        lsRemote = cr.docs;
+        catRemoteAt = cr.t;
+      }
+    } catch (e) {}
+    var remote = lsRemote
+      ? Promise.resolve(lsRemote)
+      : ((typeof fetch === 'function' && Date.now() - catRemoteAt > 15 * 60000)
+        ? fetch(FS_PRODUCTS, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d || !Array.isArray(d.documents)) return null;
+            catRemoteAt = Date.now();
+            return d.documents.map(function (x) { var o = {}, f = x.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); o.id = String(x.name || '').split('/').pop(); return o; });
+          }).catch(function () { return null; })
+        : Promise.resolve(null));
     catLoading = Promise.all([base.catch(function () { return null; }), remote]).then(function (r) {
       if (Array.isArray(r[0]) && r[0].length) catBase = r[0];
       if (Array.isArray(r[1])) catDocs = r[1];

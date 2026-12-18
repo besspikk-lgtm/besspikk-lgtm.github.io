@@ -148,11 +148,19 @@ async function main() {
   if (AB.setBonusLoader) AB.setBonusLoader((id) => F.getDoc(F.doc(db, 'products', id)).then((s) => (s.exists() ? s.data() : null)));
   if (AB.onBonus) AB.onBonus(onBonus);
   if (AB.setDiscsLoader) AB.setDiscsLoader(() => F.getDoc(F.doc(db, 'products', '_discs')).then((s) => (s.exists() ? s.data() : null)));
-  F.getDocs(F.collection(db, 'products')).then((qs) => {
-    const docs = qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
-    AB.applyRemote(docs);
-    LS.set('alexbes_remote', JSON.stringify({ t: Date.now(), docs }));
-  }).catch(() => {});
+  // 18.12.2026: кеш products/* у localStorage на 15 хв (інакше кожне завантаження читає ~137 доків і вичерпує квоту Firestore 50k/день)
+  const REMOTE_TTL = 15 * 60 * 1000;
+  let cachedRem = null;
+  try { cachedRem = JSON.parse(LS.get('alexbes_remote') || 'null'); } catch (e) {}
+  const remFresh = !!(cachedRem && Array.isArray(cachedRem.docs) && typeof cachedRem.t === 'number' && (Date.now() - cachedRem.t) < REMOTE_TTL);
+  const forceFresh = LS.get('alexbes_adm') === '1' || /(?:[?&])fresh(?:=|&|$)/.test(location.search || '');
+  if (!remFresh || forceFresh) {
+    F.getDocs(F.collection(db, 'products')).then((qs) => {
+      const docs = qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
+      AB.applyRemote(docs);
+      LS.set('alexbes_remote', JSON.stringify({ t: Date.now(), docs }));
+    }).catch(() => {});
+  }
 
   // ---- login entry point («Реєстрація»; хто вже входив на цьому пристрої — одразу вкладка «Вхід») ----
   view = LS.get('alexbes_had_acct') ? 'login' : 'signup';
