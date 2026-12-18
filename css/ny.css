@@ -42,7 +42,7 @@
 .nyb[hidden]{display:none}
 .nyb__frame{position:relative;border-radius:22px;padding:6px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(232,190,92,.24));border:1px solid rgba(255,236,190,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:nyGlass 3.6s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes nyGlass{0%,100%{box-shadow:0 0 14px rgba(170,210,255,.18),0 0 20px rgba(232,184,74,.25),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 24px rgba(170,210,255,.4),0 0 38px rgba(246,210,120,.55),inset 0 1px 0 rgba(255,255,255,.5)}}
-.nyb__in{position:relative;border-radius:16px;overflow:hidden;background:#0a0f1c;border:1px solid rgba(246,217,138,.55);aspect-ratio:16/9}
+.nyb__in{position:relative;border-radius:16px;overflow:hidden;background:#0a0f1c;border:1px solid rgba(246,217,138,.55);aspect-ratio:3/1}
 .nyb__in img,.nyb__vid{display:block;width:100%;height:100%;object-fit:cover}
 .nyb__vid{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#0a0f1c}
 .nyb__vid::-webkit-media-controls,.nyb__vid::-webkit-media-controls-start-playback-button,.nyb__vid::-webkit-media-controls-overlay-play-button,.nyb__vid::-webkit-media-controls-enclosure{display:none!important;-webkit-appearance:none}
