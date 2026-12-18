@@ -323,7 +323,14 @@
     var base = new URL('.', location.href).href;
     loading = (window.jspdf ? Promise.resolve() : loadScript(base + 'js/vendor/jspdf.umd.min.js?v=' + q)).then(function () {
       return Promise.all(['Regular', 'Bold'].map(function (w) { return fetch(base + 'fonts/Manrope-' + w + '.ttf?v=' + q).then(function (r) { if (!r.ok) throw new Error('font ' + r.status); return r.arrayBuffer(); }); }));
-    }).then(function (f) { return { r: b64(f[0]), b: b64(f[1]) }; });
+    }).then(function (f) {
+      var out = { r: b64(f[0]), b: b64(f[1]), h: null };
+      // 18.12.2026: шапка накладної — логотип + ALEXBES у стилі банера (якщо картинка не завантажилась — стара текстова шапка)
+      var hv = (document.querySelector('script[src*="js/invoice.js"]') || {}).src || '';
+      hv = (hv.match(/\?v=([^&]+)/) || [])[1] || q;
+      return fetch(base + 'img/inv-header.jpg' + (hv ? '?v=' + hv : '')).then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+        .then(function (b) { if (b) out.h = b64(b); return out; }, function () { return out; });
+    });
     loading.catch(function () { loading = null; });
     return loading;
   }
@@ -335,9 +342,17 @@
     var W = 210, L = 16, R = W - 16, y = 18, navy = [8, 17, 31], gold = [168, 132, 54], grey = [90, 98, 112];
     function font(b, sz, col) { doc.setFont('Manrope', b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor.apply(doc, col || navy); }
     function line(y0) { doc.setDrawColor(214, 218, 226); doc.setLineWidth(0.2); doc.line(L, y0, R, y0); }
-    // шапка
-    font(true, 11, gold); doc.text('ALEX_BES', L, y); font(false, 8.5, grey); doc.text('alexbes.com.ua', R, y, { align: 'right' });
-    y += 9; font(true, 16); doc.text('Видаткова накладна № ' + inv.no + ' від ' + inv.date, L, y);
+    // шапка (18.12.2026: логотип Alex_bes + напис ALEXBES у стилі банера на темному тлі)
+    if (fonts.h) {
+      var hh = (R - L) * 448 / 2492;
+      try { doc.addImage(fonts.h, 'JPEG', L, 10, R - L, hh); y = 10 + hh + 11; }
+      catch (eH) { fonts.h = null; }
+    }
+    if (!fonts.h) {
+      font(true, 11, gold); doc.text('ALEX_BES', L, y); font(false, 8.5, grey); doc.text('alexbes.com.ua', R, y, { align: 'right' });
+      y += 9;
+    }
+    font(true, 16); doc.text('Видаткова накладна № ' + inv.no + ' від ' + inv.date, L, y);
     y += 3; doc.setDrawColor(212, 175, 95); doc.setLineWidth(0.6); doc.line(L, y, R, y);
     y += 7;
     function kv(k, v) { font(true, 9.5); doc.text(k, L, y); font(false, 9.5); var t = doc.splitTextToSize(String(v || '—'), R - L - 30); doc.text(t, L + 30, y); y += 4.8 * t.length; }
