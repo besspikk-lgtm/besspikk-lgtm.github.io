@@ -8,7 +8,15 @@
 (function () {
   'use strict';
   if (/admin\.html$/i.test(location.pathname)) return; // ніколи не стартуємо в адмінці
-  var STREAM = 'https://listen.nobexradio.com/station_poperaradio'; // 17.12.2026 (Alex): замість Сучасна класика — Popera Radio, класична музика в сучасній обробці (classical crossover), MP3 128 кбіт/с, HTTPS
+  var _RS = window.ALEXBES_SITE || {};
+  var RNAME = (_RS.radio_name && String(_RS.radio_name).trim()) || 'Новорічні хіти';
+  var STREAMS = [
+    (_RS.radio_stream && /^https:\/\//i.test(String(_RS.radio_stream).trim()) ? String(_RS.radio_stream).trim() : ''),
+    'https://media-ice.musicradio.com/SmoothXmasMP3',
+    'https://0n-christmas.radionetz.de/0n-christmas.mp3',
+    'https://listen.181fm.com/181-xtraditional_128k.mp3'
+  ].filter(Boolean);
+  var sIdx = 0;
   var OFF_KEY = 'alexbes_radio_off', VOL_KEY = 'alexbes_radio_vol';
   var box = document.getElementById('radio'), btns = [].slice.call(document.querySelectorAll('[data-radio-toggle]'));
   var volBtn = document.getElementById('radio-volbtn'), volBox = document.getElementById('radio-vol'), range = document.getElementById('radio-range');
@@ -24,6 +32,13 @@
     audio.preload = 'none';
     var v = parseInt(ss(VOL_KEY), 10); audio.volume = isNaN(v) ? 0.7 : Math.max(0, Math.min(1, v / 100));
     audio.addEventListener('playing', function () { wantPlay = true; });
+    audio.addEventListener('error', function () {
+      if (wantPlay && sIdx + 1 < STREAMS.length) {
+        sIdx++;
+        audio.src = STREAMS[sIdx];
+        try { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      }
+    });
     ['playing', 'pause', 'waiting', 'stalled', 'error', 'ended'].forEach(function (ev) { audio.addEventListener(ev, sync); });
     return audio;
   }
@@ -42,13 +57,13 @@
     btns.forEach(function (b) {
       b.setAttribute('data-state', s);
       b.setAttribute('aria-pressed', act ? 'true' : 'false');
-      b.setAttribute('aria-label', act ? 'Пауза — Сучасна класика' : 'Увімкнути Сучасна класика');
-      b.title = s === 'err' ? 'Не вдалося підключитися до Сучасна класика — спробуйте ще раз' : act ? 'Пауза — Сучасна класика' : 'Сучасна класика';
+      b.setAttribute('aria-label', act ? 'Пауза — ' + RNAME : 'Увімкнути ' + RNAME);
+      b.title = s === 'err' ? 'Не вдалося підключитися до «' + RNAME + '» — спробуйте ще раз' : act ? 'Пауза — ' + RNAME : RNAME;
     });
   }
   function play(fromUser) {
     var a = getAudio();
-    if (a.error || !a.src) { a.src = STREAM + (a.src ? '?t=' + Date.now() : ''); }
+    if (a.error || !a.src) { var u = STREAMS[sIdx] || STREAMS[0]; a.src = u + (a.src ? (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() : ''); }
     wantPlay = true; sync();
     var p;
     try { p = a.play(); } catch (e) { p = Promise.reject(e); }
