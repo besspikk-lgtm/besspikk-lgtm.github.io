@@ -2461,13 +2461,13 @@
     if (!orderWriter) {
       rememberOrder(id, data);
       orderPlaced(id, snap, stxt, metaOfData(data));
-      return;
+      return id;
     }
     var p = orderWriter(id, data);
     if (!p || typeof p.then !== 'function') {
       rememberOrder(id, data);
       orderPlaced(id, snap, stxt, metaOfData(data));
-      return;
+      return id;
     }
     var settled = false, to = setTimeout(function () { if (!settled) orderFailShow('тайм-аут'); }, ORDER_WAIT);
     p.then(function () {
@@ -2482,6 +2482,7 @@
       try { console.warn('channel order not saved', ch, e && e.code); } catch (x) {}
       orderFailShow(e && e.code ? e.code : 'помилка запису');
     });
+    return id;
   }
 
   // 17.12.2026 (Alex: «В тг і ватс ап також щоб приходило клієнту»): до тексту замовлення в Telegram / WhatsApp — реквізити, квитанція і посилання на накладну
@@ -2556,16 +2557,6 @@
     el.hidden = false; void el.offsetWidth; el.classList.add('on');
   }
   document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('[data-cdone-pdf]');
-    if (!el || !window.AlexBesInvoice || !window.AlexBesInvoice.sharePdf) return;
-    if (!(navigator.share && navigator.canShare)) return;
-    e.preventDefault();
-    var oid = el.getAttribute('data-cdone-pdf'), oinv = window.AlexBesInvoice.get(oid), href = el.getAttribute('href') || '';
-    var txt = (lastOrder && lastOrder.id === oid ? lastOrder.text + '\n\nЗамовлення №' + orderNo(oid) : '');
-    if (oinv && window.AlexBesInvoice.msgBlock) txt += '\n' + window.AlexBesInvoice.msgBlock(oinv, '');
-    window.AlexBesInvoice.sharePdf(oid, txt.trim(), href);
-  });
-  document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-cp-yes], [data-cp-no], #cartbody a[href^="tel:"]') : null; if (!t) return;
     if (t.hasAttribute('data-cp-yes')) {
       cart = []; saveCart(); updateBadges(); dropPending(); promptHide(); lastOrder = null; orderFail = null; // невідомі зараз позиції (orphans) не чіпаємо
@@ -2624,8 +2615,8 @@
       (o.bs || o.be ? '<div class="cdone__bon">' + (o.bs ? '<p><span>Списано бонусів</span><b>\u2212' + o.bs + '</b></p>' : '') +
         (o.be ? '<p><span>Нараховано бонусів</span><b>+' + o.be + '</b></p><small>Стануть доступні після оплати замовлення. Баланс — у кабінеті.</small>' : '') + '</div>' : '') +
       '<div class="cactions">' +
-        '<a class="btn btn--bot btn--full" href="' + CONFIG.whatsapp + '?text=' + encodeURIComponent(fullMsg) + '" data-cdone-pdf="' + esc(o.id) + '" target="_blank" rel="noopener">' + svgI(IC.wa, 18) + 'Надіслати також у WhatsApp</a>' +
-        '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(fullMsg) + '" data-cdone-pdf="' + esc(o.id) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
+        '<a class="btn btn--bot btn--full" href="' + CONFIG.whatsapp + '?text=' + encodeURIComponent(fullMsg) + '" target="_blank" rel="noopener">' + svgI(IC.wa, 18) + 'Надіслати також у WhatsApp</a>' +
+        '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(fullMsg) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
         '<a class="btn btn--o" href="tel:' + CONFIG.phone + '"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Подзвонити</a>' +
         '<button class="btn btn--o" type="button" data-close>До каталогу</button>' +
       '</div></div>';
@@ -3303,7 +3294,24 @@
     if (t.hasAttribute('data-send') || t.hasAttribute('data-wa') || t.hasAttribute('data-viber')) {
       if (needPayment()) { e.preventDefault(); return; }
       var dch = t.hasAttribute('data-send') ? 'telegram-personal' : (t.hasAttribute('data-wa') ? 'whatsapp' : 'viber');
-      submitChannelOrder(dch);
+      var ordId = submitChannelOrder(dch);
+      var mtxt = msgTextWithPay(ordId);
+      if (t.hasAttribute('data-send')) {
+        var tgu = CONFIG.orderTelegram + '?text=' + encodeURIComponent(mtxt);
+        var tw = window.open(tgu, '_blank'); if (!tw) location.href = tgu;
+        return;
+      }
+      if (t.hasAttribute('data-wa')) {
+        var wau = CONFIG.whatsapp + '?text=' + encodeURIComponent(mtxt);
+        var ww = window.open(wau, '_blank'); if (!ww) location.href = wau;
+        return;
+      }
+      if (t.hasAttribute('data-viber')) {
+        var vmob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        copyText(mtxt).then(function (ok) { toast(ok ? 'Текст замовлення скопійовано — вставте його в чат' : 'Скопіюйте текст замовлення з розділу «Текст замовлення»'); });
+        location.href = vmob ? 'viber://forward?text=' + encodeURIComponent(mtxt) : 'viber://chat?number=' + encodeURIComponent(String(CONFIG.phone || '+380995264262'));
+        return;
+      }
       return;
     }
     if (t.hasAttribute('data-copy') || t.hasAttribute('data-ig')) {

@@ -189,8 +189,17 @@
   }
   function saveLast(inv) { try { localStorage.setItem(LAST_KEY, JSON.stringify(inv)); } catch (e) {} }
   function loadLast() { try { var v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return v && v.id && Date.now() - v.t < 7 * 864e5 ? v : null; } catch (e) { return null; } }
-  var current = null;
-  function remember(inv) { current = inv; saveLast(inv); try { if (inv && inv.items && inv.items.length) ensureLibs().catch(function () {}); } catch (e) {} }
+  var current = null, cachedFile = null;
+  function warmPdf(inv) {
+    try {
+      if (!inv || !inv.items || !inv.items.length) return;
+      ensureLibs().then(function (f) {
+        var blob = makePDF(inv, f).output('blob');
+        cachedFile = { id: inv.id, file: new File([blob], 'Vydatkova_nakladna_' + inv.no + '.pdf', { type: 'application/pdf' }) };
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function remember(inv) { current = inv; saveLast(inv); warmPdf(inv); }
   function get(id) { if (current && (!id || current.id === id)) return current; var l = loadLast(); return l && (!id || l.id === id) ? l : null; }
 
   /* ---------- PDF ---------- */
@@ -293,24 +302,29 @@
   }
   function sharePdf(id, text, fallbackUrl) {
     var inv = get(id);
-    if (!inv) { if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener'); return Promise.resolve(false); }
+    if (!inv) { if (fallbackUrl) location.href = fallbackUrl; return Promise.resolve(false); }
+    // Synchronous path for iOS Safari / SFSafariViewController when PDF is already pre-warmed
+    if (cachedFile && cachedFile.id === inv.id && navigator.share && navigator.canShare && navigator.canShare({ files: [cachedFile.file] })) {
+      var sdata = { files: [cachedFile.file], title: 'Видаткова накладна № ' + inv.no };
+      if (text) sdata.text = text;
+      return navigator.share(sdata).then(function () { return true; }, function (err) {
+        if (err && err.name === 'AbortError') return false;
+        return download(id).then(function () { return false; }, function () { return false; });
+      });
+    }
     return pdfFile(id).then(function (file) {
+      cachedFile = { id: inv.id, file: file };
       var data = { files: [file], title: 'Видаткова накладна № ' + inv.no };
       if (text) data.text = text;
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share(data).then(function () { return true; }, function (err) {
           if (err && err.name === 'AbortError') return false;
-          if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
-          return false;
+          return download(id).then(function () { return false; }, function () { return false; });
         });
       }
-      return download(id).catch(function () {}).then(function () {
-        if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
-        return false;
-      });
+      return download(id).then(function () { return false; }, function () { return false; });
     }, function () {
-      if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
-      return false;
+      return download(id).then(function () { return false; }, function () { return false; });
     });
   }
 
