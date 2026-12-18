@@ -2282,8 +2282,7 @@
   function bonusSpend(parts, di) {
     var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
     if (b.avail < BON_MIN_SPEND) return 0; // 17.12.2026 (Alex, 16:48): списати можна від 777 бонусів
-    var dElig = di ? (di.kind === 'bonus' ? Math.round((di.amount || 0) * ((parts.eligible || 0) / Math.max(1, parts.sum || 1))) : (di.amount || 0)) : 0;
-    var cap = Math.max(0, (parts.eligible || 0) - dElig);
+    var cap = Math.max(0, (parts.sum || 0) - (di ? di.amount : 0)); // 18.12.2026 (t1352u/t1353u): списання бонусів діє на всі товари, включно з фарбопультами
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
   // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 2,3% (17.12.2026, Alex; 18.12.2026 стандартна ставка 3% → 2,3%); для всіх товарів, фарбопульти теж
@@ -2317,9 +2316,10 @@
       rows.push({ line: line, ex: ex, cap: bonusGunCap(p, up) });
       if (!ex) elig += line;
     });
-    var cut = Math.max(0, (dAmt || 0) + (bs || 0)), pts = 0;
+    var cut = Math.max(0, (dAmt || 0) + (bs || 0)), tot = rows.reduce(function (s, r) { return s + r.line; }, 0), pts = 0;
+    var onElig = elig > 0 && cut <= elig;
     rows.forEach(function (r) {
-      var paid = r.ex ? r.line : r.line - (elig > 0 ? cut * r.line / elig : 0);
+      var paid = onElig ? (r.ex ? r.line : r.line - cut * r.line / elig) : (tot > 0 ? r.line - cut * r.line / tot : 0);
       pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100;
     });
     return Math.max(0, Math.floor(pts + 1e-9));
@@ -2669,13 +2669,10 @@
     var b = bonusNow(), row = '', note = '', be = bonusEarnCart(discAmt(parts), bs);
     if (b && b.avail > 0 && b.avail < BON_MIN_SPEND) {
       row = '<div class="cbon cbon--use cbon--lock">' + I_BON + '<span class="cbon__t">Списати бонуси<small>Використати бонуси можна від ' + BON_MIN_SPEND + ' бонусів. У вас: ' + b.avail + '</small></span></div>';
-    } else if (b && (b.avail > 0 || bs > 0) && parts && !(parts.eligible > 0) && parts.guns > 0) {
-      row = '<div class="cbon cbon--use cbon--lock">' + I_BON + '<span class="cbon__t">Списати бонуси<small>На фарбопульти бонуси не списуються (доступно ' + b.avail + ' ' + bonW(b.avail) + ' на інші товари)</small></span></div>';
     } else if (b && (b.avail > 0 || bs > 0)) {
       row = '<label class="cbon cbon--use">' + '<input type="checkbox" data-bon-use' + (bonUseOn() ? ' checked' : '') + '>' +
         '<span class="cbon__t">Списати бонуси<small>Доступно ' + b.avail + ' ' + bonW(b.avail) + ' (1 бонус = 1 грн)</small></span>' +
-        '<b>' + (bs ? '\u2212' + nb(bs) : '') + '</b></label>' +
-        (bonUseOn() && !bs && parts.guns > 0 ? '<p class="cdisc__n">На фарбопульти бонуси не списуються</p>' : '');
+        '<b>' + (bs ? '\u2212' + nb(bs) : '') + '</b></label>';
     }
     if (be > 0) note = '<p class="cbon__e">' + I_BON + '<span>За це замовлення <b>+' + be + ' ' + bonW(be) + '</b>. Нарахуємо після оплати замовлення.</span></p>';
     else if (bonMode() === 'disc') note = '<p class="cbon__e">' + I_BON + '<span>Обрано «Отримати знижку» — нові бонуси за це замовлення не нараховуються.</span></p>';
@@ -3734,7 +3731,7 @@
     // 18.12.2026 (t1349u): кнопка «Придбати за бонуси» в кабінеті. Кошик з товарами поза «Фарбопультами» і бонусів ≥ 777 → увімкнути «Списати бонуси» й відкрити кошик;
     // інакше — до каталогу. Повертає 'cart' | 'catalog'.
     buyWithBonuses: function () {
-      var parts = cartDiscParts(), b = bonusNow(), toCart = cart.length > 0 && parts.eligible > 0 && !!b && b.avail >= BON_MIN_SPEND;
+      var parts = cartDiscParts(), b = bonusNow(), toCart = cart.length > 0 && parts.sum > 0 && !!b && b.avail >= BON_MIN_SPEND;
       if (toCart) {
         save(BON_USE_KEY, true);
         if (location.hash === '#cart') { renderCart(); showModal('#cmodal'); } else location.hash = '#cart';

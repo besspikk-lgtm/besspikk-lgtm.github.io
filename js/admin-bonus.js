@@ -74,7 +74,8 @@ export function earnOf(o, uid) {
   if (!rows.length || sum <= 0) return Math.floor(o.total_uah * rate / 100);
   const elig = rows.filter((r) => !r.gun).reduce((s, r) => s + r.line, 0), cut = Math.max(0, sum - o.total_uah);
   let pts = 0;
-  rows.forEach((r) => { const paid = r.gun ? r.line : r.line - (elig > 0 ? cut * r.line / elig : 0); pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100; });
+  const onElig = elig > 0 && cut <= elig;
+  rows.forEach((r) => { const paid = onElig ? (r.gun ? r.line : r.line - cut * r.line / elig) : (sum > 0 ? r.line - cut * r.line / sum : 0); pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100; });
   return Math.max(0, Math.floor(pts + 1e-9));
 }
 const normPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '0') d = '38' + d; if (d.length === 9) d = '380' + d; return d.length >= 9 ? d : ''; };
