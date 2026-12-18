@@ -2,7 +2,10 @@
 (function () {
   'use strict';
   if (window.__nyInit) return; window.__nyInit = true;
-  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var _S = window.ALEXBES_SITE || {};
+  if (_S.show_ny_banner === false) { var _nb = document.getElementById('nyb'); if (_nb) _nb.hidden = true; }
+  if (_S.show_ny_snow === false && _S.show_ny_banner === false) return;
+  var RM = (_S.show_ny_snow === false) || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var NS = 'http://www.w3.org/2000/svg';
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }

@@ -12,6 +12,28 @@ export const SECTIONS = [
     B('gift_on', 'Показувати прогрес до подарунка', 'Смуга в кошику: «Ще N грн до подарунка…», після порогу — «Ви отримуєте…». Подарунок дописується в текст замовлення.'),
     T('gift_min', 'Поріг, грн', 'Сума замовлення (після знижки), з якої діє подарунок.', '25000'),
     T('gift_txt', 'Текст подарунка', 'Наприклад: «Подарунок від Alex_bes».', 'Подарунок від Alex_bes')] },
+  { id: 'pay', t: 'Реквізити для оплати і накладна (PDF)', items: [
+    T('pay_name', 'Найменування отримувача (ФОП)', 'Підставляється в блок оплати, повідомлення й PDF-накладну.', 'ФОП Беспоясний Олександр Васильович'),
+    T('pay_code', 'Код отримувача (ЄДРПОУ / ІПН)', '', '3089021136'),
+    T('pay_iban', 'Рахунок IBAN', '', 'UA98 305299 00000 26002011813942'),
+    T('pay_bank', 'Назва банку', '', 'АТ КБ "ПРИВАТБАНК"'),
+    T('pay_receipt', 'Текст під реквізитами', 'Підказка після реквізитів і в PDF.', 'Після оплати, будь ласка, надішліть квитанцію про оплату'),
+    T('inv_seq', 'Стартовий номер накладної', 'Наприклад 001 або 100 — наступні замовлення підуть по порядку після цього числа.', '0')] },
+  { id: 'bonus', t: 'Бонусна програма', items: [
+    T('bon_pct', 'Стандартний відсоток нарахування, %', 'Для всіх клієнтів без персонального % (наприклад 2.3).', '2.3'),
+    T('bon_min_spend', 'Мінімум бонусів для списання', 'Менше цієї суми кнопку «Списати бонуси» не можна активувати.', '777'),
+    T('bon_gun_min', 'Поріг фарбопульта для стандартного %, грн', 'На фарбопульти від цієї суми діє стандартний %, навіть якщо в клієнта вищий персональний.', '15000')] },
+  { id: 'cart', t: 'Кошик і кнопки замовлення', items: [
+    B('show_wa', 'Показувати кнопку «Замовити в WhatsApp»', ''),
+    B('show_tg_btn', 'Показувати кнопку «Замовити в Telegram»', ''),
+    B('show_viber', 'Показувати кнопку «Замовити у Viber»', ''),
+    T('pay_full_lbl', 'Назва способу «Повна оплата»', '', 'Повна оплата'),
+    T('pay_cod_lbl', 'Назва способу «Післяплата»', '', 'По передоплаті, накладеним платежем'),
+    T('order_greet', 'Перший рядок тексту замовлення', '', 'Вітаю! Хочу замовити (з сайту Alex_bes😈):'),
+    T('order_end', 'Останній рядок тексту замовлення', '', 'Прошу підтвердити ціну та наявність 🙏')] },
+  { id: 'ny', t: 'Новорічне оформлення', items: [
+    B('show_ny_banner', 'Показувати новорічний банер на головній', 'Можна увімкнути або вимкнути будь-коли без змін у коді.'),
+    B('show_ny_snow', 'Показувати сніг і святкові ефекти', '')] },
   { id: 'contacts', t: 'Контакти і посилання', items: [
     T('phone', 'Телефон', 'Формат +380XXXXXXXXX. Міняє кнопки «Подзвонити», WhatsApp і Viber на всіх сторінках.', '+380995264262'),
     T('tg', 'Особистий Telegram (нік без @)', 'Посилання «Telegram @…» у контактах і кошику. «Отримати консультацію» іде в бота.', 'alex_bespik'),
@@ -86,7 +108,10 @@ export function renderSettings(svc) {
   readSite(svc);
   const box = document.getElementById('set-box'); if (!box) return;
   if (box.querySelector('.set-sec [data-dirty]')) return; // не перетираємо незбережене
-  box.innerHTML = '<p class="muted small">Порожнє поле — як зараз на сайті (сірий текст у полі). Зміни зʼявляються на сайті одразу після збереження (у відвідувачів — при наступному відкритті сторінки).</p>' +
+  const nav = '<div class="set-bar"><input type="search" id="set-q" class="set-q" placeholder="Пошук по налаштуваннях (IBAN, бонуси, телефон, банер…)" aria-label="Пошук по налаштуваннях">' +
+    '<button class="btn btn--y adm-sm" type="button" data-set-save-all>' + IC_SAVE + 'Зберегти всі зміни</button><span class="muted small" data-set-all-msg></span></div>' +
+    '<div class="set-nav">' + SECTIONS.map((s, i) => '<button type="button" class="chip" data-set-jump="' + s.id + '">' + (i + 1) + '. ' + esc(s.t.split(':')[0].split('(')[0].trim()) + '</button>').join('') + '</div>';
+  box.innerHTML = '<p class="muted small">Порожнє поле — як зараз на сайті (сірий текст у полі). Зміни зʼявляються на сайті одразу після збереження (у відвідувачів — при наступному відкритті сторінки).</p>' + nav +
     SECTIONS.map((s, i) => '<section class="adm-card set-sec" data-set="' + s.id + '"><h2 class="st-h2">' + (i + 1) + '. ' + esc(s.t) + '</h2><ol class="set-list">' +
       s.items.map((it, j) => {
         const id = 'set-' + it.k, n = (i + 1) + '.' + (j + 1);
@@ -100,9 +125,54 @@ export function renderSettings(svc) {
     '<section class="adm-card set-sec"><h2 class="st-h2">' + (SECTIONS.length + 1) + '. Що налаштовується в інших вкладках</h2><ol class="set-list">' +
     OTHER.map((o, j) => '<li class="set-it"><span class="set-l"><b>' + (SECTIONS.length + 1) + '.' + (j + 1) + '. ' + esc(o[0]) + '</b></span><a class="btn btn--o adm-sm" href="' + o[1] + '">' + IC_GO + esc(o[2]) + '</a></li>').join('') + '</ol></section>';
 }
+function validateNext(next) {
+  if (next.phone && !/^\+?380\d{9}$/.test(next.phone.replace(/[\s()-]/g, ''))) return 'Телефон: формат +380XXXXXXXXX';
+  if (next.gift_min && !/^\d{2,7}$/.test(next.gift_min.replace(/\s/g, ''))) return 'Поріг подарунка: лише ціле число гривень';
+  if (next.gift_min) next.gift_min = next.gift_min.replace(/\s/g, '');
+  if (next.bon_pct) {
+    const bp = Number(String(next.bon_pct).replace(',', '.'));
+    if (!isFinite(bp) || bp < 0 || bp > 50) return 'Відсоток бонусів: число від 0 до 50 (наприклад 2.3)';
+    next.bon_pct = String(bp);
+  }
+  for (const [k, lbl] of [['bon_min_spend', 'Мінімум бонусів'], ['bon_gun_min', 'Поріг фарбопульта'], ['inv_seq', 'Номер накладної']]) {
+    if (next[k]) {
+      const cleaned = String(next[k]).replace(/\s/g, '');
+      if (!/^\d{1,7}$/.test(cleaned)) return lbl + ': лише ціле число';
+      next[k] = String(parseInt(cleaned, 10));
+    }
+  }
+  for (const k of ['tg', 'bot', 'channel', 'tiktok', 'insta']) if (next[k] && !/^@?[A-Za-z0-9_.]{3,40}$/.test(next[k])) return 'Нік: лише латиниця, цифри, _ і крапка';
+  return '';
+}
 export async function settingsClick(t, fb, toast) {
+  const j = t.closest('[data-set-jump]');
+  if (j) { const el = document.querySelector('.set-sec[data-set="' + j.getAttribute('data-set-jump') + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
   const r = t.closest('[data-set-reset]');
   if (r) { const i = document.getElementById('set-' + r.getAttribute('data-set-reset')); const it = SECTIONS.flatMap((s) => s.items).find((x) => x.k === r.getAttribute('data-set-reset')); i.value = it.c; i.setAttribute('data-def', '1'); i.setAttribute('data-dirty', '1'); return true; }
+  const allBtn = t.closest('[data-set-save-all]');
+  if (allBtn) {
+    const box = document.getElementById('set-box'), msg = box && box.querySelector('[data-set-all-msg]');
+    const next = Object.assign({}, cur);
+    for (const sec of SECTIONS) {
+      const el = box.querySelector('.set-sec[data-set="' + sec.id + '"]'); if (!el) continue;
+      for (const it of sec.items) {
+        const i = el.querySelector('[data-k="' + it.k + '"]'); if (!i) continue;
+        if (it.b) { if (i.checked) delete next[it.k]; else next[it.k] = false; }
+        else if (it.c) { if (i.hasAttribute('data-def')) delete next[it.k]; else next[it.k] = i.value; }
+        else { const v = i.value.trim(); if (v) next[it.k] = v; else delete next[it.k]; }
+      }
+    }
+    const err = validateNext(next); if (err) { if (msg) msg.textContent = err; return true; }
+    const json = JSON.stringify(next);
+    if (json.length > 6000) { if (msg) msg.textContent = 'Забагато тексту (ліміт 6000 символів)'; return true; }
+    allBtn.disabled = true; if (msg) msg.textContent = 'Зберігаю…';
+    try {
+      await fb.F.setDoc(fb.F.doc(fb.db, 'products', '_site'), { name: 'Налаштування сайту — тексти, контакти, блоки (службовий запис адмінки)', category: '', description: json, hidden: true, custom: true, createdAt: Date.now(), updatedAt: Date.now() });
+      cur = next; box.querySelectorAll('[data-dirty]').forEach((x) => x.removeAttribute('data-dirty'));
+      if (msg) msg.textContent = 'Усі зміни збережено'; toast('Усі налаштування збережено');
+    } catch (e) { if (msg) msg.textContent = authErr(e); }
+    allBtn.disabled = false; return true;
+  }
   const b = t.closest('[data-set-save]'); if (!b) return false;
   const sec = SECTIONS.find((s) => s.id === b.getAttribute('data-set-save')), el = b.closest('.set-sec'), msg = el.querySelector('[data-set-msg]');
   const next = Object.assign({}, cur);
@@ -112,10 +182,7 @@ export async function settingsClick(t, fb, toast) {
     else if (it.c) { if (i.hasAttribute('data-def')) delete next[it.k]; else next[it.k] = i.value; }
     else { const v = i.value.trim(); if (v) next[it.k] = v; else delete next[it.k]; }
   }
-  if (next.phone && !/^\+?380\d{9}$/.test(next.phone.replace(/[\s()-]/g, ''))) { msg.textContent = 'Телефон: формат +380XXXXXXXXX'; return true; }
-  if (next.gift_min && !/^\d{2,7}$/.test(next.gift_min.replace(/\s/g, ''))) { msg.textContent = 'Поріг: лише ціле число гривень'; return true; }
-  if (next.gift_min) next.gift_min = next.gift_min.replace(/\s/g, '');
-  for (const k of ['tg', 'bot', 'channel', 'tiktok', 'insta']) if (next[k] && !/^@?[A-Za-z0-9_.]{3,40}$/.test(next[k])) { msg.textContent = 'Нік: лише латиниця, цифри, _ і крапка'; return true; }
+  const verr = validateNext(next); if (verr) { msg.textContent = verr; return true; }
   const json = JSON.stringify(next);
   if (json.length > 6000) { msg.textContent = 'Забагато тексту (ліміт 6000 символів на всі налаштування)'; return true; }
   b.disabled = true; msg.textContent = 'Зберігаю…';
@@ -127,6 +194,20 @@ export async function settingsClick(t, fb, toast) {
   b.disabled = false; return true;
 }
 export function settingsInput(t) {
+  if (!t) return;
+  if (t.id === 'set-q') {
+    const q = t.value.trim().toLowerCase();
+    document.querySelectorAll('#set-box .set-sec[data-set]').forEach((sec) => {
+      let any = false;
+      sec.querySelectorAll('.set-it').forEach((li) => {
+        const hit = !q || li.textContent.toLowerCase().includes(q) || (li.querySelector('input,textarea') && (li.querySelector('input,textarea').placeholder || '').toLowerCase().includes(q));
+        li.hidden = !hit; if (hit) any = true;
+      });
+      sec.hidden = !any && !sec.querySelector('h2').textContent.toLowerCase().includes(q);
+      if (!sec.hidden && !any) sec.querySelectorAll('.set-it').forEach((li) => { li.hidden = false; });
+    });
+    return;
+  }
   if (!t.closest || !t.closest('#set-box') || !t.hasAttribute('data-k')) return;
   t.setAttribute('data-dirty', '1'); if (t.hasAttribute('data-c')) t.removeAttribute('data-def');
 }

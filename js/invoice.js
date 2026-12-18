@@ -3,14 +3,16 @@
    Той самий вигляд накладної формує бот (invoice_mod.py на сервері) для Alex і для клієнта в Telegram. */
 (function () {
   'use strict';
+  var S = (typeof window !== 'undefined' && window.ALEXBES_SITE) || {};
+  var sv = function (k, d) { return (S && typeof S[k] === 'string' && S[k].trim()) ? S[k].trim() : d; };
   var PAY = {
-    name: 'ФОП Беспоясний Олександр Васильович',
-    code: '3089021136',
-    iban: 'UA98 305299 00000 26002011813942',
-    bank: 'АТ КБ "ПРИВАТБАНК"'
+    name: sv('pay_name', 'ФОП Беспоясний Олександр Васильович'),
+    code: sv('pay_code', '3089021136'),
+    iban: sv('pay_iban', 'UA98 305299 00000 26002011813942'),
+    bank: sv('pay_bank', 'АТ КБ "ПРИВАТБАНК"')
   };
-  var RECEIPT = 'Після оплати, будь ласка, надішліть квитанцію про оплату';
-  var TG = 'https://t.me/alex_bespik';
+  var RECEIPT = sv('pay_receipt', 'Після оплати, будь ласка, надішліть квитанцію про оплату');
+  var TG = 'https://t.me/' + sv('tg', 'alex_bespik').replace(/^@/, '');
   var LAST_KEY = 'alexbes_invoice_last';
   var loading = null;
 

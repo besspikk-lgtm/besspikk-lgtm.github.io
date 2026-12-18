@@ -4,7 +4,7 @@ import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isN
 import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=26';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=11';
 import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=7'; // 17.12.2026 (GB-54)
-import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=7';
+import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=20261218k';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };
 const CATS = DATA.categories;
@@ -1437,7 +1437,7 @@ async function onClick(e) {
   if (t.closest('#adm-ord') && ordClick(t)) return;
   if (t.closest('#adm-share') && shareClick(t)) return;
   if (t.closest('[data-pane="promo"]') && promoClick(t)) return;
-  if (t.closest('[data-pane="settings"]') && (t.closest('[data-set-save]') || t.closest('[data-set-reset]'))) { settingsClick(t, fb, toast); return; }
+  if (t.closest('[data-pane="settings"]') && (t.closest('[data-set-save]') || t.closest('[data-set-reset]') || t.closest('[data-set-save-all]') || t.closest('[data-set-jump]'))) { settingsClick(t, fb, toast); return; }
   if (t.closest('[data-pane="home"]') && t.hasAttribute('data-dash-reload')) { loadDash(true); return; }
   if (t.id === 'mass-all') { lastList.forEach((p) => sel.add(p.id)); renderList(); return; }
   if (t.id === 'mass-none') { sel.clear(); renderList(); return; }

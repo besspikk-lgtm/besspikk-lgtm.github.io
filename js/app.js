@@ -2243,8 +2243,9 @@
      Формат запису: { b: доступно, e: всього нараховано, p: { ключ: { e, s, t } } — очікують, d: { ключ: [e, s, позначка] } — оброблені,
      h: [[час, №, зміна, тип, коментар]] — історія, t: остання зміна }. */
   var cartPartsRef = null;
-  var BON_MIN_SPEND = 777;
-  var BON_PCT = 2.3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
+  var _S = window.ALEXBES_SITE || {};
+  var BON_MIN_SPEND = Math.max(0, Number(_S.bon_min_spend) || 777);
+  var BON_PCT = (Number(_S.bon_pct) > 0 && Number(_S.bon_pct) <= 50) ? Number(_S.bon_pct) : 2.3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
   function bonDocId(uid) { return sha256hex('alexbes-b:' + uid).then(function (h) { return '_b-' + h; }); }
   function bonOrdKey(oid) { return sha256hex('alexbes-o:' + oid).then(function (h) { return h.slice(0, 16); }); }
   function bonParse(d) {
@@ -2303,7 +2304,7 @@
   /* 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — бонуси максимум за стандартною ставкою (з 18.12.2026 — 2,3%)
      (ставка = min(ставка клієнта, стандартна ставка)); решта позицій — за ставкою клієнта. Особиста знижка на всі товари розділу guns
      не діє, як і раніше (discExempt) — для пультів до 15 000 грн нічого не змінюється. */
-  var BON_GUN_MIN = 15000;
+  var BON_GUN_MIN = Math.max(0, Number(_S.bon_gun_min) || 15000);
   function bonusGunCap(p, upUah) { return discExempt(p) && upUah >= BON_GUN_MIN; }
   // lines: кошик або [{id, up (грн за од.), qty}]; знижка й списані бонуси розподіляються на позиції поза guns (пропорційно)
   function bonusEarnLines(lines, dAmt, bs) {
@@ -2621,8 +2622,8 @@
         '<button class="btn btn--o" type="button" data-close>До каталогу</button>' +
       '</div></div>';
   }
-  var PAY_FULL = 'Повна оплата';
-  var PAY_COD = 'По передоплаті, накладеним платежем';
+  var PAY_FULL = (_S.pay_full_lbl && String(_S.pay_full_lbl).trim()) || 'Повна оплата';
+  var PAY_COD = (_S.pay_cod_lbl && String(_S.pay_cod_lbl).trim()) || 'По передоплаті, накладеним платежем';
   function payOf() {
     var v = form.payment || '';
     return (v === PAY_FULL || v === PAY_COD) ? v : '';
@@ -2649,7 +2650,7 @@
       opt(PAY_FULL) + opt(PAY_COD) + '</div></fieldset>';
   }
   function orderText() {
-    var lines = ['Вітаю! Хочу замовити (з сайту ' + CONFIG.siteName + '):', ''];
+    var lines = [(_S.order_greet && String(_S.order_greet).trim()) || ('Вітаю! Хочу замовити (з сайту ' + CONFIG.siteName + '):'), ''];
     var sum = 0, ask = 0;
     cart.forEach(function (l, i) {
       var p = byId[l.id], v = variantOf(p, l.vi), up = unitPrice(p, l.vi);
@@ -2674,7 +2675,7 @@
     if (f.city) lines.push('Місто / доставка: ' + f.city);
     if (f.note) lines.push('Коментар: ' + f.note);
     if (payOf()) lines.push('Спосіб оплати: ' + payOf());
-    lines.push('', 'Прошу підтвердити ціну та наявність 🙏');
+    lines.push('', (_S.order_end && String(_S.order_end).trim()) || 'Прошу підтвердити ціну та наявність 🙏');
     return lines.join('\n');
   }
   var I_TAG = '<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
@@ -2814,9 +2815,9 @@
         '</div></details>' +
       '</div>' +
       '<div class="cactions cactions--big">' +
-        '<button class="btn btn--bot btn--full" type="button" data-wa>' + svgI(IC.wa, 18) + 'Замовити в WhatsApp</button>' +
-        '<button class="btn btn--y btn--full" type="button" data-send><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Замовити в Telegram</button>' +
-        '<button class="btn btn--bot btn--full" type="button" data-viber>' + svgI(IC.chat, 18) + 'Замовити у Viber</button>' +
+        (_S.show_wa === false ? '' : '<button class="btn btn--bot btn--full" type="button" data-wa>' + svgI(IC.wa, 18) + 'Замовити в WhatsApp</button>') +
+        (_S.show_tg_btn === false ? '' : '<button class="btn btn--y btn--full" type="button" data-send><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Замовити в Telegram</button>') +
+        (_S.show_viber === false ? '' : '<button class="btn btn--bot btn--full" type="button" data-viber>' + svgI(IC.chat, 18) + 'Замовити у Viber</button>') +
       '</div></div>' +
       '<div class="csec" data-csec="3"><h3 class="csec__ttl"><span>3</span>Інші способи</h3>' +
       '<details class="preview preview--top"><summary><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/></svg> Текст замовлення</summary><pre id="otext"></pre></details>' +
