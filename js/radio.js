@@ -12,9 +12,9 @@
   var RNAME = (_RS.radio_name && String(_RS.radio_name).trim()) || 'Новорічні хіти';
   var STREAMS = [
     (_RS.radio_stream && /^https:\/\//i.test(String(_RS.radio_stream).trim()) ? String(_RS.radio_stream).trim() : ''),
+    'https://online.radiorelax.ua/RadioRelax_Christmas',
     'https://media-ice.musicradio.com/SmoothXmasMP3',
-    'https://0n-christmas.radionetz.de/0n-christmas.mp3',
-    'https://listen.181fm.com/181-xtraditional_128k.mp3'
+    'https://online.radiojazz.ua/RadioJazz_Christmas_HD'
   ].filter(Boolean);
   var sIdx = 0;
   var OFF_KEY = 'alexbes_radio_off', VOL_KEY = 'alexbes_radio_vol';

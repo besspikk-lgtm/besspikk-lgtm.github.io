@@ -38,7 +38,7 @@ export const SECTIONS = [
     T('ny_sub', 'Підзаголовок поверх верхнього банера', '', 'Миру, добра та вдалих проєктів!'),
     B('show_ny_snow', 'Показувати сніг і святкові ефекти', ''),
     T('radio_name', 'Назва радіо на сайті', 'Показується у підказці кнопки «Радіо».', 'Новорічні хіти'),
-    T('radio_stream', 'Посилання на потік радіо (HTTPS MP3/AAC)', 'Залиште порожнім — гратимуть світові новорічні хіти (Smooth Christmas UK).', 'https://media-ice.musicradio.com/SmoothXmasMP3')] },
+    T('radio_stream', 'Посилання на потік радіо (HTTPS MP3/AAC)', 'Залиште порожнім — гратиме українське Radio Relax Christmas (українські + світові новорічні хіти).', 'https://online.radiorelax.ua/RadioRelax_Christmas')] },
   { id: 'contacts', t: 'Контакти і посилання', items: [
     T('phone', 'Телефон', 'Формат +380XXXXXXXXX. Міняє кнопки «Подзвонити», WhatsApp і Viber на всіх сторінках.', '+380995264262'),
     T('tg', 'Особистий Telegram (нік без @)', 'Посилання «Telegram @…» у контактах і кошику. «Отримати консультацію» іде в бота.', 'alex_bespik'),

@@ -4,7 +4,7 @@ import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isN
 import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=26';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=11';
 import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=7'; // 17.12.2026 (GB-54)
-import { renderSettings, settingsClick, settingsInput, settingsBannerFile } from './admin-settings.js?v=20261218o';
+import { renderSettings, settingsClick, settingsInput, settingsBannerFile } from './admin-settings.js?v=20261218p';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };
 const CATS = DATA.categories;
