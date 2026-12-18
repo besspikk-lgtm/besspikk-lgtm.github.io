@@ -56,7 +56,7 @@ service cloud.firestore {
 
     // Профіль, кошик і фото профілю покупця: лише власник (адмін може читати)
     match /users/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin() || isOrderNotifier());
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'phone', 'city', 'np', 'email', 'cart', 'photo', 'updatedAt'])
