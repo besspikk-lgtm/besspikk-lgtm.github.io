@@ -319,7 +319,7 @@ function clRow(u, set) {
     '</div></li>';
 }
 export async function loadClients(force) {
-  if (usDocs && !force) { renderClients(); return; }
+  if (usDocs && !force) { renderClients(); renderAbandoned(); return; }
   const st = $('#cl-stats'); if (st) st.textContent = 'Завантаження клієнтів…';
   await fetchUsers();
   renderClients();
@@ -328,10 +328,12 @@ export async function loadClients(force) {
 }
 // 23.10.2026: «Кинуті кошики» — кошик зареєстрованого покупця (users/{uid}.cart, його зберігає сайт) не порожній і без змін понад 1 год.
 // Кнопки лише відкривають Telegram / WhatsApp з готовим текстом — надсилає Alex сам; автоматичних повідомлень немає.
-const AB_AGE = 36e5, AB_MAX = 30;
+const AB_MAX = 50, AB_SENT_KEY = 'alexbes_ab_sent', AB_WEEK = 7 * 864e5;
 const PNAME = {}; ((window.ALEXBES_DATA && window.ALEXBES_DATA.products) || []).forEach((p) => { PNAME[p.id] = p; });
 const abPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '0') d = '38' + d; return d.length === 12 && d.startsWith('380') ? d : ''; };
-function abList() { return (usDocs || []).filter((u) => u.cart.length && u.up && Date.now() - u.up.getTime() > AB_AGE).sort((a, b) => b.up - a.up); }
+function abSentMap() { try { return JSON.parse(localStorage.getItem(AB_SENT_KEY) || '{}') || {}; } catch { return {}; } }
+function abMarkSent(id) { const m = abSentMap(); m[id] = Date.now(); try { localStorage.setItem(AB_SENT_KEY, JSON.stringify(m)); } catch {} }
+function abList() { return (usDocs || []).filter((u) => u.cart && u.cart.length).sort((a, b) => ((b.up || b.c || 0) - (a.up || a.c || 0))); }
 function abText(u) {
   const items = u.cart.slice(0, 6).map((l) => { const p = PNAME[l.id], v = p && p.variants && p.variants[l.vi] ? ' (' + p.variants[l.vi].label + ')' : ''; return '— ' + (p ? p.name : l.id) + v + (l.qty > 1 ? ' × ' + l.qty : ''); });
   if (u.cart.length > 6) items.push('— і ще ' + (u.cart.length - 6));
@@ -339,17 +341,31 @@ function abText(u) {
     '\nПідказати щось або оформити замовлення? Кошик збережено в акаунті: https://alexbes.com.ua/#cart';
 }
 export function renderAbandoned() {
-  const box = $('#ab-list'), st = $('#ab-stats'); if (!box || !usDocs) return;
-  const rows = abList();
-  if (st) st.textContent = rows.length ? rows.length + ' ' + plural(rows.length, 'кошик', 'кошики', 'кошиків') + ' без замовлення (останні зміни понад годину тому)' : '';
+  const box = $('#ab-list'), st = $('#ab-stats'), bar = $('#ab-bar'); if (!box) return;
+  if (!usDocs) { box.innerHTML = '<li class="cl cl--empty muted">Завантаження…</li>'; return; }
+  const rows = abList(), sent = abSentMap(), now = Date.now();
+  const pending = rows.filter((u) => abPhone(u.phone) && (!sent[u.id] || now - sent[u.id] > AB_WEEK));
+  if (st) st.textContent = rows.length
+    ? rows.length + ' ' + plural(rows.length, 'кошик', 'кошики', 'кошиків') + ' з товарами без оформлення' + (pending.length ? ' · чекають нагадування: ' + pending.length : ' · усім нагадано за останні 7 днів')
+    : 'Кошики зареєстрованих покупців, які додали товари, але ще не оформили замовлення.';
+  if (bar) {
+    bar.innerHTML = (rows.length ? '<button class="btn btn--y adm-sm" type="button" data-ab-next' + (pending.length ? '' : ' disabled') + '>Нагадати наступному в WhatsApp' + (pending.length ? ' (' + pending.length + ')' : '') + '</button>' : '') +
+      '<button class="btn btn--o adm-sm" type="button" data-ab-refresh>Оновити</button>' +
+      (Object.keys(sent).length ? '<button class="btn btn--o adm-sm" type="button" data-ab-clear>Скинути позначки</button>' : '');
+  }
   box.innerHTML = rows.length ? rows.slice(0, AB_MAX).map((u) => {
     const ph = abPhone(u.phone), n = u.cart.reduce((s, l) => s + (l.qty || 1), 0), txt = abText(u);
-    return '<li class="cl ab"><div class="ab__b"><b>' + esc(u.name || u.email || 'Без імені') + '</b> <span class="muted small">' + esc(u.phone || 'телефон не вказано') + ' · ' + esc(usDtf.format(u.up).replace(',', '')) + '</span>' +
+    const ts = u.up || u.c, when = ts ? usDtf.format(ts).replace(',', '') : 'дата невідома';
+    const sentAt = sent[u.id], sentRecent = sentAt && (now - sentAt <= AB_WEEK);
+    const badge = sentRecent ? ' <span class="badge">Нагадано ' + esc(usDtf.format(new Date(sentAt)).slice(0, 5)) + '</span>' : '';
+    return '<li class="cl ab"><div class="ab__b"><b>' + esc(u.name || u.email || 'Без імені') + '</b>' + badge + ' <span class="muted small">' + esc(u.phone || 'телефон не вказано') + ' · ' + esc(when) + '</span>' +
       '<div class="small">' + n + ' шт: ' + esc(u.cart.slice(0, 4).map((l) => (PNAME[l.id] ? PNAME[l.id].name : l.id)).join('; ')) + (u.cart.length > 4 ? '…' : '') + '</div>' +
-      '<div class="ab__a">' + (ph ? '<a class="btn btn--o adm-sm" target="_blank" rel="noopener" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '">WhatsApp</a>' +
-        '<a class="btn btn--o adm-sm" target="_blank" rel="noopener" href="https://t.me/+' + ph + '" data-ab-copy="' + esc(u.id) + '">Telegram</a>' : '') +
+      '<div class="ab__a">' + (ph ? '<a class="btn btn--y adm-sm" target="_blank" rel="noopener" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '" data-ab-mark="' + esc(u.id) + '">WhatsApp</a>' +
+        '<a class="btn btn--o adm-sm" target="_blank" rel="noopener" href="https://t.me/+' + ph + '" data-ab-copy="' + esc(u.id) + '" data-ab-mark="' + esc(u.id) + '">Telegram</a>' +
+        '<a class="btn btn--o adm-sm" href="viber://chat?number=%2B' + ph + '" data-ab-copy="' + esc(u.id) + '" data-ab-mark="' + esc(u.id) + '">Viber</a>' : '') +
+        (u.email ? '<a class="btn btn--o adm-sm" href="mailto:' + encodeURIComponent(u.email) + '?subject=' + encodeURIComponent('Ваш кошик на alexbes.com.ua') + '&body=' + encodeURIComponent(txt) + '" data-ab-mark="' + esc(u.id) + '">Email</a>' : '') +
         '<button class="btn btn--o adm-sm" type="button" data-ab-copy="' + esc(u.id) + '">Скопіювати текст</button></div></div></li>';
-  }).join('') : '<li class="cl cl--empty muted">Кинутих кошиків немає.</li>';
+  }).join('') : '<li class="cl cl--empty muted">Кинутих кошиків зараз немає.</li>';
 }
 function abCopy(id) {
   const u = (usDocs || []).find((x) => x.id === id); if (!u) return;
@@ -598,7 +614,18 @@ export function extrasClick(t) {
   if (t.hasAttribute('data-cl-range')) { { const r = +t.getAttribute('data-cl-range'); stRange = r === 30 ? 30 : r === 1 ? 1 : 7; } renderClients(); if (stDocs) renderStats(); return true; }
   if (t.hasAttribute('data-cl-reload')) { loadClients(true); return true; }
   if (t.hasAttribute('data-cl-copy')) { clCopy(); return true; }
-  if (t.hasAttribute('data-ab-copy')) { abCopy(t.getAttribute('data-ab-copy')); return true; } // Telegram: копіюємо текст і відкриваємо чат
+  if (t.hasAttribute('data-ab-mark')) { abMarkSent(t.getAttribute('data-ab-mark')); setTimeout(renderAbandoned, 150); }
+  if (t.hasAttribute('data-ab-copy')) { abCopy(t.getAttribute('data-ab-copy')); return true; }
+  if (t.hasAttribute('data-ab-refresh')) { loadClients(true); return true; }
+  if (t.hasAttribute('data-ab-clear')) { try { localStorage.removeItem(AB_SENT_KEY); } catch {} renderAbandoned(); ctx.toast('Позначки скинуто'); return true; }
+  if (t.hasAttribute('data-ab-next')) {
+    const sent = abSentMap(), now = Date.now();
+    const u = abList().find((x) => abPhone(x.phone) && (!sent[x.id] || now - sent[x.id] > AB_WEEK));
+    if (!u) { ctx.toast('Усім уже нагадано за останні 7 днів'); return true; }
+    abMarkSent(u.id); renderAbandoned();
+    window.open('https://wa.me/' + abPhone(u.phone) + '?text=' + encodeURIComponent(abText(u)), '_blank', 'noopener');
+    return true;
+  } // Telegram: копіюємо текст і відкриваємо чат
   if (t.hasAttribute('data-cl-csv')) { clCsv(); return true; }
   if (t.hasAttribute('data-st-reload')) { loadStats(); return true; }
   return false;
