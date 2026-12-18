@@ -96,12 +96,24 @@
       return '<div class="pay__r"><span class="pay__k">' + k + '</span><span class="pay__v">' + esc(v) + '</span>' +
         (copy ? '<button type="button" class="pay__cp" data-inv-copy="' + esc(copy) + '">Копіювати</button>' : '') + '</div>';
     };
+    var allPay = [
+      'Реквізити для оплати:',
+      'Отримувач: ' + PAY.name,
+      'Код: ' + PAY.code,
+      'IBAN: ' + PAY.iban.replace(/ /g, ''),
+      'Банк: ' + PAY.bank,
+      'Призначення: ' + purpose(inv),
+      'Сума до сплати: ' + grp(inv.total) + ' грн'
+    ].join('\n');
     return '<section class="pay" data-inv="' + esc(inv.id) + '"><h4 class="pay__t">Реквізити для оплати</h4>' +
-      row('Найменування отримувача', PAY.name) + row('Код отримувача', PAY.code) +
-      row('Рахунок отримувача (IBAN)', PAY.iban, PAY.iban.replace(/ /g, '')) + row('Назва банку', PAY.bank) +
-      row('Призначення платежу', purpose(inv)) +
+      row('Найменування отримувача', PAY.name, PAY.name) +
+      row('Код отримувача', PAY.code, PAY.code) +
+      row('Рахунок отримувача (IBAN)', PAY.iban, PAY.iban.replace(/ /g, '')) +
+      row('Назва банку', PAY.bank, PAY.bank) +
+      row('Призначення платежу', purpose(inv), purpose(inv)) +
       row('Сума до сплати', grp(inv.total) + ' грн', String(Math.round(inv.total))) +
       '<p class="pay__rc">' + RECEIPT + ' у Telegram: <a href="' + TG + '" target="_blank" rel="noopener">t.me/alex_bespik</a></p>' +
+      '<button type="button" class="btn btn--o btn--full" style="margin-bottom:8px" data-inv-copy="' + esc(allPay) + '">Скопіювати всі реквізити</button>' +
       '<button type="button" class="btn btn--y btn--full pay__pdf" data-inv-pdf="' + esc(inv.id) + '">Завантажити видаткову накладну (PDF)</button>' +
       '</section>';
   }
