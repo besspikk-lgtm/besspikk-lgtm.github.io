@@ -150,12 +150,13 @@
   }
 
   function msgBlock(inv, link) {
-    return ['', 'Реквізити для оплати:',
+    var lines = ['', 'Реквізити для оплати:',
       'Отримувач: ' + PAY.name, 'Код: ' + PAY.code, 'IBAN: ' + PAY.iban, 'Банк: ' + PAY.bank,
       'Сума до сплати: ' + grp(inv.total) + ' грн',
       'Призначення: ' + purpose(inv), '',
-      RECEIPT,
-      'Видаткова накладна (PDF): ' + link].join('\n');
+      RECEIPT];
+    if (link) lines.push('Видаткова накладна (PDF): ' + link);
+    return lines.join('\n');
   }
 
   /* ---------- блок «Реквізити для оплати» ---------- */
@@ -182,13 +183,14 @@
       row('Сума до сплати', grp(inv.total) + ' грн', String(Math.round(inv.total))) +
       '<p class="pay__rc">' + RECEIPT + ' у Telegram: <a href="' + TG + '" target="_blank" rel="noopener">t.me/alex_bespik</a></p>' +
       '<button type="button" class="btn btn--o btn--full" style="margin-bottom:8px" data-inv-copy="' + esc(allPay) + '">Скопіювати всі реквізити</button>' +
-      '<button type="button" class="btn btn--y btn--full pay__pdf" data-inv-pdf="' + esc(inv.id) + '">Завантажити видаткову накладну (PDF)</button>' +
+      '<button type="button" class="btn btn--y btn--full pay__pdf" style="margin-bottom:8px" data-inv-share="' + esc(inv.id) + '">Надіслати накладну (PDF-файл)</button>' +
+      '<button type="button" class="btn btn--o btn--full pay__pdf" data-inv-pdf="' + esc(inv.id) + '">Завантажити видаткову накладну (PDF)</button>' +
       '</section>';
   }
   function saveLast(inv) { try { localStorage.setItem(LAST_KEY, JSON.stringify(inv)); } catch (e) {} }
   function loadLast() { try { var v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return v && v.id && Date.now() - v.t < 7 * 864e5 ? v : null; } catch (e) { return null; } }
   var current = null;
-  function remember(inv) { current = inv; saveLast(inv); }
+  function remember(inv) { current = inv; saveLast(inv); try { if (inv && inv.items && inv.items.length) ensureLibs().catch(function () {}); } catch (e) {} }
   function get(id) { if (current && (!id || current.id === id)) return current; var l = loadLast(); return l && (!id || l.id === id) ? l : null; }
 
   /* ---------- PDF ---------- */
@@ -282,6 +284,35 @@
     var inv = get(id); if (!inv) return Promise.reject(new Error('no invoice'));
     return ensureLibs().then(function (f) { makePDF(inv, f).save('Vydatkova_nakladna_' + inv.no + '.pdf'); });
   }
+  function pdfFile(id) {
+    var inv = get(id); if (!inv) return Promise.reject(new Error('no invoice'));
+    return ensureLibs().then(function (f) {
+      var blob = makePDF(inv, f).output('blob');
+      return new File([blob], 'Vydatkova_nakladna_' + inv.no + '.pdf', { type: 'application/pdf' });
+    });
+  }
+  function sharePdf(id, text, fallbackUrl) {
+    var inv = get(id);
+    if (!inv) { if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener'); return Promise.resolve(false); }
+    return pdfFile(id).then(function (file) {
+      var data = { files: [file], title: 'Видаткова накладна № ' + inv.no };
+      if (text) data.text = text;
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share(data).then(function () { return true; }, function (err) {
+          if (err && err.name === 'AbortError') return false;
+          if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
+          return false;
+        });
+      }
+      return download(id).catch(function () {}).then(function () {
+        if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
+        return false;
+      });
+    }, function () {
+      if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener');
+      return false;
+    });
+  }
 
   /* ---------- події ---------- */
   function copy(t, btn) {
@@ -299,8 +330,16 @@
         p.disabled = false; p.textContent = o; try { console.warn('invoice pdf', err); } catch (x) {}
         alert('Не вдалося сформувати PDF. Спробуйте ще раз або напишіть нам у Telegram.');
       });
+      return;
+    }
+    var sh = e.target.closest && e.target.closest('[data-inv-share]');
+    if (sh) {
+      e.preventDefault(); var os = sh.textContent; sh.disabled = true; sh.textContent = 'Готуємо PDF…';
+      var sid = sh.getAttribute('data-inv-share'), sinv = get(sid);
+      var stxt = sinv ? msgBlock(sinv, '') : '';
+      sharePdf(sid, stxt, '').then(function () { sh.disabled = false; sh.textContent = os; }, function () { sh.disabled = false; sh.textContent = os; });
     }
   });
 
-  window.AlexBesInvoice = { encode: encode, decode: decode, shareUrl: shareUrl, build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
+  window.AlexBesInvoice = { encode: encode, decode: decode, shareUrl: shareUrl, build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, pdfFile: pdfFile, sharePdf: sharePdf, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
 })();
