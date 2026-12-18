@@ -99,6 +99,56 @@
     return inv;
   }
   // компактний блок для тексту замовлення в Telegram / WhatsApp
+  
+  function b64uEnc(str) {
+    try {
+      var bytes = new TextEncoder().encode(str), bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+  function b64uDec(str) {
+    try {
+      var b = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var bin = atob(b), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch (e) { return ''; }
+  }
+  function encode(inv) {
+    if (!inv || !inv.items || !inv.items.length) return '';
+    var o = {
+      i: inv.id || '', n: inv.no || '001', d: inv.date || fmtDate(Date.now()),
+      it: inv.items.map(function (x) { return [x.name, x.qty, x.price, x.sum]; }),
+      sb: inv.sub || 0, dc: inv.disc || 0, dl: inv.discLabel || '', bs: inv.bs || 0,
+      tt: inv.total || 0, nm: inv.name || '', ph: inv.phone || '', ct: inv.city || ''
+    };
+    return b64uEnc(JSON.stringify(o));
+  }
+  function decode(str) {
+    if (!str) return null;
+    try {
+      var o = JSON.parse(b64uDec(str));
+      if (!o || !Array.isArray(o.it) || !o.it.length) return null;
+      var items = o.it.map(function (r) {
+        return { name: String(r[0] || ''), qty: Math.max(1, r[1] | 0), price: typeof r[2] === 'number' ? r[2] : null, sum: typeof r[3] === 'number' ? r[3] : null };
+      });
+      var ask = 0; items.forEach(function (x) { if (x.sum == null) ask++; });
+      return {
+        id: String(o.i || 'inv'), no: String(o.n || '001'), date: String(o.d || fmtDate(Date.now())),
+        t: Date.now(), items: items, ask: ask, sub: Number(o.sb || 0), disc: Number(o.dc || 0),
+        discLabel: String(o.dl || ''), bs: Number(o.bs || 0), total: Number(o.tt || 0),
+        name: String(o.nm || ''), phone: String(o.ph || ''), city: String(o.ct || ''), pay: ''
+      };
+    } catch (e) { return null; }
+  }
+  function shareUrl(inv) {
+    var base = (typeof location !== 'undefined' && location.origin ? location.origin : 'https://alexbes.com.ua') + '/nakladna.html?id=' + encodeURIComponent(inv.id || '');
+    var d = encode(inv);
+    return d ? base + '#d=' + d : base;
+  }
+
   function msgBlock(inv, link) {
     return ['', 'Реквізити для оплати:',
       'Отримувач: ' + PAY.name, 'Код: ' + PAY.code, 'IBAN: ' + PAY.iban, 'Банк: ' + PAY.bank,
@@ -252,5 +302,5 @@
     }
   });
 
-  window.AlexBesInvoice = { build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
+  window.AlexBesInvoice = { encode: encode, decode: decode, shareUrl: shareUrl, build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
 })();

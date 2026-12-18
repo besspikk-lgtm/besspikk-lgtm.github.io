@@ -9,7 +9,7 @@
 <title>Видаткова накладна | Alex_bes</title>
 <meta name="theme-color" content="#0057b7">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261218f">
+<link rel="stylesheet" href="css/ux.css?v=20261218g">
 <style>
   body{padding-bottom:32px}
   .nk{max-width:560px;margin:0 auto;padding:22px 14px}
@@ -34,16 +34,23 @@
   <div id="nk-body"><p class="nk__msg">Завантажуємо накладну…</p></div>
   <a class="nk__home" href="/">На сайт alexbes.com.ua</a>
 </main>
-<script src="js/invoice.js?v=20261218f"></script>
+<script src="js/invoice.js?v=20261218g"></script>
 <script>
 (function () {
   'use strict';
   var body = document.getElementById('nk-body'), ttl = document.getElementById('nk-ttl');
   var id = (new URLSearchParams(location.search).get('id') || '').trim();
+  var hashD = ((location.hash || '').match(/(?:^#|&)d=([A-Za-z0-9_-]+)/) || [])[1] || '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function fail(msg) { body.innerHTML = '<p class="nk__msg">' + esc(msg) + '</p>'; }
-  if (!/^[A-Za-z0-9]{20}$/.test(id)) { fail('Накладну не знайдено. Перевірте посилання або напишіть нам у Telegram: t.me/alex_bespik'); return; }
+  function renderInv(inv) {
+    var I = window.AlexBesInvoice;
+    I.remember(inv);
+    ttl.textContent = 'Видаткова накладна № ' + inv.no + ' від ' + inv.date;
+    document.title = ttl.textContent + ' | Alex_bes';
+    body.innerHTML = docHTML(inv) + I.html(inv.id);
+  }
   // orders/<id> можна прочитати, лише знаючи id (правила Firestore не змінювались)
   var url = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/orders/' + id;
   function plain(doc) {
@@ -81,6 +88,11 @@
       (inv.city ? '<p class="nk__kv">Місто / доставка: <b>' + esc(inv.city) + '</b></p>' : '') +
       '<table>' + rows + tot + '</table></div>';
   }
+  if (hashD && window.AlexBesInvoice && window.AlexBesInvoice.decode) {
+    var inlineInv = window.AlexBesInvoice.decode(hashD);
+    if (inlineInv && inlineInv.items && inlineInv.items.length) { renderInv(inlineInv); return; }
+  }
+  if (!/^[A-Za-z0-9]{20}$/.test(id)) { fail('Накладну не знайдено. Перевірте посилання або напишіть нам у Telegram: t.me/alex_bespik'); return; }
   load(0).then(function (doc) {
     var data = plain(doc), text = data.text || '';
     if (/^(Відгук на товар|Консультація з сайту)/.test(text)) throw new Error('notfound');

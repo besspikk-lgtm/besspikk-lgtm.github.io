@@ -2443,13 +2443,54 @@
     } catch (e) {}
     return null;
   }
+
+  // 18.12.2026 (Alex): при натисканні Telegram / Viber / WhatsApp у кошику замовлення одразу йде з сайту (без натискання «Надіслати» в месенджері)
+  function submitChannelOrder(ch) {
+    if (!cart.length) return;
+    var id = genOrderId(), data;
+    try { data = siteOrderData(id); } catch (e) { toast('Не вдалося оформити замовлення'); return; }
+    var items = [];
+    try { items = JSON.parse(data.items || '[]'); } catch (e) {}
+    var m = null;
+    for (var i = 0; i < items.length; i++) if (items[i] && items[i].id === '_acct') m = items[i];
+    if (!m) { m = { id: '_acct', uid: acct && acct.uid ? String(acct.uid).slice(0, 128) : '' }; items.push(m); }
+    m.ch = String(ch).slice(0, 30);
+    data.items = JSON.stringify(items);
+    var snap = cart.map(function (l) { return { id: l.id, vi: l.vi, qty: l.qty }; }), stxt = orderText(), isnap = invoiceSnap();
+    invoiceRemember(id, data, isnap);
+    if (!orderWriter) {
+      rememberOrder(id, data);
+      orderPlaced(id, snap, stxt, metaOfData(data));
+      return;
+    }
+    var p = orderWriter(id, data);
+    if (!p || typeof p.then !== 'function') {
+      rememberOrder(id, data);
+      orderPlaced(id, snap, stxt, metaOfData(data));
+      return;
+    }
+    var settled = false, to = setTimeout(function () { if (!settled) orderFailShow('тайм-аут'); }, ORDER_WAIT);
+    p.then(function () {
+      settled = true; clearTimeout(to); orderFail = null; rememberOrder(id, data);
+      stat('o_botok', 'o_botok:' + id);
+      track('месенджер/' + ch, 'Замовлення оформлено (' + ch + ')');
+      formChanged('order');
+      invoiceRemember(id, data, isnap);
+      orderPlaced(id, snap, stxt, metaOfData(data));
+    }, function (e) {
+      settled = true; clearTimeout(to);
+      try { console.warn('channel order not saved', ch, e && e.code); } catch (x) {}
+      orderFailShow(e && e.code ? e.code : 'помилка запису');
+    });
+  }
+
   // 17.12.2026 (Alex: «В тг і ватс ап також щоб приходило клієнту»): до тексту замовлення в Telegram / WhatsApp — реквізити, квитанція і посилання на накладну
   function msgTextWithPay(id) {
     var txt = orderText();
     try {
       if (!id || !window.AlexBesInvoice || !cart.length) return txt;
       var inv = window.AlexBesInvoice.build(id, siteOrderData(id), invoiceSnap());
-      return txt + '\n' + window.AlexBesInvoice.msgBlock(inv, location.origin + '/nakladna.html?id=' + encodeURIComponent(id));
+      return txt + '\n' + window.AlexBesInvoice.msgBlock(inv, window.AlexBesInvoice.shareUrl ? window.AlexBesInvoice.shareUrl(inv) : (location.origin + '/nakladna.html?id=' + encodeURIComponent(id)));
     } catch (e) { return txt; }
   }
   /* ---------- очищення кошика після замовлення (03.10.2026) ----------
@@ -3242,27 +3283,18 @@
       t.setAttribute('href', bu);
       return;
     }
-    if (t.hasAttribute('data-copy') || t.hasAttribute('data-send') || t.hasAttribute('data-wa') || t.hasAttribute('data-viber') || t.hasAttribute('data-ig')) {
+    if (t.hasAttribute('data-send') || t.hasAttribute('data-wa') || t.hasAttribute('data-viber')) {
+      if (needPayment()) { e.preventDefault(); return; }
+      var dch = t.hasAttribute('data-send') ? 'telegram-personal' : (t.hasAttribute('data-wa') ? 'whatsapp' : 'viber');
+      submitChannelOrder(dch);
+      return;
+    }
+    if (t.hasAttribute('data-copy') || t.hasAttribute('data-ig')) {
       if (needPayment()) { e.preventDefault(); return; }
       markPending();
     }
-    var msgOrdId = null;
-    if (t.hasAttribute('data-send')) msgOrdId = saveMsgOrder('telegram-personal'); else if (t.hasAttribute('data-wa')) msgOrdId = saveMsgOrder('whatsapp');
-    else if (t.hasAttribute('data-viber')) msgOrdId = saveMsgOrder('viber'); else if (t.hasAttribute('data-ig')) saveMsgOrder('instagram'); else if (t.hasAttribute('data-copy')) saveMsgOrder('copy'); // спитаємо «Очистити кошик?», коли повернуться
+    if (t.hasAttribute('data-ig')) saveMsgOrder('instagram'); else if (t.hasAttribute('data-copy')) saveMsgOrder('copy'); // спитаємо «Очистити кошик?», коли повернуться
     if (t.hasAttribute('data-copy')) { copyText(orderText()).then(function (ok) { toast(ok ? 'Текст замовлення скопійовано' : 'Не вдалося скопіювати — виділіть текст нижче'); if (!ok) $('.preview').open = true; }); return; }
-    if (t.hasAttribute('data-send')) {
-      var tgu = CONFIG.orderTelegram + '?text=' + encodeURIComponent(msgTextWithPay(msgOrdId));
-      window.open(tgu, '_blank', 'noopener');
-      return;
-    }
-    if (t.hasAttribute('data-wa')) { window.open(CONFIG.whatsapp + '?text=' + encodeURIComponent(msgTextWithPay(msgOrdId)), '_blank', 'noopener'); return; }
-    if (t.hasAttribute('data-viber')) {
-      // Viber не підставляє текст у чат за номером: копіюємо текст; на телефоні — «Поділитися» з готовим текстом (клієнт обирає чат Alex), на комп'ютері — чат з Alex за номером
-      var vtxt = msgTextWithPay(msgOrdId), vmob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      copyText(vtxt).then(function (ok) { toast(ok ? 'Текст замовлення скопійовано — вставте його в чат' : 'Скопіюйте текст замовлення з розділу «Текст замовлення»'); });
-      location.href = vmob ? 'viber://forward?text=' + encodeURIComponent(vtxt) : 'viber://chat?number=' + encodeURIComponent(String(CONFIG.phone || '+380995264262'));
-      return;
-    }
     if (t.hasAttribute('data-ig')) {
       copyText(orderText()).then(function (ok) { toast(ok ? 'Instagram не підставляє текст сам — він уже скопійований, просто вставте в чат' : 'Відкрийте «Текст замовлення» і скопіюйте вручну'); if (!ok) $('.preview').open = true; });
       window.open(CONFIG.instagram, '_blank', 'noopener');
