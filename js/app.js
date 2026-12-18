@@ -2600,6 +2600,14 @@
       '<p class="cfail__n">Телефон: <a href="tel:' + CONFIG.phone + '">' + CONFIG.phoneLabel + '</a>. Уже надіслали замовлення? <button class="cfail__lnk" type="button" data-cp-yes>Очистити кошик</button></p>' +
     '</div>';
   }
+  /* 18.12.2026: «Отримувати статус у Telegram» — підключення @AlexBes_order_bot (для клієнта з акаунтом — прив’язка start=u_<uid>, для гостя — start=site) */
+  var TG_PLANE_SVG = '<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4Z"/></svg>';
+  function tgStatusHTML(done) {
+    var uid = acct && acct.uid ? String(acct.uid) : '';
+    var start = /^[A-Za-z0-9_-]{1,62}$/.test(uid) ? 'u_' + uid : 'site';
+    return '<p class="tgtgl' + (done ? ' tgtgl--done' : '') + '"><a href="https://t.me/AlexBes_order_bot?start=' + encodeURIComponent(start) + '" target="_blank" rel="noopener">' +
+      TG_PLANE_SVG + '<span>Отримувати статус у Telegram</span></a></p>';
+  }
   function orderDoneHTML() {
     var o = lastOrder, no = orderNo(o.id);
     var fullMsg = o.text + '\n\nЗамовлення №' + no;
@@ -2620,7 +2628,7 @@
         '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(fullMsg) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
         '<a class="btn btn--o" href="tel:' + CONFIG.phone + '"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Подзвонити</a>' +
         '<button class="btn btn--o" type="button" data-close>До каталогу</button>' +
-      '</div></div>';
+      '</div>' + tgStatusHTML(true) + '</div>';
   }
   var PAY_FULL = (_S.pay_full_lbl && String(_S.pay_full_lbl).trim()) || 'Повна оплата';
   var PAY_COD = (_S.pay_cod_lbl && String(_S.pay_cod_lbl).trim()) || 'По передоплаті, накладеним платежем';
@@ -2826,7 +2834,7 @@
         '<a class="btn btn--o btn--full" href="tel:' + CONFIG.phone + '"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Подзвонити ' + CONFIG.phoneLabel + '</a>' +
       '</div>' +
       '<p class="cnote" style="margin-top:10px">Оберіть зручний спосіб. У Telegram текст замовлення підставиться сам — просто натисніть «Надіслати».</p></div>' +
-      CTRUST_HTML;
+      CTRUST_HTML + tgStatusHTML(false);
     $('#otext').textContent = orderText();
     fillPhotos();
   }

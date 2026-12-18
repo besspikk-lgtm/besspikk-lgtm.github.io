@@ -1,7 +1,7 @@
 /* Alex_bes😈 — адмінка товарів. Доступ: лише besspikk@gmail.com (перевірка в UI + правила Firestore). */
 import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isNetErr } from './fb-common.js?v=2';
 // rv2: admin-orders.js без відгуків
-import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=20261218q';
+import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=20261218r';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=11';
 import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=7'; // 17.12.2026 (GB-54)
 import { renderSettings, settingsClick, settingsInput, settingsBannerFile } from './admin-settings.js?v=20261218p';

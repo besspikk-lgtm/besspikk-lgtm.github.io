@@ -260,3 +260,17 @@ a.rel__open{text-decoration:none;cursor:pointer}
 .bmode__b.on{border-color:#d4af5f;background:linear-gradient(135deg,rgba(212,175,95,.22),rgba(212,175,95,.06));box-shadow:inset 0 0 0 1px rgba(212,175,95,.45)}
 .bmode__b.on b{color:#e6c983}
 .bmode__b:focus-visible{outline:2px solid #e6c983;outline-offset:2px}
+
+/* 18.12.2026: підключення Telegram-бота сповіщень (@AlexBes_order_bot) — кабінет, кошик, «Дякуємо!» */
+.tgn{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,175,95,.32);background:linear-gradient(135deg,rgba(212,175,95,.08),rgba(255,255,255,.02))}
+.tgn__ico{grid-row:1;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#e6c983;background:rgba(212,175,95,.1);border:1px solid rgba(212,175,95,.35)}
+.tgn__ico svg{margin-left:-1px}
+.tgn__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tgn__txt b{font-size:14.5px;color:var(--text);font-weight:700}
+.tgn__txt span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.tgn__btn{grid-column:1/-1;justify-content:center;margin-top:4px;text-decoration:none}
+.tgtgl{margin:12px 0 0;text-align:center}
+.tgtgl a{display:inline-flex;align-items:center;gap:7px;padding:6px 4px;font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(212,175,95,.35);transition:color .15s,border-color .15s}
+.tgtgl a svg{flex:none;color:#d4af5f}
+.tgtgl a:hover,.tgtgl a:focus-visible{color:var(--text);border-color:#d4af5f}
+.tgtgl--done{margin-top:16px}

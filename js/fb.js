@@ -357,6 +357,18 @@ const isOpen = () => { const m = $('#amodal'); return m && !m.hidden; };
 
 const G_ICON = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
+// 18.12.2026: «Сповіщення в Telegram» — прив’язка акаунта сайту до @AlexBes_order_bot (t.me/...?start=u_<uid>)
+const TG_PLANE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4Z"/></svg>';
+function tgNotifyHTML() {
+  const uid = user && user.uid ? String(user.uid) : '';
+  if (!/^[A-Za-z0-9_-]{1,62}$/.test(uid)) return '';
+  return '<div class="tgn">' +
+    '<span class="tgn__ico" aria-hidden="true">' + TG_PLANE + '</span>' +
+    '<div class="tgn__txt"><b>Сповіщення в Telegram</b><span>Статуси замовлень, ТТН, бонуси та нагадування про кошик у Telegram</span></div>' +
+    '<a class="btn btn--o tgn__btn" href="https://t.me/AlexBes_order_bot?start=u_' + encodeURIComponent(uid) + '" target="_blank" rel="noopener">Підключити Telegram</a>' +
+  '</div>';
+}
+
 function msgHTML() { return '<p class="acct__msg' + (msg.ok ? ' ok' : '') + '" role="alert"' + (msg.t ? '' : ' hidden') + '>' + esc(msg.t) + '</p>'; }
 
 function render() {
@@ -372,6 +384,7 @@ function render() {
       photoField('account') +
       (!user.emailVerified && pw ? '<p class="acct__warn">Email ще не підтверджено. Перевірте пошту (і «Спам»). <button type="button" class="acct__link" data-a="verify">Надіслати лист ще раз</button></p>' : '') +
       bonChipHTML() +
+      tgNotifyHTML() +
       '<p class="acct__ok acct__ok--ic">' + svgI(I_CART, 18) + '<span>Кошик збережено в акаунті: <b data-cartn>' + cartN() + '</b> шт. Він доступний на всіх ваших пристроях.</span></p>' +
       '<form class="acct__form cform" data-form="profile" novalidate>' +
         '<p class="acct__sub full">Дані для замовлень <span class="muted small">(необов’язково)</span></p>' +
