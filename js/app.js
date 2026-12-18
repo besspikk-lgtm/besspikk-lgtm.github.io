@@ -2282,7 +2282,8 @@
   function bonusSpend(parts, di) {
     var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
     if (b.avail < BON_MIN_SPEND) return 0; // 17.12.2026 (Alex, 16:48): списати можна від 777 бонусів
-    var cap = Math.max(0, (parts.eligible || 0) - (di ? di.amount : 0));
+    var dElig = di ? (di.kind === 'bonus' ? Math.round((di.amount || 0) * ((parts.eligible || 0) / Math.max(1, parts.sum || 1))) : (di.amount || 0)) : 0;
+    var cap = Math.max(0, (parts.eligible || 0) - dElig);
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
   // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 2,3% (17.12.2026, Alex; 18.12.2026 стандартна ставка 3% → 2,3%); для всіх товарів, фарбопульти теж
@@ -2323,7 +2324,7 @@
     });
     return Math.max(0, Math.floor(pts + 1e-9));
   }
-  function bonusEarnCart(dAmt, bs) { return bonusEarnLines(cart, dAmt, bs); }
+  function bonusEarnCart(dAmt, bs) { return bonMode() === 'disc' ? 0 : bonusEarnLines(cart, dAmt, bs); }
   function bonW(n) { n = Math.abs(n) % 100; var l = n % 10; return n > 10 && n < 20 ? 'бонусів' : l === 1 ? 'бонус' : l >= 2 && l <= 4 ? 'бонуси' : 'бонусів'; }
   function metaOfData(data) { try { var a = JSON.parse(data.items); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === '_acct') return a[i]; } catch (e) {} return null; }
   function sha256hex(t) {
@@ -2668,6 +2669,8 @@
     var b = bonusNow(), row = '', note = '', be = bonusEarnCart(discAmt(parts), bs);
     if (b && b.avail > 0 && b.avail < BON_MIN_SPEND) {
       row = '<div class="cbon cbon--use cbon--lock">' + I_BON + '<span class="cbon__t">Списати бонуси<small>Використати бонуси можна від ' + BON_MIN_SPEND + ' бонусів. У вас: ' + b.avail + '</small></span></div>';
+    } else if (b && (b.avail > 0 || bs > 0) && parts && !(parts.eligible > 0) && parts.guns > 0) {
+      row = '<div class="cbon cbon--use cbon--lock">' + I_BON + '<span class="cbon__t">Списати бонуси<small>На фарбопульти бонуси не списуються (доступно ' + b.avail + ' ' + bonW(b.avail) + ' на інші товари)</small></span></div>';
     } else if (b && (b.avail > 0 || bs > 0)) {
       row = '<label class="cbon cbon--use">' + '<input type="checkbox" data-bon-use' + (bonUseOn() ? ' checked' : '') + '>' +
         '<span class="cbon__t">Списати бонуси<small>Доступно ' + b.avail + ' ' + bonW(b.avail) + ' (1 бонус = 1 грн)</small></span>' +
