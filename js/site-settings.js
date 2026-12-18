@@ -47,7 +47,7 @@
   var BNR_FETCHED = {};
   function setBnrSrc(sels, src) {
     sels.forEach(function (sel) {
-      Array.prototype.forEach.call(document.querySelectorAll(sel), function (im) { if (im && im.src !== src) im.src = src; });
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (im) { if (im && im.src !== src) im.src = src; if (sel === '#nyb-img') { var vv = document.getElementById('nyb-vid'); if (vv) vv.remove(); } });
     });
   }
   function applyCustomBanner(slot, docId, vKey, sels) {

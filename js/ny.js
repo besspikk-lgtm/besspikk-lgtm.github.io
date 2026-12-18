@@ -5,6 +5,33 @@
   var _S = window.ALEXBES_SITE || {};
   if (_S.show_ny_banner === false) { var _nb = document.getElementById('nyb'); if (_nb) _nb.hidden = true; }
   if (_S.show_ny_snow === false && _S.show_ny_banner === false) return;
+  (function mountNyBanner() {
+    if (_S.show_ny_banner === false || _S.bnr_ny_v) return;
+    var im = document.getElementById('nyb-img');
+    if (!im || !im.parentNode) return;
+    var isTikTok = /BytedanceWebview|TikTok|musical_ly|trill/i.test(navigator.userAgent || '');
+    if (isTikTok) {
+      im.src = 'img/ny-banner-anim.webp?v=20261218n';
+      return;
+    }
+    var v = document.createElement('video');
+    v.className = 'nyb__vid';
+    v.id = 'nyb-vid';
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('loop', ''); v.setAttribute('autoplay', '');
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('disablepictureinpicture', ''); v.setAttribute('preload', 'auto');
+    v.poster = 'img/ny-banner-poster.webp?v=20261218n';
+    var s = document.createElement('source');
+    s.src = 'img/ny-banner.mp4?v=20261218n'; s.type = 'video/mp4';
+    v.appendChild(s);
+    im.parentNode.insertBefore(v, im.nextSibling);
+    var go = function () { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    go();
+    v.addEventListener('canplay', go, { once: true });
+    window.addEventListener('touchstart', go, { once: true, passive: true });
+  })();
+
   var RM = (_S.show_ny_snow === false) || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var NS = 'http://www.w3.org/2000/svg';
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
