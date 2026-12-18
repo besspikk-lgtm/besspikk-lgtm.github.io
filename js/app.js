@@ -2168,9 +2168,19 @@
     });
     return { sum: sum, guns: guns, eligible: Math.max(0, sum - guns), ask: ask };
   }
-  function discInfo(parts) {
-    if (!parts) parts = cartDiscParts();
-    if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
+  /* 18.12.2026 (t1349u, Alex): зареєстрований покупець обирає в кошику одне з двох:
+       «Зібрати бонуси»   — без знижки (ні персональної, ні за промокодом), бонуси за замовлення нараховуються після «Оплачено»;
+       «Отримати знижку» — знижка одразу (персональна / промокод, а якщо їх немає — бонуси, які були б нараховані), нових бонусів 0.
+     Вибір зберігається на пристрої. Типово: «Отримати знижку», якщо в клієнта є персональна знижка або промокод (ціна як раніше), інакше «Зібрати бонуси».
+     У замовленні (_acct) пишемо bonusMode: 'earn' | 'disc'; адмінка при 'disc' не нараховує бонуси. Гість — як раніше (лише знижка, без вибору). */
+  var BON_MODE_KEY = 'alexbes_bon_mode';
+  function bonMode() {
+    if (!acct || !acct.uid) return '';
+    var v = load(BON_MODE_KEY, null);
+    if (v === 'earn' || v === 'disc') return v;
+    return (clientDiscNow() || codeNow()) ? 'disc' : 'earn';
+  }
+  function discRaw(parts) {
     var cl = clientDiscNow() || 0, pc = codeNow(), pct = Math.max(cl, pc ? pc.pct : 0);
     if (!pct) return null;
     var byCode = !!(pc && pc.pct > cl);
@@ -2186,7 +2196,24 @@
       sum: parts.sum || 0
     };
   }
+  // знижка «за рахунок бонусів»: стільки, скільки бонусів було б нараховано за це замовлення без знижки й без списання (ті самі правила для фарбопультів)
+  function bonusAsDisc(parts) {
+    var amt = parts && parts.qlines ? bonusEarnLines(parts.qlines, 0, 0) : bonusEarnLines(cart, 0, 0);
+    if (!amt) return null;
+    var sum = parts && parts.sum || 0;
+    return { pct: 0, amount: Math.min(amt, sum), code: '', label: 'бонусами', kind: 'bonus', base: sum, guns: 0, sum: sum };
+  }
+  function discInfo(parts) {
+    if (!parts) parts = cartDiscParts();
+    if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
+    var mode = bonMode();
+    if (mode === 'earn') return null;
+    var d = discRaw(parts);
+    if (mode === 'disc' && !(d && d.amount > 0)) return bonusAsDisc(parts) || d;
+    return d;
+  }
   function discAmt(parts) { var d = discInfo(parts); return d ? d.amount : 0; }
+  function discTxt(di) { return di.kind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + di.pct + '% ' + di.label; }
   function acctMeta(parts, withBonus) {
     if (typeof parts === 'number') parts = { sum: parts, eligible: parts, guns: 0 };
     var d = discInfo(parts);
@@ -2203,6 +2230,8 @@
       var bSum = parts && parts.sum != null ? parts.sum : 0, bD = m.discountAmount || 0, bs = withBonus ? bonusSpend(parts, d) : 0;
       if (bs > 0) { m.bonusSpend = bs; m.totalBeforeBonus = bSum - bD; m.total = bSum - bD - bs; }
       var be = parts && parts.qlines ? bonusEarnLines(parts.qlines, bD, bs) : (parts === cartPartsRef ? bonusEarnCart(bD, bs) : bonusEarn(bSum - bD - bs)); if (be > 0) m.bonusEarn = be;
+      var bm = bonMode(); m.bonusMode = bm; // 18.12.2026 (t1349u): вибір «бонуси / знижка»
+      if (bm === 'disc') { m.bonusEarn = 0; m.bonusAccrual = 0; }
     }
     return m;
   }
@@ -2215,7 +2244,7 @@
      h: [[час, №, зміна, тип, коментар]] — історія, t: остання зміна }. */
   var cartPartsRef = null;
   var BON_MIN_SPEND = 777;
-  var BON_PCT = 3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
+  var BON_PCT = 2.3, BON_USE_KEY = 'alexbes_bon_use', bonLoader = null, bonSt = { uid: '', L: null, t: 0, busy: false }, bonListeners = [];
   function bonDocId(uid) { return sha256hex('alexbes-b:' + uid).then(function (h) { return '_b-' + h; }); }
   function bonOrdKey(oid) { return sha256hex('alexbes-o:' + oid).then(function (h) { return h.slice(0, 16); }); }
   function bonParse(d) {
@@ -2256,7 +2285,7 @@
     var cap = Math.max(0, (parts.eligible || 0) - (di ? di.amount : 0));
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
-  // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 3% (17.12.2026, Alex); для всіх товарів, фарбопульти теж
+  // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 2,3% (17.12.2026, Alex; 18.12.2026 стандартна ставка 3% → 2,3%); для всіх товарів, фарбопульти теж
   function bonusRate() { return clientDiscNow() || BON_PCT; }
   // персональний % Alex змінює в адмінці — перечитуємо products/_discs перед показом кошика / кабінету, щоб не брати старе значення
   var discsLoader = null, discsT = 0, discsBusy = false;
@@ -2270,9 +2299,9 @@
       if (JSON.stringify(next) !== JSON.stringify(CLIENT_DISCS)) { CLIENT_DISCS = next; if (openModalEl && openModalEl === $('#cmodal')) renderCart(); bonListeners.forEach(function (f) { try { f(); } catch (x) {} }); }
     }, function () { discsBusy = false; discsT = Date.now(); });
   }
-  function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * bonusRate() / 100)) : 0; }
-  /* 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — бонуси максимум 3%
-     (ставка = min(ставка клієнта, 3%)); решта позицій — за ставкою клієнта. Особиста знижка на всі товари розділу guns
+  function bonusEarn(paid) { return acct && acct.uid ? Math.max(0, Math.floor(Math.max(0, paid) * bonusRate() / 100 + 1e-9)) : 0; } // +1e-9: 2,3% дає дробові артефакти (напр. 68.99999999999999)
+  /* 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — бонуси максимум за стандартною ставкою (з 18.12.2026 — 2,3%)
+     (ставка = min(ставка клієнта, стандартна ставка)); решта позицій — за ставкою клієнта. Особиста знижка на всі товари розділу guns
      не діє, як і раніше (discExempt) — для пультів до 15 000 грн нічого не змінюється. */
   var BON_GUN_MIN = 15000;
   function bonusGunCap(p, upUah) { return discExempt(p) && upUah >= BON_GUN_MIN; }
@@ -2577,11 +2606,13 @@
     });
     lines.push('');
     var di = discInfo(cartDiscParts()), dsc = di ? di.amount : 0;
-    if (dsc) lines.push('Сума: ' + fmtUah(sum), 'Знижка ' + di.pct + '% ' + di.label + ': −' + fmtUah(dsc) + (di.guns ? ' (на фарбопульти не діє)' : ''), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
+    if (dsc) lines.push('Сума: ' + fmtUah(sum), discTxt(di) + ': −' + fmtUah(dsc) + (di.guns ? ' (на фарбопульти не діє)' : ''), 'Разом зі знижкою: ' + fmtUah(sum - dsc) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : ''));
     else { lines.push('Разом: ' + fmtUah(sum) + (ask ? ' + ' + ask + ' поз. з ціною на уточненні' : '')); if (di && di.guns) lines.push(DISC_GUNS_NOTE); }
-    var bsT = bonusSpend(cartDiscParts(), di), beT = bonusEarnCart(dsc, bsT);
+    var bsT = bonusSpend(cartDiscParts(), di), beT = bonusEarnCart(dsc, bsT), bmT = bonMode();
     if (bsT) lines.push('Списано бонусів: −' + fmtUah(bsT), 'До сплати: ' + fmtUah(sum - dsc - bsT));
-    if (beT) lines.push('Бонуси за замовлення: +' + beT + ' (після оплати)');
+    if (bmT === 'earn') lines.push('Вибір: зібрати бонуси' + (beT ? ' — +' + beT + ' після оплати' : ''));
+    else if (bmT === 'disc') lines.push('Вибір: отримати знижку — нові бонуси за це замовлення не нараховуються');
+    else if (beT) lines.push('Бонуси за замовлення: +' + beT + ' (після оплати)');
     var gf = giftOf(sum - dsc); if (gf && gf.ok) lines.push('+ ' + gf.txt + ' (замовлення від ' + fmtUah(gf.min) + ')');
     var f = form;
     if (f.name) lines.push("Ім'я: " + f.name);
@@ -2622,7 +2653,8 @@
     var gunN = (di && di.guns > 0) ? '<p class="cdisc__n">' + esc(DISC_GUNS_NOTE) + '</p>' : '';
     var bs = bonusSpend(parts, di), bon = cbonHTML(parts, bs, sum - d - bs);
     return gift + pcode + (d || bs ? '<div class="ctotal ctotal--sub"><span>Сума</span><b>' + nb(sum) + '</b></div>' : '') +
-      (d ? '<div class="cdisc"><span>' + I_TAG + 'Знижка ' + di.pct + '% ' + esc(di.label) + '</span><b>\u2212' + nb(d) + '</b></div>' : '') +
+      bmodeHTML(parts) +
+      (d ? '<div class="cdisc"><span>' + I_TAG + (di.kind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + di.pct + '% ' + esc(di.label)) + '</span><b>\u2212' + nb(d) + '</b></div>' : '') +
       gunN + bon.row +
       '<div class="ctotal"><span>Разом' + askT + '</span><b>' + nb(sum - d - bs) + '</b></div>' + bon.note;
   }
@@ -2643,7 +2675,23 @@
         (bonUseOn() && !bs && parts.guns > 0 ? '<p class="cdisc__n">На фарбопульти бонуси не списуються</p>' : '');
     }
     if (be > 0) note = '<p class="cbon__e">' + I_BON + '<span>За це замовлення <b>+' + be + ' ' + bonW(be) + '</b>. Нарахуємо після оплати замовлення.</span></p>';
+    else if (bonMode() === 'disc') note = '<p class="cbon__e">' + I_BON + '<span>Обрано «Отримати знижку» — нові бонуси за це замовлення не нараховуються.</span></p>';
     return { row: row, note: note };
+  }
+  // 18.12.2026 (t1349u): вибір «Зібрати бонуси» / «Отримати знижку» (лише зареєстрованим)
+  function bmodeHTML(parts) {
+    var mode = bonMode(); if (!mode) return '';
+    var nb = function (n) { return fmtUah(n).replace(/ /g, '\u00a0'); };
+    var bs = bonusSpend(parts, discInfo(parts));
+    var earn = bonusEarnLines(cart, 0, bs);
+    var draw = discRaw(parts), dd = draw && draw.amount > 0 ? draw.amount : (bonusAsDisc(parts) || { amount: 0 }).amount;
+    function opt(v, t, sub) {
+      return '<button type="button" class="bmode__b' + (mode === v ? ' on' : '') + '" data-bmode="' + v + '" role="radio" aria-checked="' + (mode === v) + '"><b>' + t + '</b><small>' + sub + '</small></button>';
+    }
+    return '<div class="bmode"><p class="bmode__t">' + I_BON + '<span>Бонуси чи знижка — оберіть одне</span></p><div class="bmode__opts" role="radiogroup" aria-label="Бонуси чи знижка">' +
+      opt('earn', 'Зібрати бонуси', earn > 0 ? '+' + earn + ' ' + bonW(earn) + ' після оплати' : 'бонуси після оплати') +
+      opt('disc', 'Отримати знижку', dd > 0 ? '\u2212' + nb(dd) + ' зараз, без нових бонусів' : 'знижка зараз, без нових бонусів') +
+      '</div></div>';
   }
   // 23.10.2026: маска +380 XX XXX XX XX (порожнє поле лишається порожнім)
   function maskPhone(v) {
@@ -3585,7 +3633,9 @@
     var qm = acctMeta(qparts);
     if (quick.tg) { qm = qm || { id: '_acct', uid: '' }; qm.ch = quick.wa ? 'whatsapp' : 'telegram-personal'; text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Підтвердіть, будь ласка, замовлення.'); }
     var qit = qm ? [it, qm] : [it];
-    if (qm && qm.discountAmount) { qsum = qm.total; text += '\n\nЗнижка ' + qm.discountPct + '% ' + (qm.discountLabel || (qm.promoCode ? 'за промокодом ' + qm.promoCode : 'персональна')) + (qm.discountGuns ? ' (на фарбопульти не діє)' : '') + ': −' + fmtUah(qm.discountAmount) + '. Разом зі знижкою: ' + fmtUah(qsum); }
+    if (qm && qm.discountAmount) { qsum = qm.total; text += '\n\n' + (qm.discountKind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + qm.discountPct + '% ' + (qm.discountLabel || (qm.promoCode ? 'за промокодом ' + qm.promoCode : 'персональна'))) + (qm.discountGuns ? ' (на фарбопульти не діє)' : '') + ': −' + fmtUah(qm.discountAmount) + '. Разом зі знижкою: ' + fmtUah(qsum); }
+    if (qm && qm.bonusMode === 'earn' && qm.bonusEarn) text += '\n\nВибір: зібрати бонуси — +' + qm.bonusEarn + ' після оплати';
+    else if (qm && qm.bonusMode === 'disc') text += '\n\nВибір: отримати знижку — нові бонуси за це замовлення не нараховуються';
     else if (discInfo(qparts) && discExempt(p)) { text += '\n\n' + DISC_GUNS_NOTE; }
     var data = { v: 1, items: JSON.stringify(qit), count: 1, total_uah: Math.min(1e9, qsum), ask: L.up != null ? 0 : 1,
       text: clipS(text, 6000), name: name, phone: phone, note: quick.wa ? 'WhatsApp' : quick.tg ? 'Telegram особисто' : QUICK_MARK + ' (в один клік)' };
@@ -3658,6 +3708,7 @@
   document.addEventListener('submit', function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-pcode')) { e.preventDefault(); pcodeMsg = ''; applyCode(e.target.elements.pcode.value); } });
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-pcode-x]'); if (b) { e.preventDefault(); pcodeMsg = ''; applyCode(''); } });
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-bon-use')) { save(BON_USE_KEY, !!t.checked); renderCart(); } });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-bmode]'); if (!t) return; var v = t.getAttribute('data-bmode'); if (v === 'earn' || v === 'disc') { save(BON_MODE_KEY, v); renderCart(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#sheet') && !$('#sheet').hidden) { e.preventDefault(); e.stopImmediatePropagation(); sheetClose(); } }, true);
 
   window.AlexBes = {
@@ -3677,6 +3728,19 @@
     setDiscsLoader: function (fn) { discsLoader = typeof fn === 'function' ? fn : null; },
     onBonus: function (fn) { if (typeof fn === 'function') bonListeners.push(fn); },
     bonusOrdKey: bonOrdKey,
+    // 18.12.2026 (t1349u): кнопка «Придбати за бонуси» в кабінеті. Кошик з товарами поза «Фарбопультами» і бонусів ≥ 777 → увімкнути «Списати бонуси» й відкрити кошик;
+    // інакше — до каталогу. Повертає 'cart' | 'catalog'.
+    buyWithBonuses: function () {
+      var parts = cartDiscParts(), b = bonusNow(), toCart = cart.length > 0 && parts.eligible > 0 && !!b && b.avail >= BON_MIN_SPEND;
+      if (toCart) {
+        save(BON_USE_KEY, true);
+        if (location.hash === '#cart') { renderCart(); showModal('#cmodal'); } else location.hash = '#cart';
+        return 'cart';
+      }
+      if (/^#\/p\//.test(location.hash) || location.hash === '#cart') location.hash = lastListHash && lastListHash !== '#cart' ? lastListHash : '#/';
+      var cat = $('#catalog') || $('#grid'); if (cat && cat.scrollIntoView) setTimeout(function () { cat.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      return 'catalog';
+    },
     setOrderWriter: function (fn) { orderWriter = typeof fn === 'function' ? fn : null; },
     setCartEventWriter: function (fn) { cartEvWriter = typeof fn === 'function' ? fn : null; if (cartEvWriter) { var q = cartEvQ; cartEvQ = []; q.forEach(cartEvSend); } },
     setStatWriter: function (fn) { statWriter = typeof fn === 'function' ? fn : null; if (statWriter) { var q = statQ; statQ = []; q.forEach(function (x) { statSend(x[0], x[1]); }); } },

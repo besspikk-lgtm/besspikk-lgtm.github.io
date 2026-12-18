@@ -12,7 +12,7 @@
 import { authErr, esc } from './fb-common.js?v=2';
 
 const $ = (s, r) => (r || document).querySelector(s);
-const RATE = 3;
+const RATE = 2.3; // 18.12.2026 (t1349u): стандартна ставка 3% → 2,3%
 const START = Date.UTC(2026, 11, 16, 22, 0, 0); // 17.12.2026 00:00 за Києвом — раніші замовлення бонусів не дають
 const PEND = new Set(['new', 'confirmed', 'shipped']);
 const TZ = 'Europe/Kyiv';
@@ -49,20 +49,23 @@ function acctOf(o) { try { const a = JSON.parse(o.items || '[]'); return (Array.
 const msOf = (ts) => (ts && ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : 0));
 const stOf = (o) => (['new', 'confirmed', 'shipped', 'paid', 'cancelled'].includes(o.status) ? o.status : 'new');
 const int = (v) => (Number.isInteger(v) && v >= 0 && v <= 1e7 ? v : 0);
-// 17.12.2026 (Alex): ставка = персональна знижка клієнта в % (products/_discs, ключ p+телефон), якщо є, інакше 3%; на всі товари
+// 17.12.2026 (Alex): ставка = персональна знижка клієнта в % (products/_discs, ключ p+телефон), якщо є, інакше стандартна (з 18.12.2026 — 2,3%); на всі товари
 let discs = {}, discsOk = false;
 function discPctOf(o, uid) {
   const u = (users || []).find((x) => x.uid === uid), out = [];
   [o.phone, u && u.phone].forEach((ph) => { const k = 'p' + normPhone(ph); if (normPhone(ph) && discs[k] >= 1 && discs[k] <= 90) out.push(discs[k] | 0); });
   return out.length ? Math.max.apply(null, out) : RATE;
 }
-// 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — максимум 3%; решта позицій — за ставкою клієнта.
+// 17.12.2026 (Alex, 16:46): фарбопульти (розділ guns) з ціною за одиницю від 15 000 грн — максимум стандартна ставка (з 18.12.2026 — 2,3%); решта позицій — за ставкою клієнта.
 // Знижка й списані бонуси розподіляються на позиції поза guns (пропорційно). Підсумок масштабується до фактично сплаченої суми (total_uah).
 const GUN_MIN = 15000;
 const MIN_SPEND = 777;
 const CAT = {}; ((window.ALEXBES_DATA && window.ALEXBES_DATA.products) || []).forEach((p) => { CAT[p.id] = p; });
 function isGun(id) { const p = CAT[id]; return !!(p && (p.category === 'guns' || (Array.isArray(p.also_cats) && p.also_cats.includes('guns')))); }
+// 18.12.2026 (t1349u): клієнт обрав у кошику «Отримати знижку» (_acct.bonusMode = 'disc') → нових бонусів за це замовлення 0 (списання накопичених — як раніше)
+export const discMode = (a) => !!(a && a.bonusMode === 'disc');
 export function earnOf(o, uid) {
+  if (discMode(acctOf(o))) return 0;
   if (!(typeof o.total_uah === 'number' && o.total_uah > 0)) return 0;
   const a = acctOf(o) || {}, rate = discPctOf(o, uid || a.uid), cap = Math.min(rate, RATE);
   let items = []; try { items = (JSON.parse(o.items || '[]') || []).filter((x) => x && typeof x === 'object' && x.id !== '_acct'); } catch (e) { items = []; }
@@ -203,6 +206,9 @@ export function bonusOrderHTML(o) {
   if (x.done && x.done[2] !== 'c') parts.push((x.done[1] ? 'списано ' + x.done[1] + ' · ' : '') + 'нараховано +' + x.done[0] + ' (проведено)');
   else if (x.st === 'cancelled') parts.push('замовлення скасовано — бонуси не нараховуються' + (x.s ? ', списання ' + x.s + ' повернуто' : ''));
   else parts.push((x.s ? 'списання ' + x.s + ' · ' : '') + 'нарахування +' + x.e + ' після статусу «Оплачено»');
+  const am = acctOf(o);
+  if (discMode(am)) parts.push(' · клієнт обрав «Отримати знижку» — бонуси за це замовлення не нараховуються');
+  else if (am && am.bonusMode === 'earn') parts.push(' · клієнт обрав «Зібрати бонуси»');
   return '<div class="ocard__disc ocard__bon">Бонуси: ' + esc(parts.join('')) + '</div>' +
     x.w.map((w) => '<div class="ocard__disc ocard__bonw">Увага: ' + esc(w) + '</div>').join('');
 }

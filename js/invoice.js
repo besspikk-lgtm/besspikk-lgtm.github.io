@@ -62,7 +62,7 @@
     var total = typeof data.total_uah === 'number' ? data.total_uah : sub - disc - bs;
     var t = Date.now();
     return { id: id, no: orderNo(id), date: fmtDate(t), t: t, items: items, ask: ask, sub: sub, disc: disc,
-      discLabel: disc ? ('Знижка ' + (meta.discountPct || '') + '% ' + (meta.discountLabel || (meta.promoCode ? 'за промокодом ' + meta.promoCode : 'персональна'))).trim() : '',
+      discLabel: disc ? (meta.discountKind === 'bonus' ? 'Знижка бонусами' : ('Знижка ' + (meta.discountPct || '') + '% ' + (meta.discountLabel || (meta.promoCode ? 'за промокодом ' + meta.promoCode : 'персональна'))).trim()) : '',
       bs: bs, total: total, name: data.name || '', phone: data.phone || '', city: data.city || '', pay: meta.payment || '' };
   }
 

@@ -1,6 +1,6 @@
 /* Alex_bes — адмінка: «Замовлення» (orders/{id}) і «Статистика» (stats/{YYYY-MM-DD} + cart_events/{id} — що додають у кошик). Підключає js/admin.js. */
 import { authErr, esc, ADMIN_EMAIL } from './fb-common.js?v=2';
-import { bonusSync, bonusOrderHTML } from './admin-bonus.js?v=5'; // 17.12.2026 (GB-54): бонуси
+import { bonusSync, bonusOrderHTML } from './admin-bonus.js?v=6'; // 17.12.2026 (GB-54): бонуси
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -99,7 +99,7 @@ function totalHTML(o) {
   const dlab = m && (m.discountLabel || (m.promoCode ? ('за промокодом ' + m.promoCode) : (m.discountKind === 'client' ? 'персональна' : '')));
   const gunN = m && m.discountGuns > 0 ? '<div class="ocard__disc ocard__disc--n">На фарбопульти знижка не діє</div>' : '';
   const disc = m && typeof m.discountAmount === 'number' && m.discountAmount > 0
-    ? '<div class="ocard__disc">' + (m.uid ? 'Зареєстрований покупець. ' : '') + 'Сума без знижки: ' + grn(m.totalBeforeDiscount) + ' · <b>Знижка ' + esc(String(m.discountPct || '')) + '% ' + esc(dlab || 'персональна') + ': −' + grn(m.discountAmount) + '</b></div>' + gunN
+    ? '<div class="ocard__disc">' + (m.uid ? 'Зареєстрований покупець. ' : '') + 'Сума без знижки: ' + grn(m.totalBeforeDiscount) + ' · <b>' + (m.discountKind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + esc(String(m.discountPct || '')) + '% ' + esc(dlab || 'персональна')) + ': −' + grn(m.discountAmount) + '</b></div>' + gunN
     : (m && m.uid ? '<div class="ocard__disc ocard__disc--n">Зареєстрований покупець (без знижки)</div>' : '');
   return disc + '<div class="ocard__tot">Разом: <b>' + (tot != null ? grn(tot) : '—') + '</b>' +
     (ask ? ' <span class="muted small">+ ' + ask + ' ' + (ask === 1 ? 'позиція' : ask < 5 ? 'позиції' : 'позицій') + ' — ціну уточнити</span>' : '') + '</div>';

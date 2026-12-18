@@ -500,6 +500,8 @@ function bonusHTML() {
   return '<div class="bon__cards"><div class="bon__c bon__c--main"><span>Доступно</span><b>' + b.avail + '</b><small>' + bonW(b.avail) + ' · 1 бонус = 1 грн</small></div>' +
     '<div class="bon__c"><span>Очікують</span><b>' + b.pend + '</b><small>стануть доступні після оплати замовлень</small></div></div>' +
     (b.avail < 777 ? '<p class="bon__min">Використати бонуси можна від 777 бонусів. У вас: ' + b.avail + '. Ще потрібно: ' + (777 - b.avail) + '.</p>' : '') +
+    '<div class="bon__buy"><button type="button" class="btn bon__buybtn" data-a="bon-buy"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span>Придбати за бонуси</span></button>' +
+    (b.avail > 0 && b.avail < 777 ? '<small>Списати бонуси в кошику можна від 777 бонусів — поки що можна обрати товари й накопичувати далі.</small>' : b.avail <= 0 ? '<small>Бонусів поки немає — вони нараховуються за покупки в акаунті після оплати.</small>' : '<small>1 бонус = 1 грн. Оберіть у кошику «Списати бонуси».</small>') + '</div>' +
     '<p class="bon__how">Бонуси нараховуються за кожну покупку в акаунті, коли замовлення оплачено. Їх можна списати в кошику як знижку (перемикач «Списати бонуси») або накопичувати. На фарбопульти бонуси не списуються.</p>' +
     '<h3 class="bon__ttl">Історія</h3>' + list;
 }
@@ -520,7 +522,7 @@ function ordCardHTML(o, rec) {
   return '<li class="myord__c"><div class="myord__h"><span>' + esc(fmtDt(ms)) + '</span><span class="myord__no">№' + esc(rec.id.slice(-6)) + '</span><span class="myord__st myord__st--' + st + '">' + svgI(ORD_IC[st], 14) + '<span>' + ORD_ST[st] + '</span></span></div>' +
     '<p class="myord__hint">' + ORD_HINT[st] + '</p>' +
     '<ul class="myord__it">' + it.map((x) => '<li><span>' + esc(x.name || x.id || '') + (x.variant ? ' <i>(' + esc(x.variant) + ')</i>' : '') + '</span><span>' + (parseInt(x.qty, 10) || 1) + '\u00a0шт' + (typeof x.price_uah === 'number' ? ' × ' + grn(x.price_uah) : ' · ціну уточнити') + '</span></li>').join('') + '</ul>' +
-    (meta.discountAmount ? '<div class="myord__d"><span>Знижка ' + (meta.discountPct || '') + '% ' + esc(meta.discountLabel || (meta.promoCode ? ('за промокодом ' + meta.promoCode) : 'персональна')) + '</span><b>\u2212' + grn(meta.discountAmount) + '</b></div>' + (meta.discountGuns > 0 ? '<p class="myord__n">На фарбопульти знижка не діє</p>' : '') : '') +
+    (meta.discountAmount ? '<div class="myord__d"><span>' + (meta.discountKind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + (meta.discountPct || '') + '% ' + esc(meta.discountLabel || (meta.promoCode ? ('за промокодом ' + meta.promoCode) : 'персональна'))) + '</span><b>\u2212' + grn(meta.discountAmount) + '</b></div>' + (meta.discountGuns > 0 ? '<p class="myord__n">На фарбопульти знижка не діє</p>' : '') : '') +
     (typeof o.total_uah === 'number' ? '<div class="myord__t"><span>Разом</span><b>' + grn(o.total_uah) + '</b></div>' : '') + '</li>';
 }
 function myOrdersHTML() {
@@ -545,6 +547,12 @@ async function onClick(e) {
   if (t.hasAttribute('data-open-acct')) { e.preventDefault(); msg = { t: '', ok: false }; if (!user && t.getAttribute('data-acct-view') === 'signup') view = 'signup'; render(); AB.showModal('#amodal'); return; }
   const a = t.getAttribute('data-a');
   const { auth, A } = fb;
+  if (a === 'bon-buy') { // 18.12.2026 (t1349u): «Придбати за бонуси» — закрити кабінет і відкрити кошик зі списанням бонусів або каталог
+    if (AB.hideModal) AB.hideModal();
+    const r = AB.buyWithBonuses ? AB.buyWithBonuses() : 'catalog';
+    if (AB.toast) AB.toast(r === 'cart' ? 'Списання бонусів увімкнено в кошику' : 'Оберіть товари в каталозі — бонуси можна використати в кошику');
+    return;
+  }
   if (a === 'v-account' || a === 'v-orders' || a === 'v-bonus') { view = a.slice(2); msg = { t: '', ok: false }; render(); return; }
   if (a === 'v-login' || a === 'v-signup' || a === 'v-reset') { const em = $('#acctbody input[name=email]'); view = a.slice(2); msg = { t: '', ok: false }; render(); if (em && em.value) { const n = $('#acctbody input[name=email]'); if (n) n.value = em.value; } return; }
   if (a === 'google') {
