@@ -68,22 +68,130 @@
   function hrnWord(n) { return plural(n, ['гривня', 'гривні', 'гривень']); }
   function amountWords(n) { n = Math.round(n); var w = numWords(n); return w.charAt(0).toUpperCase() + w.slice(1) + ' ' + hrnWord(n) + ' 00 копійок'; }
 
+
+  /* ---------- 18.12.2026: накладна — завжди повні ціни сайту, без знижок і бонусів ----------
+     Ціна позиції = поточна ціна товару в каталозі сайту (data/products.json + актуальні правки цін з адмінки products/*),
+     з урахуванням варіанта; якщо товару немає в каталозі — ціна, збережена в замовленні (вона теж без знижки). */
+  var INV_RATE = 52; // = CONFIG.uahRate у js/app.js
+  var FS_PRODUCTS = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/products?pageSize=300';
+  var catBase = null, catDocs = null, catIdx = null, catLoading = null, catRemoteAt = 0;
+  function nrm(s) { return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function fsVal(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('timestampValue' in v) return Date.parse(v.timestampValue) || 0;
+    if ('nullValue' in v) return null;
+    if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsVal);
+    if ('mapValue' in v) { var o = {}, f = (v.mapValue && v.mapValue.fields) || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); return o; }
+    return null;
+  }
+  function buildIdx() {
+    if (!catBase) { catIdx = null; return; }
+    var byId = {}, base = {};
+    catBase.forEach(function (p) { if (p && p.id) { base[p.id] = p; byId[p.id] = Object.assign({}, p); } });
+    (catDocs || []).forEach(function (d) {
+      if (!d || typeof d.id !== 'string' || !/^[\w-]{1,80}$/.test(d.id)) return; // службові записи (_site, _discs, _b-…) пропускаємо
+      var bp = base[d.id], p = byId[d.id] ? Object.assign({}, byId[d.id]) : { id: d.id, name: '', price_eur: null, variants: null };
+      // як у js/app.js applyRemote: price_set_at у каталозі — ціна каталогу новіша за стару правку в адмінці
+      var psa = bp && bp.price_set_at ? Date.parse(bp.price_set_at) : 0;
+      var oldPrice = psa > 0 && !((Number(d.updatedAt) || 0) > psa);
+      if (!oldPrice) {
+        ['name', 'price_eur', 'price_old_eur', 'variants'].forEach(function (k) { if (d[k] !== undefined) p[k] = d[k]; });
+        if (p.price_eur !== null && typeof p.price_eur !== 'number') p.price_eur = parseFloat(p.price_eur) || null;
+        if (p.variants && !(Array.isArray(p.variants) && p.variants.length)) p.variants = null;
+        // знижка з каталогу (disc_pct) не губиться через старі правки ціни в адмінці
+        if (bp && bp.disc_pct && d.price_old_eur === undefined && !(d.price_eur === undefined && d.variants === undefined)) {
+          var pct = bp.disc_pct;
+          var dsc = function (pe) { var n = Math.floor(Math.round(pe * INV_RATE) * (100 - pct) / 100); return Math.round(n / INV_RATE * 1e4) / 1e4; };
+          if (d.price_eur !== undefined && p.price_eur != null && isFinite(p.price_eur)) { p.price_old_eur = p.price_eur; p.price_eur = dsc(p.price_eur); }
+          if (Array.isArray(p.variants)) p.variants = p.variants.map(function (v) { return v && v.price_eur != null && v.price_old_eur == null ? Object.assign({}, v, { price_old_eur: v.price_eur, price_eur: dsc(v.price_eur) }) : v; });
+        }
+      }
+      byId[d.id] = p;
+    });
+    var byName = {};
+    Object.keys(byId).forEach(function (k) { var n = nrm(byId[k].name); if (n && !byName[n]) byName[n] = byId[k]; });
+    catIdx = { byId: byId, byName: byName };
+  }
+  function loadCatalog() {
+    if (catLoading) return catLoading;
+    var base = (window.ALEXBES_DATA && Array.isArray(window.ALEXBES_DATA.products))
+      ? Promise.resolve(window.ALEXBES_DATA.products)
+      : (catBase ? Promise.resolve(catBase) : fetch(new URL('data/products.json', location.href).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.products; }));
+    var remote = (typeof fetch === 'function' && Date.now() - catRemoteAt > 10 * 60000)
+      ? fetch(FS_PRODUCTS, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || !Array.isArray(d.documents)) return null;
+          catRemoteAt = Date.now();
+          return d.documents.map(function (x) { var o = {}, f = x.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); o.id = String(x.name || '').split('/').pop(); return o; });
+        }).catch(function () { return null; })
+      : Promise.resolve(null);
+    catLoading = Promise.all([base.catch(function () { return null; }), remote]).then(function (r) {
+      if (Array.isArray(r[0]) && r[0].length) catBase = r[0];
+      if (Array.isArray(r[1])) catDocs = r[1];
+      buildIdx(); catLoading = null;
+    }, function () { catLoading = null; });
+    return catLoading;
+  }
+  function catPrice(s) {
+    if (!catIdx || !s) return null;
+    var p = (s.id && catIdx.byId[s.id]) || null;
+    var nm = nrm(s.name), stripped = nm.replace(/\s*\([^()]*\)\s*$/, '');
+    if (!p && nm) p = catIdx.byName[nm] || (stripped !== nm ? catIdx.byName[stripped] : null) || null;
+    if (!p) return null;
+    var vs = Array.isArray(p.variants) ? p.variants : [], e;
+    var v = (typeof s.vi === 'number' && vs[s.vi]) ? vs[s.vi] : null;
+    if (!v && vs.length) {
+      var lab = nrm(s.variant);
+      if (!lab && stripped !== nm) { var mm = String(s.name).match(/\(([^()]*)\)\s*$/); if (mm) lab = nrm(mm[1]); }
+      if (lab) for (var i = 0; i < vs.length; i++) if (vs[i] && nrm(vs[i].label) === lab) { v = vs[i]; break; }
+    }
+    e = v ? v.price_eur : p.price_eur;
+    if (e == null && !v && vs.length) { // варіант невідомий — беремо ціну, лише якщо вона однакова для всіх варіантів
+      var nums = vs.map(function (x) { return x && x.price_eur != null ? Math.round(Number(x.price_eur) * INV_RATE) : null; });
+      if (nums.length && nums.every(function (n) { return n != null && n === nums[0]; })) return nums[0];
+    }
+    e = e == null ? null : Number(e);
+    return e != null && isFinite(e) && e > 0 ? Math.round(e * INV_RATE) : null;
+  }
+  function numOr(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+  function fullUnit(s, stored) {
+    var c = catPrice(s);
+    if (c != null) return c;
+    var f = numOr(s.origPrice); if (f == null) f = numOr(s.basePrice); if (f == null) f = numOr(stored);
+    return f;
+  }
+  // перерахунок уже зібраної накладної (кеш у браузері, посилання #d=): без знижок/бонусів, сума = Σ ціна × к-сть
+  function fullPrices(inv) {
+    if (!inv || !Array.isArray(inv.items)) return inv;
+    var sub = 0, ask = 0;
+    inv.items = inv.items.map(function (x) {
+      var q = Math.max(1, x.qty | 0), up = fullUnit({ id: x.id, name: x.name, variant: x.variant, vi: x.vi, origPrice: x.origPrice, basePrice: x.basePrice }, x.price);
+      if (up != null) sub += up * q; else ask++;
+      return Object.assign({}, x, { qty: q, price: up, sum: up != null ? up * q : null });
+    });
+    inv.sub = sub; inv.ask = ask; inv.total = sub; inv.disc = 0; inv.discLabel = ''; inv.bs = 0;
+    return inv;
+  }
+
   /* ---------- дані накладної із замовлення ---------- */
   // snap: [{id, vi, qty, name, variant, unit}] — позиції на момент оформлення; data — документ orders/<id>
   function build(id, data, snap) {
     var items = (snap || []).map(function (s) {
-      var q = Math.max(1, s.qty | 0), up = typeof s.unit === 'number' ? s.unit : null;
-      return { name: s.name + (s.variant ? ' (' + s.variant + ')' : ''), qty: q, price: up, sum: up != null ? up * q : null };
+      var q = Math.max(1, s.qty | 0), up = fullUnit(s, typeof s.unit === 'number' ? s.unit : null);
+      return { id: s.id || '', variant: s.variant || '', vi: typeof s.vi === 'number' ? s.vi : null, name: s.name + (s.variant ? ' (' + s.variant + ')' : ''), qty: q, price: up, sum: up != null ? up * q : null };
     });
     var meta = {};
     try { var a = JSON.parse(data.items || '[]'); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === '_acct') meta = a[i]; } catch (e) {}
     var sub = 0, ask = 0; items.forEach(function (x) { if (x.sum != null) sub += x.sum; else ask++; });
-    var disc = meta.discountAmount > 0 ? meta.discountAmount : 0, bs = meta.bonusSpend > 0 ? meta.bonusSpend : 0;
-    var total = typeof data.total_uah === 'number' ? data.total_uah : sub - disc - bs;
+    // 18.12.2026: знижки (discountAmount) і бонуси (bonusSpend) у накладній не враховуються; total_uah (сума після знижок) не використовується
+    var total = sub;
     var t = Date.now();
-    return { id: id, no: orderNo(id, meta), date: fmtDate(t), t: t, items: items, ask: ask, sub: sub, disc: disc,
-      discLabel: disc ? (meta.discountKind === 'bonus' ? 'Знижка бонусами' : ('Знижка ' + (meta.discountPct || '') + '% ' + (meta.discountLabel || (meta.promoCode ? 'за промокодом ' + meta.promoCode : 'персональна'))).trim()) : '',
-      bs: bs, total: total, name: data.name || '', phone: data.phone || '', city: data.city || '', pay: meta.payment || '' };
+    return { id: id, no: orderNo(id, meta), date: fmtDate(t), t: t, items: items, ask: ask, sub: sub, disc: 0,
+      discLabel: '',
+      bs: 0, total: total, name: data.name || '', phone: data.phone || '', city: data.city || '', pay: meta.payment || '' };
   }
 
   /* ---------- накладна зі збереженого замовлення orders/<id> (сторінка nakladna.html, посилання з Telegram / WhatsApp) ---------- */
@@ -91,7 +199,8 @@
     var raw = [];
     try { raw = JSON.parse(data.items || '[]'); } catch (e) {}
     var snap = (Array.isArray(raw) ? raw : []).filter(function (it) { return it && typeof it === 'object' && it.id !== '_acct'; }).map(function (it) {
-      return { name: String(it.name || it.id || ''), variant: it.variant ? String(it.variant) : '', qty: it.qty, unit: typeof it.price_uah === 'number' ? it.price_uah : null };
+      return { id: it.id ? String(it.id) : '', name: String(it.name || it.id || ''), variant: it.variant ? String(it.variant) : '', qty: it.qty, unit: typeof it.price_uah === 'number' ? it.price_uah : null,
+        origPrice: typeof it.origPrice === 'number' ? it.origPrice : (typeof it.orig_price === 'number' ? it.orig_price : null), basePrice: typeof it.basePrice === 'number' ? it.basePrice : null };
     });
     var inv = build(id, data, snap), c = data.createdAt, ts = null;
     if (c && typeof c.toMillis === 'function') ts = c.toMillis();
@@ -136,13 +245,12 @@
       var items = o.it.map(function (r) {
         return { name: String(r[0] || ''), qty: Math.max(1, r[1] | 0), price: typeof r[2] === 'number' ? r[2] : null, sum: typeof r[3] === 'number' ? r[3] : null };
       });
-      var ask = 0; items.forEach(function (x) { if (x.sum == null) ask++; });
-      return {
+      return fullPrices({
         id: String(o.i || 'inv'), no: String(o.n || '001'), date: String(o.d || fmtDate(Date.now())),
-        t: Date.now(), items: items, ask: ask, sub: Number(o.sb || 0), disc: Number(o.dc || 0),
-        discLabel: String(o.dl || ''), bs: Number(o.bs || 0), total: Number(o.tt || 0),
+        t: Date.now(), items: items, ask: 0, sub: 0, disc: 0,
+        discLabel: '', bs: 0, total: 0,
         name: String(o.nm || ''), phone: String(o.ph || ''), city: String(o.ct || ''), pay: ''
-      };
+      });
     } catch (e) { return null; }
   }
   function shareUrl(inv) {
@@ -152,6 +260,7 @@
   }
 
   function msgBlock(inv, link) {
+    inv = fullPrices(inv);
     var lines = ['', 'Реквізити для оплати:',
       'Отримувач: ' + PAY.name, 'Код: ' + PAY.code, 'IBAN: ' + PAY.iban, 'Банк: ' + PAY.bank,
       'Сума до сплати: ' + grp(inv.total) + ' грн',
@@ -163,6 +272,7 @@
 
   /* ---------- блок «Реквізити для оплати» ---------- */
   function payHTML(inv) {
+    inv = fullPrices(inv);
     var row = function (k, v, copy) {
       return '<div class="pay__r"><span class="pay__k">' + k + '</span><span class="pay__v">' + esc(v) + '</span>' +
         (copy ? '<button type="button" class="pay__cp" data-inv-copy="' + esc(copy) + '">Копіювати</button>' : '') + '</div>';
@@ -201,8 +311,8 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  function remember(inv) { current = inv; saveLast(inv); warmPdf(inv); }
-  function get(id) { if (current && (!id || current.id === id)) return current; var l = loadLast(); return l && (!id || l.id === id) ? l : null; }
+  function remember(inv) { current = fullPrices(inv); saveLast(current); warmPdf(current); loadCatalog(); }
+  function get(id) { if (current && (!id || current.id === id)) return fullPrices(current); var l = loadLast(); return l && (!id || l.id === id) ? fullPrices(l) : null; }
 
   /* ---------- PDF ---------- */
   function loadScript(src) { return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
@@ -218,6 +328,7 @@
     return loading;
   }
   function makePDF(inv, fonts) {
+    inv = fullPrices(inv);
     var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     doc.addFileToVFS('Manrope-Regular.ttf', fonts.r); doc.addFont('Manrope-Regular.ttf', 'Manrope', 'normal');
     doc.addFileToVFS('Manrope-Bold.ttf', fonts.b); doc.addFont('Manrope-Bold.ttf', 'Manrope', 'bold');
@@ -265,9 +376,7 @@
     });
     y += 6;
     function tot(k, v, b) { font(b, 10); doc.text(k, cols[5] - 4, y, { align: 'right' }); doc.text(v, R - 2, y, { align: 'right' }); y += 5.6; }
-    if (inv.disc || inv.bs) tot('Сума:', grp(inv.sub) + ' грн');
-    if (inv.disc) tot(inv.discLabel + ':', '−' + grp(inv.disc) + ' грн');
-    if (inv.bs) tot('Списано бонусів:', '−' + grp(inv.bs) + ' грн');
+    // 18.12.2026: рядки «Знижка» / «Списано бонусів» у накладній не друкуються
     doc.setDrawColor(212, 175, 95); doc.setLineWidth(0.4); doc.line(cols[3], y - 3.6, R, y - 3.6);
     tot('Разом до сплати:', grp(inv.total) + ' грн', true);
     if (inv.ask) { font(false, 8.5, grey); doc.text('+ ' + inv.ask + ' поз. з ціною на уточненні', R - 2, y, { align: 'right' }); y += 5; }
@@ -357,5 +466,6 @@
     }
   });
 
-  window.AlexBesInvoice = { encode: encode, decode: decode, shareUrl: shareUrl, build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, pdfFile: pdfFile, sharePdf: sharePdf, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
+  try { loadCatalog(); } catch (e) {}
+  window.AlexBesInvoice = { loadCatalog: loadCatalog, catalogReady: function () { return !!catIdx; }, fullPrices: fullPrices, encode: encode, decode: decode, shareUrl: shareUrl, build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, pdfFile: pdfFile, sharePdf: sharePdf, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
 })();

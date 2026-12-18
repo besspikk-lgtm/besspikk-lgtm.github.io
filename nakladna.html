@@ -9,7 +9,7 @@
 <title>Видаткова накладна | Alex_bes</title>
 <meta name="theme-color" content="#0057b7">
 <link rel="stylesheet" href="css/style.css?v=94">
-<link rel="stylesheet" href="css/ux.css?v=20261218r">
+<link rel="stylesheet" href="css/ux.css?v=20261218s">
 <style>
   body{padding-bottom:32px}
   .nk{max-width:560px;margin:0 auto;padding:22px 14px}
@@ -34,7 +34,8 @@
   <div id="nk-body"><p class="nk__msg">Завантажуємо накладну…</p></div>
   <a class="nk__home" href="/">На сайт alexbes.com.ua</a>
 </main>
-<script src="js/invoice.js?v=20261218r"></script>
+<script src="data/products.js?v=20261218s"></script>
+<script src="js/invoice.js?v=20261218s"></script>
 <script>
 (function () {
   'use strict';
@@ -74,13 +75,12 @@
     });
   }
   function docHTML(inv) {
+    // 18.12.2026: накладна — повні ціни сайту, без рядків «Знижка» / «Списано бонусів»
+    if (I && I.fullPrices) inv = I.fullPrices(inv);
     var rows = inv.items.map(function (it, i) {
       return '<tr><td>' + (i + 1) + '. ' + esc(it.name) + '<br><span class="muted">' + it.qty + ' шт × ' + (it.price != null ? grp(it.price) + ' грн' : 'ціну уточнити') + '</span></td><td class="n">' + (it.sum != null ? grp(it.sum) + ' грн' : '—') + '</td></tr>';
     }).join('');
     var tot = '';
-    if (inv.disc || inv.bs) tot += '<tr class="t"><td>Сума</td><td class="n">' + grp(inv.sub) + ' грн</td></tr>';
-    if (inv.disc) tot += '<tr class="t"><td>' + esc(inv.discLabel) + '</td><td class="n">−' + grp(inv.disc) + ' грн</td></tr>';
-    if (inv.bs) tot += '<tr class="t"><td>Списано бонусів</td><td class="n">−' + grp(inv.bs) + ' грн</td></tr>';
     tot += '<tr class="t"><td><b>Разом до сплати</b></td><td class="n">' + grp(inv.total) + ' грн</td></tr>';
     return '<div class="nk__doc">' +
       (inv.name ? '<p class="nk__kv">Покупець: <b>' + esc(inv.name) + '</b></p>' : '') +
@@ -88,9 +88,20 @@
       (inv.city ? '<p class="nk__kv">Місто / доставка: <b>' + esc(inv.city) + '</b></p>' : '') +
       '<table>' + rows + tot + '</table></div>';
   }
+  // 18.12.2026: коли підвантажився каталог (ціни з адмінки) — перемальовуємо накладну з повними цінами сайту
+  var shownInv = null;
+  function showInv(inv) { shownInv = inv; renderInv(inv); }
+  if (window.AlexBesInvoice && window.AlexBesInvoice.loadCatalog) {
+    window.AlexBesInvoice.loadCatalog().then(function () {
+      if (!shownInv) return;
+      var I = window.AlexBesInvoice; I.fullPrices(shownInv);
+      ttl.textContent = 'Видаткова накладна № ' + shownInv.no + ' від ' + shownInv.date;
+      body.innerHTML = docHTML(shownInv) + I.html(shownInv.id);
+    }, function () {});
+  }
   if (hashD && window.AlexBesInvoice && window.AlexBesInvoice.decode) {
     var inlineInv = window.AlexBesInvoice.decode(hashD);
-    if (inlineInv && inlineInv.items && inlineInv.items.length) { renderInv(inlineInv); return; }
+    if (inlineInv && inlineInv.items && inlineInv.items.length) { showInv(inlineInv); return; }
   }
   if (!/^[A-Za-z0-9]{20}$/.test(id)) { fail('Накладну не знайдено. Перевірте посилання або напишіть нам у Telegram: t.me/alex_bespik'); return; }
   load(0).then(function (doc) {
@@ -102,12 +113,14 @@
     ttl.textContent = 'Видаткова накладна № ' + inv.no + ' від ' + inv.date;
     document.title = ttl.textContent + ' | Alex_bes';
     body.innerHTML = docHTML(inv) + I.html(id);
+    shownInv = inv;
   }).catch(function (e) {
     var I = window.AlexBesInvoice, cached = I && I.get ? I.get(id) : null;
     if (cached && cached.items && cached.items.length) {
       ttl.textContent = 'Видаткова накладна № ' + cached.no + ' від ' + cached.date;
       document.title = ttl.textContent + ' | Alex_bes';
       body.innerHTML = docHTML(cached) + I.html(id);
+      shownInv = cached;
       return;
     }
     fail(e && e.message === 'notfound' ? 'Накладну не знайдено. Перевірте посилання або напишіть нам у Telegram: t.me/alex_bespik' : 'Не вдалося завантажити накладну. Перевірте з’єднання і оновіть сторінку.');
