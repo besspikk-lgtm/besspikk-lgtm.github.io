@@ -546,7 +546,14 @@ label.btn{cursor:pointer}
 .bon-na{opacity:.55}
 
 /* 18.12.2026: toolbar & quick section nav in Admin Settings */
-.set-bar{position:sticky;top:8px;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:10px 0 12px;background:rgba(8,22,48,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,215,0,.22);border-radius:14px}
+.set-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:10px 0 12px;background:rgba(8,22,48,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,215,0,.22);border-radius:14px}
 .set-q{flex:1 1 220px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text,#fff);font-size:14px}
 .set-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .set-nav .chip{font-size:12.5px;padding:6px 10px;cursor:pointer}
+
+.bnr-ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0 14px}
+.bnr-up{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px}
+.bnr-up__top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
+.bnr-up__img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#07152e;border:1px solid rgba(255,255,255,.1)}
+.bnr-up__act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bnr-up__pick{cursor:pointer}

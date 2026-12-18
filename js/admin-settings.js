@@ -31,8 +31,11 @@ export const SECTIONS = [
     T('pay_cod_lbl', 'Назва способу «Післяплата»', '', 'По передоплаті, накладеним платежем'),
     T('order_greet', 'Перший рядок тексту замовлення', '', 'Вітаю! Хочу замовити (з сайту Alex_bes😈):'),
     T('order_end', 'Останній рядок тексту замовлення', '', 'Прошу підтвердити ціну та наявність 🙏')] },
-  { id: 'ny', t: 'Новорічне оформлення', items: [
-    B('show_ny_banner', 'Показувати новорічний банер на головній', 'Можна увімкнути або вимкнути будь-коли без змін у коді.'),
+  { id: 'ny', t: 'Банери та новорічне оформлення', banners: true, items: [
+    B('show_ny_banner', 'Показувати верхній (новорічний) банер на головній', 'Можна увімкнути або вимкнути будь-коли без змін у коді.'),
+    B('show_ny_text', 'Показувати напис поверх верхнього банера', 'Вимкніть, якщо завантажили банер зі своїм текстом на картинці.'),
+    T('ny_title', 'Заголовок поверх верхнього банера', '', 'З Новим роком!'),
+    T('ny_sub', 'Підзаголовок поверх верхнього банера', '', 'Миру, добра та вдалих проєктів!'),
     B('show_ny_snow', 'Показувати сніг і святкові ефекти', '')] },
   { id: 'contacts', t: 'Контакти і посилання', items: [
     T('phone', 'Телефон', 'Формат +380XXXXXXXXX. Міняє кнопки «Подзвонити», WhatsApp і Viber на всіх сторінках.', '+380995264262'),
@@ -108,11 +111,27 @@ export function renderSettings(svc) {
   readSite(svc);
   const box = document.getElementById('set-box'); if (!box) return;
   if (box.querySelector('.set-sec [data-dirty]')) return; // не перетираємо незбережене
+  const bnrCard = (slot, title, defSrc, vKey) => {
+    const hasCustom = !!cur[vKey];
+    return '<div class="bnr-up" data-bnr-slot="' + slot + '">' +
+      '<div class="bnr-up__top"><b>' + esc(title) + '</b><span class="muted small" data-bnr-st="' + slot + '">' + (hasCustom ? 'Завантажено власний файл' : 'Стандартний банер сайту') + '</span></div>' +
+      '<img class="bnr-up__img" data-bnr-prev="' + slot + '" src="' + esc(defSrc) + '" alt="' + esc(title) + '">' +
+      '<div class="bnr-up__act">' +
+        '<label class="btn btn--y adm-sm bnr-up__pick">Завантажити файл<input type="file" accept="image/webp,image/jpeg,image/png" data-bnr-file="' + slot + '" hidden></label>' +
+        '<button class="btn btn--o adm-sm" type="button" data-bnr-reset="' + slot + '"' + (hasCustom ? '' : ' hidden') + '>Повернути стандартний</button>' +
+      '</div>' +
+      '<p class="muted small">Підтримує JPG, PNG, WebP та анімований WebP (до ~950 КБ; фото стискається автоматично).</p>' +
+    '</div>';
+  };
+  const bnrBlock = '<div class="bnr-ups">' +
+    bnrCard('ny', 'Верхній банер (під пошуком)', 'img/ny-banner-anim.webp', 'bnr_ny_v') +
+    bnrCard('main', 'Головний банер «Кузовні роботи»', 'img/banner-bodywork-anim.webp', 'bnr_main_v') +
+  '</div>';
   const nav = '<div class="set-bar"><input type="search" id="set-q" class="set-q" placeholder="Пошук по налаштуваннях (IBAN, бонуси, телефон, банер…)" aria-label="Пошук по налаштуваннях">' +
     '<button class="btn btn--y adm-sm" type="button" data-set-save-all>' + IC_SAVE + 'Зберегти всі зміни</button><span class="muted small" data-set-all-msg></span></div>' +
     '<div class="set-nav">' + SECTIONS.map((s, i) => '<button type="button" class="chip" data-set-jump="' + s.id + '">' + (i + 1) + '. ' + esc(s.t.split(':')[0].split('(')[0].trim()) + '</button>').join('') + '</div>';
   box.innerHTML = '<p class="muted small">Порожнє поле — як зараз на сайті (сірий текст у полі). Зміни зʼявляються на сайті одразу після збереження (у відвідувачів — при наступному відкритті сторінки).</p>' + nav +
-    SECTIONS.map((s, i) => '<section class="adm-card set-sec" data-set="' + s.id + '"><h2 class="st-h2">' + (i + 1) + '. ' + esc(s.t) + '</h2><ol class="set-list">' +
+    SECTIONS.map((s, i) => '<section class="adm-card set-sec" data-set="' + s.id + '"><h2 class="st-h2">' + (i + 1) + '. ' + esc(s.t) + '</h2>' + (s.banners ? bnrBlock : '') + '<ol class="set-list">' +
       s.items.map((it, j) => {
         const id = 'set-' + it.k, n = (i + 1) + '.' + (j + 1);
         let ctl;
@@ -124,6 +143,15 @@ export function renderSettings(svc) {
       }).join('') + '</ol><div class="set-act"><button class="btn btn--y adm-sm" type="button" data-set-save="' + s.id + '">' + IC_SAVE + 'Зберегти розділ</button><span class="muted small" data-set-msg></span></div></section>').join('') +
     '<section class="adm-card set-sec"><h2 class="st-h2">' + (SECTIONS.length + 1) + '. Що налаштовується в інших вкладках</h2><ol class="set-list">' +
     OTHER.map((o, j) => '<li class="set-it"><span class="set-l"><b>' + (SECTIONS.length + 1) + '.' + (j + 1) + '. ' + esc(o[0]) + '</b></span><a class="btn btn--o adm-sm" href="' + o[1] + '">' + IC_GO + esc(o[2]) + '</a></li>').join('') + '</ol></section>';
+  [['ny', '_banner_ny', 'bnr_ny_v'], ['main', '_banner_main', 'bnr_main_v']].forEach(async ([slot, docId, vKey]) => {
+    if (!cur[vKey]) return;
+    try {
+      const snap = await fb.F.getDoc(fb.F.doc(fb.db, 'photos', docId));
+      const d = snap.exists() && snap.data().data;
+      const img = box.querySelector('[data-bnr-prev="' + slot + '"]');
+      if (d && img) img.src = d;
+    } catch {}
+  });
 }
 function validateNext(next) {
   if (next.phone && !/^\+?380\d{9}$/.test(next.phone.replace(/[\s()-]/g, ''))) return 'Телефон: формат +380XXXXXXXXX';
@@ -144,7 +172,81 @@ function validateNext(next) {
   for (const k of ['tg', 'bot', 'channel', 'tiktok', 'insta']) if (next[k] && !/^@?[A-Za-z0-9_.]{3,40}$/.test(next[k])) return 'Нік: лише латиниця, цифри, _ і крапка';
   return '';
 }
+
+const BNR_META = {
+  ny: { doc: '_banner_ny', vKey: 'bnr_ny_v', def: 'img/ny-banner-anim.webp' },
+  main: { doc: '_banner_main', vKey: 'bnr_main_v', def: 'img/banner-bodywork-anim.webp' }
+};
+const MAX_BNR_DATA = 960000;
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || '')); r.onerror = () => rej(new Error('Не вдалося прочитати файл')); r.readAsDataURL(file); });
+}
+async function encodeBannerFile(file) {
+  if (!/^image\/(webp|jpeg|png)$/i.test(file.type || '')) throw new Error('Оберіть зображення JPG, PNG або WebP (анімований WebP теж підтримується).');
+  const raw = await fileToDataUrl(file);
+  if (/^data:image\/webp;base64,/i.test(raw) && raw.length <= MAX_BNR_DATA) return raw; // preserve animated WebP as-is
+  const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Файл не є коректним зображенням')); im.src = raw; });
+  const maxW = 1280, sc = img.width > maxW ? maxW / img.width : 1;
+  const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, w, h);
+  let out = raw;
+  for (const q of [0.86, 0.78, 0.7, 0.6, 0.5, 0.4]) {
+    let u = c.toDataURL('image/webp', q);
+    if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/jpeg', q);
+    out = u;
+    if (u.length <= MAX_BNR_DATA) break;
+  }
+  if (out.length > MAX_BNR_DATA) throw new Error('Файл завеликий навіть після стиснення (ліміт ~950 КБ). Спробуйте менший розмір.');
+  return out;
+}
+export async function settingsBannerFile(t, fb, toast) {
+  if (!t || !t.hasAttribute || !t.hasAttribute('data-bnr-file')) return false;
+  const slot = t.getAttribute('data-bnr-file'), m = BNR_META[slot], file = t.files && t.files[0];
+  t.value = '';
+  if (!m || !file) return true;
+  const st = document.querySelector('[data-bnr-st="' + slot + '"]');
+  const prev = document.querySelector('[data-bnr-prev="' + slot + '"]');
+  const rst = document.querySelector('[data-bnr-reset="' + slot + '"]');
+  if (st) st.textContent = 'Обробка та завантаження…';
+  try {
+    const data = await encodeBannerFile(file);
+    const now = Date.now();
+    await fb.F.setDoc(fb.F.doc(fb.db, 'photos', m.doc), { data, updatedAt: now });
+    const next = Object.assign({}, cur, { [m.vKey]: String(now) });
+    await fb.F.setDoc(fb.F.doc(fb.db, 'products', '_site'), { name: 'Налаштування сайту — тексти, контакти, блоки (службовий запис адмінки)', category: '', description: JSON.stringify(next), hidden: true, custom: true, createdAt: now, updatedAt: now });
+    cur = next;
+    if (prev) prev.src = data;
+    if (rst) rst.hidden = false;
+    if (st) st.textContent = 'Збережено (' + Math.round(data.length / 1024) + ' КБ) — уже на сайті';
+    toast('Банер завантажено на сайт');
+  } catch (e) {
+    if (st) st.textContent = authErr(e);
+  }
+  return true;
+}
+
 export async function settingsClick(t, fb, toast) {
+  const br = t.closest('[data-bnr-reset]');
+  if (br) {
+    const slot = br.getAttribute('data-bnr-reset'), m = BNR_META[slot];
+    if (!m) return true;
+    const st = document.querySelector('[data-bnr-st="' + slot + '"]');
+    const prev = document.querySelector('[data-bnr-prev="' + slot + '"]');
+    br.disabled = true; if (st) st.textContent = 'Повертаю стандартний…';
+    try {
+      await fb.F.deleteDoc(fb.F.doc(fb.db, 'photos', m.doc)).catch(() => {});
+      const next = Object.assign({}, cur); delete next[m.vKey];
+      const now = Date.now();
+      await fb.F.setDoc(fb.F.doc(fb.db, 'products', '_site'), { name: 'Налаштування сайту — тексти, контакти, блоки (службовий запис адмінки)', category: '', description: JSON.stringify(next), hidden: true, custom: true, createdAt: now, updatedAt: now });
+      cur = next;
+      if (prev) prev.src = m.def;
+      br.hidden = true;
+      if (st) st.textContent = 'Стандартний банер сайту';
+      toast('Повернуто стандартний банер');
+    } catch (e) { if (st) st.textContent = authErr(e); }
+    br.disabled = false; return true;
+  }
   const j = t.closest('[data-set-jump]');
   if (j) { const el = document.querySelector('.set-sec[data-set="' + j.getAttribute('data-set-jump') + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
   const r = t.closest('[data-set-reset]');

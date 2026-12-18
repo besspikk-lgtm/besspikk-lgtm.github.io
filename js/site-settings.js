@@ -43,7 +43,34 @@
     });
   }
   var HIDE = { show_tg: '.tgpromo', show_cta: '.ctabar', show_bnr: '#bnr', show_cats: '#cattiles', show_tips: '.tips', show_recent: '#recent',
-    show_how: '#how', show_moti: '.moti', show_seo: 'section.seo', show_radio: '#radio,.tab--radio', show_ua: '.ftr__ua', show_pop: '.ftr__col:has(a[href="palinal/"]),.ftr__col:has(a[href="/palinal/"])' };
+    show_how: '#how', show_moti: '.moti', show_seo: 'section.seo', show_radio: '#radio,.tab--radio', show_ny_banner: '#nyb', show_ny_text: '.nyb__greet', show_ua: '.ftr__ua', show_pop: '.ftr__col:has(a[href="palinal/"]),.ftr__col:has(a[href="/palinal/"])' };
+  var BNR_FETCHED = {};
+  function setBnrSrc(sels, src) {
+    sels.forEach(function (sel) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (im) { if (im && im.src !== src) im.src = src; });
+    });
+  }
+  function applyCustomBanner(slot, docId, vKey, sels) {
+    var ver = v(vKey); if (!ver) return;
+    var ck = 'alexbes_bnr_' + slot, vk = ck + '_v';
+    try {
+      if (localStorage.getItem(vk) === ver) {
+        var cached = localStorage.getItem(ck);
+        if (cached && cached.indexOf('data:image/') === 0) { setBnrSrc(sels, cached); return; }
+      }
+    } catch (e) {}
+    if (BNR_FETCHED[slot] === ver) return;
+    BNR_FETCHED[slot] = ver;
+    if (typeof fetch !== 'function') return;
+    fetch('https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/photos/' + docId, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var d = j && j.fields && j.fields.data && j.fields.data.stringValue;
+        if (!d || d.indexOf('data:image/') !== 0) return;
+        setBnrSrc(sels, d);
+        try { localStorage.setItem(ck, d); localStorage.setItem(vk, ver); } catch (e) {}
+      }).catch(function () {});
+  }
   function apply() {
     var css = '';
     Object.keys(HIDE).forEach(function (k) { if (S[k] === false) css += HIDE[k] + '{display:none!important}'; });
@@ -61,7 +88,10 @@
     txt('.tgpromo__txt b', 'tg_title'); txt('.tgpromo__sub', 'tg_sub'); txt('.tgpromo__go', 'tg_btn');
     txt('.brand__sub', 'brand_sub'); txt('.ftr__about .ftr__line:not(.muted)', 'brand_sub');
     if (v('search_ph')) { var q = document.getElementById('q'); if (q) q.setAttribute('placeholder', v('search_ph')); }
-    txt('.hero__btn', 'hero_btn'); txt('#cattiles-ttl', 'cats_title'); txt('#tips-ttl', 'tips_title'); txt('#how > h2', 'how_title');
+    txt('.hero__btn', 'hero_btn');
+    txt('.nyb__greet-t', 'ny_title'); txt('.nyb__greet-s span', 'ny_sub');
+    applyCustomBanner('ny', '_banner_ny', 'bnr_ny_v', ['#nyb-img']);
+    applyCustomBanner('main', '_banner_main', 'bnr_main_v', ['#bnr-img', '.bnr__poster']); txt('#cattiles-ttl', 'cats_title'); txt('#tips-ttl', 'tips_title'); txt('#how > h2', 'how_title');
     [1, 2, 3, 4].forEach(function (i) { txt('#how .steps li:nth-child(' + i + ') > b', 'step' + i + 't'); txt('#how .steps li:nth-child(' + i + ') > span', 'step' + i + 'd'); });
     txt('.moti h3', 'moti_title'); txt('.moti p:nth-of-type(1)', 'moti1'); txt('.moti p:nth-of-type(2)', 'moti2'); txt('.moti__sign', 'moti_sign');
     txt('.ftr__about .ftr__line.muted', 'ftr_about'); txt('#seo-ttl', 'seo_h2');

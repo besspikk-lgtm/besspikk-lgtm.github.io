@@ -4,7 +4,7 @@ import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isN
 import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=26';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=11';
 import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=7'; // 17.12.2026 (GB-54)
-import { renderSettings, settingsClick, settingsInput } from './admin-settings.js?v=20261218k';
+import { renderSettings, settingsClick, settingsInput, settingsBannerFile } from './admin-settings.js?v=20261218l';
 
 const DATA = window.ALEXBES_DATA || { categories: [], products: [] };
 const CATS = DATA.categories;
@@ -1051,7 +1051,7 @@ function shareClick(t) {
 }
 document.addEventListener('submit', (e) => { const f = e.target; if (f && /^(pr|pc|rt)-form$/.test(f.id)) { e.preventDefault(); promoSubmit(f); } });
 document.addEventListener('input', (e) => settingsInput(e.target));
-document.addEventListener('change', (e) => settingsInput(e.target));
+document.addEventListener('change', (e) => { if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-bnr-file')) { settingsBannerFile(e.target, fb, toast); return; } settingsInput(e.target); });
 document.addEventListener('change', (e) => { const t = e.target; if (t && t.name === 't' && t.closest('#pr-form')) { $('[data-pr-c]').hidden = t.value !== 'c'; $('[data-pr-p]').hidden = t.value !== 'p'; } if (t && t.name === 'rate' && t.closest('#rt-form')) { const r = +t.value; const el = $('#rt-prev'); if (el && r > 0) el.textContent = merged().filter((p) => p.price_eur != null && !p.hidden).slice(0, 3).map((p) => p.name.slice(0, 40) + ': ' + uahOf(p.price_eur) + ' → ' + fmtU(p.price_eur * r)).join(' · '); } });
 
 /* ---------- save ---------- */
@@ -1437,7 +1437,7 @@ async function onClick(e) {
   if (t.closest('#adm-ord') && ordClick(t)) return;
   if (t.closest('#adm-share') && shareClick(t)) return;
   if (t.closest('[data-pane="promo"]') && promoClick(t)) return;
-  if (t.closest('[data-pane="settings"]') && (t.closest('[data-set-save]') || t.closest('[data-set-reset]') || t.closest('[data-set-save-all]') || t.closest('[data-set-jump]'))) { settingsClick(t, fb, toast); return; }
+  if (t.closest('[data-pane="settings"]') && (t.closest('[data-set-save]') || t.closest('[data-set-reset]') || t.closest('[data-set-save-all]') || t.closest('[data-set-jump]') || t.closest('[data-bnr-reset]'))) { settingsClick(t, fb, toast); return; }
   if (t.closest('[data-pane="home"]') && t.hasAttribute('data-dash-reload')) { loadDash(true); return; }
   if (t.id === 'mass-all') { lastList.forEach((p) => sel.add(p.id)); renderList(); return; }
   if (t.id === 'mass-none') { sel.clear(); renderList(); return; }
