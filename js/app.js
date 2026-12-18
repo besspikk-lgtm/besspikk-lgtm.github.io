@@ -2600,6 +2600,14 @@
   }
   function orderDoneHTML() {
     var o = lastOrder, no = orderNo(o.id);
+    var fullMsg = o.text + '\n\nЗамовлення №' + no;
+    try {
+      var oinv = window.AlexBesInvoice && window.AlexBesInvoice.get ? window.AlexBesInvoice.get(o.id) : null;
+      if (oinv && window.AlexBesInvoice.msgBlock) {
+        var olink = window.AlexBesInvoice.shareUrl ? window.AlexBesInvoice.shareUrl(oinv) : (location.origin + '/nakladna.html?id=' + encodeURIComponent(o.id));
+        fullMsg += '\n' + window.AlexBesInvoice.msgBlock(oinv, olink);
+      }
+    } catch (e) {}
     return '<div class="cdone"><span class="cdone__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m7.8 12.3 2.8 2.8 5.6-5.8"/></svg></span>' +
       '<h3 class="cdone__t">Дякуємо! Замовлення №' + esc(no) + ' прийнято</h3>' +
       '<p class="cdone__s">Ми зв’яжемося з вами, щоб підтвердити ціну, наявність і доставку. Кошик очищено.</p>' +
@@ -2607,8 +2615,8 @@
       (o.bs || o.be ? '<div class="cdone__bon">' + (o.bs ? '<p><span>Списано бонусів</span><b>\u2212' + o.bs + '</b></p>' : '') +
         (o.be ? '<p><span>Нараховано бонусів</span><b>+' + o.be + '</b></p><small>Стануть доступні після оплати замовлення. Баланс — у кабінеті.</small>' : '') + '</div>' : '') +
       '<div class="cactions">' +
-        '<a class="btn btn--bot btn--full" href="' + CONFIG.whatsapp + '?text=' + encodeURIComponent(o.text + '\n\nЗамовлення №' + no) + '" target="_blank" rel="noopener">' + svgI(IC.wa, 18) + 'Надіслати також у WhatsApp</a>' +
-        '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(o.text + '\n\nЗамовлення №' + no) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
+        '<a class="btn btn--bot btn--full" href="' + CONFIG.whatsapp + '?text=' + encodeURIComponent(fullMsg) + '" target="_blank" rel="noopener">' + svgI(IC.wa, 18) + 'Надіслати також у WhatsApp</a>' +
+        '<a class="btn btn--y btn--full" href="' + CONFIG.orderTelegram + '?text=' + encodeURIComponent(fullMsg) + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg> Написати в Telegram</a>' +
         '<a class="btn btn--o" href="tel:' + CONFIG.phone + '"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Подзвонити</a>' +
         '<button class="btn btn--o" type="button" data-close>До каталогу</button>' +
       '</div></div>';
