@@ -20,7 +20,25 @@
     try { var p = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date(ms)); var o = {}; p.forEach(function (x) { o[x.type] = x.value; }); return o.day + '.' + o.month + '.' + o.year; }
     catch (e) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   }
-  function orderNo(id) { return String(id).slice(-6); }
+  var SEQ_KEY = 'alexbes_inv_seq_v1';
+  function pad3(n) { var s = String(Math.max(1, n | 0)); while (s.length < 3) s = '0' + s; return s; }
+  function seqLoad() { try { var v = JSON.parse(localStorage.getItem(SEQ_KEY) || 'null'); if (v && typeof v === 'object') return { seq: v.seq | 0, map: v.map && typeof v.map === 'object' ? v.map : {} }; } catch (e) {} return { seq: 0, map: {} }; }
+  function seqSave(st) { try { var ks = Object.keys(st.map); if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(function (k) { delete st.map[k]; }); localStorage.setItem(SEQ_KEY, JSON.stringify(st)); } catch (e) {} }
+  function numFallback(id) { var s = String(id || ''), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 999; return pad3(h + 1); }
+  function nextNo(id) {
+    var k = String(id || ''); if (!k) return '001';
+    var st = seqLoad(); if (st.map[k]) return st.map[k];
+    var base = Number((window.ALEXBES_SITE && window.ALEXBES_SITE.inv_seq) || 0) || 0;
+    st.seq = Math.max(st.seq | 0, base) + 1;
+    var no = pad3(st.seq); st.map[k] = no; seqSave(st);
+    return no;
+  }
+  function orderNo(id, meta) {
+    if (meta && meta.invoiceNo) return String(meta.invoiceNo);
+    var k = String(id || ''), st = seqLoad();
+    if (k && st.map[k]) return st.map[k];
+    return numFallback(k);
+  }
   function purpose(inv) { return 'Оплата за товар згідно видаткової накладної № ' + inv.no + ' від ' + inv.date; }
 
   /* ---------- сума прописом (українською) ---------- */
@@ -61,7 +79,7 @@
     var disc = meta.discountAmount > 0 ? meta.discountAmount : 0, bs = meta.bonusSpend > 0 ? meta.bonusSpend : 0;
     var total = typeof data.total_uah === 'number' ? data.total_uah : sub - disc - bs;
     var t = Date.now();
-    return { id: id, no: orderNo(id), date: fmtDate(t), t: t, items: items, ask: ask, sub: sub, disc: disc,
+    return { id: id, no: orderNo(id, meta), date: fmtDate(t), t: t, items: items, ask: ask, sub: sub, disc: disc,
       discLabel: disc ? (meta.discountKind === 'bonus' ? 'Знижка бонусами' : ('Знижка ' + (meta.discountPct || '') + '% ' + (meta.discountLabel || (meta.promoCode ? 'за промокодом ' + meta.promoCode : 'персональна'))).trim()) : '',
       bs: bs, total: total, name: data.name || '', phone: data.phone || '', city: data.city || '', pay: meta.payment || '' };
   }
@@ -234,5 +252,5 @@
     }
   });
 
-  window.AlexBesInvoice = { build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
+  window.AlexBesInvoice = { build: build, fromDoc: fromDoc, msgBlock: msgBlock, remember: remember, get: get, nextNo: nextNo, noOf: orderNo, html: function (id) { var inv = get(id); return inv ? payHTML(inv) : ''; }, last: function () { return loadLast(); }, download: download, makePDF: makePDF, ensureLibs: ensureLibs, amountWords: amountWords, PAY: PAY };
 })();

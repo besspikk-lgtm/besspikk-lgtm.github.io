@@ -2363,7 +2363,7 @@
     return id;
   }
   function clipS(s, n) { s = String(s == null ? '' : s).trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
-  function siteOrderData() {
+  function siteOrderData(orderId) {
     var items = [], sum = 0, ask = 0;
     cart.forEach(function (l) {
       var p = byId[l.id], v = variantOf(p, l.vi), up = unitPrice(p, l.vi);
@@ -2383,6 +2383,10 @@
       if (!meta) meta = { id: '_acct', uid: acct && acct.uid ? String(acct.uid).slice(0, 128) : '' };
       meta.payment = pay;
     }
+    if (orderId && window.AlexBesInvoice && window.AlexBesInvoice.nextNo) {
+      if (!meta) meta = { id: '_acct', uid: acct && acct.uid ? String(acct.uid).slice(0, 128) : '' };
+      meta.invoiceNo = window.AlexBesInvoice.nextNo(orderId);
+    }
     if (meta) { items.push(meta); json = JSON.stringify(items); }
     if (meta && (meta.discountAmount || meta.bonusSpend)) sum = meta.total;
     return {
@@ -2395,7 +2399,7 @@
   function siteOrderLink() {
     if (!orderWriter || !cart.length) return null;
     var id = genOrderId(), data;
-    try { data = siteOrderData(); } catch (e) { return null; }
+    try { data = siteOrderData(id); } catch (e) { return null; }
     var snap = cart.map(function (l) { return { id: l.id, vi: l.vi, qty: l.qty }; }), stxt = orderText(), isnap = invoiceSnap();
     var p = orderWriter(id, data);
     if (!p || typeof p.then !== 'function') return null;
@@ -2423,12 +2427,12 @@
       var key = cartHash() + '|' + [form.name, form.phone, form.city, form.note, payOf()].join('|');
       var prev = load(MSG_ORD_KEY, null);
       if (prev && prev.k === key && Date.now() - prev.t < 30 * 6e4) return prev.id || null;
-      var data = siteOrderData(), items = JSON.parse(data.items), m = null;
+      var id = genOrderId(), data = siteOrderData(id), items = JSON.parse(data.items), m = null;
       for (var i = 0; i < items.length; i++) if (items[i] && items[i].id === '_acct') m = items[i];
       if (!m) { m = { id: '_acct', uid: acct && acct.uid ? String(acct.uid).slice(0, 128) : '' }; items.push(m); }
       m.ch = String(ch).slice(0, 30);
       data.items = JSON.stringify(items);
-      var id = genOrderId(), p = orderWriter(id, data);
+      var p = orderWriter(id, data);
       save(MSG_ORD_KEY, { k: key, t: Date.now(), id: id });
       if (!p || typeof p.then !== 'function') return null;
       p.then(function () {
@@ -2444,7 +2448,7 @@
     var txt = orderText();
     try {
       if (!id || !window.AlexBesInvoice || !cart.length) return txt;
-      var inv = window.AlexBesInvoice.build(id, siteOrderData(), invoiceSnap());
+      var inv = window.AlexBesInvoice.build(id, siteOrderData(id), invoiceSnap());
       return txt + '\n' + window.AlexBesInvoice.msgBlock(inv, location.origin + '/nakladna.html?id=' + encodeURIComponent(id));
     } catch (e) { return txt; }
   }
@@ -2471,7 +2475,7 @@
     } catch (e) { return ''; }
   }
   function invoiceHTML(id) { try { return window.AlexBesInvoice ? window.AlexBesInvoice.html(id) : ''; } catch (e) { return ''; } }
-  function orderNo(id) { return String(id).slice(-6); } // в адмінці «Замовлення» — повний id, ці 6 символів — його кінець
+  function orderNo(id) { return window.AlexBesInvoice && window.AlexBesInvoice.noOf ? window.AlexBesInvoice.noOf(id) : String(id).slice(-6); }
   function orderPlaced(id, snap, text, meta) {
     snap.forEach(function (s) {
       for (var i = 0; i < cart.length; i++) if (cart[i].id === s.id && cart[i].vi === s.vi) {
