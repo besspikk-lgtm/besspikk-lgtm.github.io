@@ -2209,7 +2209,8 @@
     var mode = bonMode();
     if (mode === 'earn') return null;
     var d = discRaw(parts);
-    if (mode === 'disc' && !(d && d.amount > 0)) return bonusAsDisc(parts) || d;
+    // 20.12.2026 (t1384u): увімкнено «Списати бонуси» → списуємо накопичені бонуси з балансу, а не «знижку бонусами» (2,3% від замовлення)
+    if (mode === 'disc' && !(d && d.amount > 0)) return (bonSpendWanted() ? null : bonusAsDisc(parts)) || d;
     return d;
   }
   function discAmt(parts) { var d = discInfo(parts); return d ? d.amount : 0; }
@@ -2279,6 +2280,12 @@
     }, function () { if (bonSt.uid === uid) { bonSt.busy = false; bonSt.t = Date.now(); } });
   }
   function bonUseOn() { return load(BON_USE_KEY, false) === true; }
+  // 20.12.2026 (t1384u): клієнт хоче списати накопичені бонуси (галочка «Списати бонуси» / кнопка «Придбати за бонуси») і баланс це дозволяє
+  function bonSpendWanted() {
+    if (!bonUseOn() || !acct || !acct.uid) return false;
+    var b = bonusNow();
+    return !!b && b.avail >= BON_MIN_SPEND;
+  }
   // скільки списати: не більше доступного і не більше суми до сплати за товари поза «Фарбопультами» (після знижки)
   function bonusSpend(parts, di) {
     var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
@@ -3802,8 +3809,8 @@
     // інакше — до каталогу. Повертає 'cart' | 'catalog'.
     buyWithBonuses: function () {
       var parts = cartDiscParts(), b = bonusNow(), toCart = cart.length > 0 && parts.sum > 0 && !!b && b.avail >= BON_MIN_SPEND;
+      if (b && b.avail >= BON_MIN_SPEND) { save(BON_USE_KEY, true); save(BON_MODE_KEY, 'earn'); } // 20.12.2026 (t1384u): оплата накопиченими бонусами — і коли кошик ще порожній
       if (toCart) {
-        save(BON_USE_KEY, true);
         if (location.hash === '#cart') { renderCart(); showModal('#cmodal'); } else location.hash = '#cart';
         return 'cart';
       }
