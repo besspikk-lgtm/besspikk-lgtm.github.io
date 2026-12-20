@@ -151,9 +151,9 @@
     keepTop(nb);
     var signup = /реєстрац|бонус/i.test(raw);
     if (signup) {
-      nb.innerHTML = '<div class="sn__in"><span class="sn__ic">' + IC_USER + '</span><span class="sn__tx"><b class="sn__h">Кожна покупка приносить бонуси</b>' +
-        '<span class="sn__s">Зареєструйся зараз, купуй і обмінюй бонуси на знижки та товари.</span></span>' +
-        '<button type="button" class="sn__b" data-sn-signup>Зареєструватися</button></div>';
+      nb.innerHTML = '<div class="sn__in"><span class="sn__tx"><b class="sn__h"><span>Кожна покупка</span> <span>приносить <em>бонуси</em></span></b>' +
+        '<span class="sn__s">Зареєструйся зараз, купуй і обмінюй<br>бонуси на знижки та товари.</span>' +
+        '<button type="button" class="sn__b" data-sn-signup><span class="sn__ic">' + IC_USER + '</span><span class="sn__bt">Зареєструватися</span><span class="sn__arr" aria-hidden="true">›</span></button></span></div>';
     } else {
       nb.innerHTML = '<div class="sn__in"><span class="sn__tx sn__plain">' + esc(clean(raw)) + '</span></div>';
     }

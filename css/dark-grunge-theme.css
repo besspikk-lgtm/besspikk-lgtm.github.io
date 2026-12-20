@@ -1,0 +1,776 @@
+/* ==========================================================================
+   Alex_bes — Dark Grunge + Gold Full-Site Theme & 1-to-1 Header
+   Preview v2 (/workspace/site-preview)
+   ========================================================================== */
+
+/* ---- 1. GLOBAL DESIGN TOKENS (overrides body.prem navy palette) ---- */
+:root,
+body.prem {
+  --bg: #07080c;
+  --bg2: #0c0e14;
+  --surface: #12151e;
+  --surface2: #181c28;
+  --line: rgba(255, 210, 0, .18);
+  --line2: rgba(255, 210, 0, .36);
+  --blue: #ffd200;
+  --blue2: #f0b800;
+  --yellow: #ffd200;
+  --yellow2: #e5b200;
+  --yellow-hi: #ffe85c;
+  --text: #f5f7fa;
+  --text2: #dce2ec;
+  --muted: #98a2b3;
+  --navy-text: #08090d;
+  --gold-glow: 0 0 18px rgba(255, 210, 0, .26);
+  --gold-border: 1px solid rgba(255, 210, 0, .38);
+  --radius: 16px;
+}
+
+html {
+  background: #07080c !important;
+  color-scheme: dark;
+}
+
+body.prem,
+body.pp {
+  background-color: #07080c !important;
+  background-image:
+    radial-gradient(900px 480px at 50% 0%, rgba(255, 208, 0, .06), transparent 65%),
+    radial-gradient(700px 420px at 100% 40%, rgba(255, 196, 0, .045), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='42' viewBox='0 0 48 42'%3E%3Cpath d='M12 1l12 7v13l-12 7L0 21V8zM36 22l12 7v13l-12 7-12-7V29z' fill='none' stroke='%23ffd200' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E") !important;
+  background-attachment: scroll !important;
+  color: var(--text) !important;
+}
+
+/* Hide legacy blue/yellow stripe & old cheap NY CSS overlays (Santa hat, CSS snow caps, SVG garland) */
+.uastripe,
+.ny-garland,
+.ny-hat,
+.ny-snowcap,
+.ny-cap,
+.hdr::before,
+.hdr::after,
+.brand__logo::after {
+  display: none !important;
+}
+.ny-snow-canvas,
+canvas#ny-snow {
+  opacity: .35 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   2. HEADER BAND 1 — HERO BONUS BANNER (1-to-1 with Alex's photo)
+   ========================================================================== */
+#site-notice.sn {
+  position: relative !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  background: #06070a !important;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, .85) !important;
+  text-align: left !important;
+}
+
+/* Centered hero stage so on 1440px desktop the exact artwork stays crisp and never stretches awkwardly */
+#site-notice.sn .sn__in {
+  position: relative !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 12px 8px 20px 39% !important;
+  min-height: 200px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  background:
+    linear-gradient(90deg, #06070a 0%, transparent 4%, transparent 96%, #06070a 100%),
+    url("../img/hero-bonus-exact.webp?v=2") center top / cover no-repeat !important;
+  box-sizing: border-box !important;
+}
+
+/* Subtle dark readability vignette behind ONLY the text area on top-center-right, leaving painter & BMW crisp */
+#site-notice.sn .sn__in::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: radial-gradient(62% 72% at 68% 36%, rgba(4, 5, 8, .58) 0%, rgba(4, 5, 8, .18) 65%, transparent 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#site-notice.sn .sn__tx {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 260px !important;
+  margin: 0 auto 0 0 !important;
+}
+
+#site-notice.sn .sn__h {
+  display: block !important;
+  font-family: "Sofia Sans Condensed", "Roboto Condensed", sans-serif !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .01em !important;
+  line-height: 1.03 !important;
+  color: #ffffff !important;
+  font-size: clamp(19px, 5.4vw, 24px) !important;
+  transform: rotate(-3.2deg) skewX(-4deg) !important;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, .92),
+    0 4px 12px rgba(0, 0, 0, .96) !important;
+  margin: 0 0 6px !important;
+  white-space: nowrap !important;
+}
+
+#site-notice.sn .sn__h > span {
+  display: block !important;
+}
+
+#site-notice.sn .sn__h em {
+  font-style: italic !important;
+  font-weight: 900 !important;
+  font-size: 1.18em !important;
+  color: #ffd60a !important;
+  -webkit-text-fill-color: #ffd60a !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, .96),
+    0 4px 12px rgba(0, 0, 0, .96),
+    0 0 18px rgba(255, 210, 0, .75),
+    0 0 34px rgba(255, 196, 0, .38) !important;
+}
+
+#site-notice.sn .sn__s {
+  display: block !important;
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  font-size: clamp(10px, 2.7vw, 12.5px) !important;
+  line-height: 1.25 !important;
+  color: #f3f6fb !important;
+  transform: rotate(-3deg) !important;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, .98), 0 0 3px rgba(0, 0, 0, .95) !important;
+  margin: 0 0 11px !important;
+  max-width: 245px !important;
+}
+
+/* Torn yellow-gold paint brushstroke CTA button */
+#site-notice.sn .sn__b {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  padding: 6px 24px 7px 18px !important;
+  margin: 2px 26px 0 -10px !important; /* keeps gift box on bottom-right fully visible! */
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url("../img/btn-brush-gold.webp?v=2") center / 100% 100% no-repeat !important;
+  color: #090a0d !important;
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-weight: 800 !important;
+  font-size: clamp(13px, 3.6vw, 15.5px) !important;
+  line-height: 1 !important;
+  letter-spacing: -.01em !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .78)) drop-shadow(0 0 10px rgba(255, 208, 0, .35)) !important;
+  transition: transform .16s ease, filter .16s ease !important;
+}
+
+#site-notice.sn .sn__b:hover {
+  transform: scale(1.035) !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .85)) drop-shadow(0 0 18px rgba(255, 218, 20, .62)) !important;
+}
+
+#site-notice.sn .sn__b:active {
+  transform: scale(.98) !important;
+}
+
+#site-notice.sn .sn__ic {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #090a0d !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#site-notice.sn .sn__ic svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke: #090a0d !important;
+  stroke-width: 2.3 !important;
+}
+
+#site-notice.sn .sn__arr {
+  font-size: 1.25em !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  margin-left: 1px !important;
+}
+
+/* ==========================================================================
+   3. HEADER BAND 2 — TELEGRAM SHOP BAR (1-to-1 chamfered carbon + gold trim)
+   ========================================================================== */
+.tgpromo {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 9px 8px !important;
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, .025) 0 2px,
+      transparent 2px 6px
+    ),
+    linear-gradient(180deg, #12151d 0%, #090b10 52%, #0e1118 100%) !important;
+  border-top: 2px solid #ffd200 !important;
+  border-bottom: 2px solid rgba(255, 210, 0, .82) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 150, .45),
+    inset 0 -1px 0 rgba(255, 210, 0, .3),
+    0 0 18px rgba(255, 210, 0, .22) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+}
+
+.tgpromo::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -12px !important;
+  height: 14px !important;
+  background: url("../img/snow-mid.webp?v=2") center bottom / 100% 100% no-repeat !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+.tgpromo__ico {
+  flex: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: radial-gradient(circle at 30% 25%, #242a36 0%, #0b0d13 78%) !important;
+  border: 2px solid #ffd200 !important;
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, .7),
+    0 0 12px rgba(255, 210, 0, .45),
+    inset 0 0 6px rgba(255, 210, 0, .2) !important;
+  color: #ffffff !important;
+}
+
+.tgpromo__ico svg {
+  width: 22px !important;
+  height: 22px !important;
+  fill: #ffffff !important;
+  transform: translateX(-1px) !important;
+}
+
+.tgpromo__txt {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  line-height: 1.18 !important;
+}
+
+.tgpromo__txt b {
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  font-size: clamp(11.5px, 3.35vw, 15px) !important;
+  letter-spacing: -.02em !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .9) !important;
+  white-space: nowrap !important;
+}
+
+.tgpromo__sub {
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  font-size: clamp(10px, 2.75vw, 12.5px) !important;
+  letter-spacing: -.015em !important;
+  color: #dce3ee !important;
+  white-space: nowrap !important;
+}
+
+.tgpromo__go {
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #1b1f2a 0%, #090b10 100%) !important;
+  border: 1.8px solid #ffd200 !important;
+  box-shadow:
+    0 0 12px rgba(255, 210, 0, .35),
+    inset 0 1px 0 rgba(255, 240, 160, .25) !important;
+  color: #ffffff !important;
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  transition: background .16s ease, box-shadow .16s ease !important;
+}
+
+.tgpromo__go::after {
+  content: "›" !important;
+  font-size: 1.25em !important;
+  line-height: 1 !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+}
+
+.tgpromo:hover .tgpromo__go {
+  background: linear-gradient(180deg, #2b2f3d 0%, #11141c 100%) !important;
+  box-shadow: 0 0 18px rgba(255, 210, 0, .62) !important;
+}
+
+/* ==========================================================================
+   4. HEADER BAND 3 — CONTACT PILLS ROW (1-to-1 gold-rimmed carbon plates)
+   ========================================================================== */
+.ctabar {
+  position: relative !important;
+  background: #06070a !important;
+  border: 0 !important;
+  padding: 8px 0 9px !important;
+}
+
+.ctabar .ctabar__in {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 0 6px !important;
+  display: grid !important;
+  grid-template-columns: 0.84fr 1.24fr !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.ctabar .ctabar__a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 3px 9px 3px 4px !important;
+  border-radius: 999px !important;
+  background:
+    repeating-linear-gradient(-55deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #161922 0%, #090b10 100%) !important;
+  border: 1.8px solid #ffd200 !important;
+  box-shadow:
+    0 0 12px rgba(255, 210, 0, .28),
+    inset 0 1px 0 rgba(255, 240, 160, .25) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  overflow: hidden !important;
+  transition: transform .15s ease, box-shadow .15s ease !important;
+}
+
+.ctabar .ctabar__a:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 0 18px rgba(255, 210, 0, .52) !important;
+}
+
+.ctabar .ctabar__a svg {
+  flex: none !important;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 5px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 30% 25%, #232836 0%, #090b10 80%) !important;
+  border: 1.5px solid #ffd200 !important;
+  box-shadow: 0 0 8px rgba(255, 210, 0, .35) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+.ctabar .ctabar__a span {
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  font-size: clamp(11px, 3.05vw, 14px) !important;
+  letter-spacing: -.02em !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9) !important;
+}
+
+/* ==========================================================================
+   5. HEADER BAND 4 — BRAND HEADER ROW (1-to-1 honeycomb, lights, paint, snow)
+   ========================================================================== */
+body.prem .hdr,
+.hdr {
+  position: relative !important;
+  top: auto !important;
+  background: #06070a !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.hdr__hero {
+  position: relative !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  background:
+    linear-gradient(90deg, #06070a 0%, transparent 4%, transparent 96%, #06070a 100%),
+    url("../img/band4-brand-bg.webp?v=2") center top / 100% 100% no-repeat !important;
+  padding: 26px 12px 26px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+
+.hdr .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-decoration: none !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.hdr .brand__logo {
+  flex: none !important;
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, .92),
+    0 0 16px rgba(255, 208, 0, .4) !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.hdr .brand__txt {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+
+.hdr .brand__name {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 900 !important;
+  font-size: clamp(28px, 8.2vw, 44px) !important;
+  line-height: 1 !important;
+  letter-spacing: -.015em !important;
+  color: #ffffff !important;
+}
+
+.hdr .brand__word {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 45%, #a7b1c2 90%, #dce3ee 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .95)) drop-shadow(0 5px 10px rgba(0, 0, 0, .9)) !important;
+}
+
+.hdr .brand__devil {
+  font-style: normal !important;
+  font-size: .88em !important;
+  line-height: 1 !important;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .9)) drop-shadow(0 0 10px rgba(168, 85, 247, .5)) !important;
+}
+
+.hdr .ico-ua {
+  width: 26px !important;
+  height: 18px !important;
+  border-radius: 3px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .85) !important;
+  flex: none !important;
+}
+
+.hdr .brand__sub {
+  font-family: "Sofia Sans Condensed", var(--font) !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  font-size: clamp(11.5px, 3.2vw, 15.5px) !important;
+  color: #e2e8f0 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .98) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* ---- Utility Bar (Search + Nav + Account + Cart) docked sleekly below Band 4 ---- */
+.hdr__util {
+  background: linear-gradient(180deg, #0b0d13 0%, #07080c 100%) !important;
+  border-top: 1px solid rgba(255, 210, 0, .25) !important;
+  border-bottom: 1px solid rgba(255, 210, 0, .24) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .65) !important;
+}
+
+.hdr__util-in {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 10px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.hdr .search {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+.hdr .search input,
+body.prem .search input {
+  width: 100% !important;
+  height: 42px !important;
+  border-radius: 12px !important;
+  background-color: #11151f !important;
+  border: 1.5px solid rgba(255, 210, 0, .36) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55) !important;
+  color: #f5f7fa !important;
+  font-size: 14.5px !important;
+}
+
+.hdr .search input::placeholder {
+  color: #8b96aa !important;
+}
+
+.hdr .search input:focus {
+  border-color: #ffd200 !important;
+  box-shadow: 0 0 0 3px rgba(255, 210, 0, .2), inset 0 2px 6px rgba(0, 0, 0, .55) !important;
+}
+
+.hdr__nav a {
+  color: #dce2ec !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+
+.hdr__nav a:hover,
+.hdr__nav a.on {
+  background: rgba(255, 210, 0, .14) !important;
+  color: #ffd200 !important;
+}
+
+.acctbtn {
+  background: linear-gradient(180deg, #1b1f2c 0%, #0f121a 100%) !important;
+  border: 1.5px solid rgba(255, 210, 0, .48) !important;
+  box-shadow: 0 0 10px rgba(255, 210, 0, .16) !important;
+  color: #f5f7fa !important;
+}
+
+.acctbtn:hover {
+  border-color: #ffd200 !important;
+  box-shadow: 0 0 16px rgba(255, 210, 0, .35) !important;
+}
+
+.acctbtn.on {
+  background: linear-gradient(180deg, #ffe44d 0%, #ffd200 100%) !important;
+  color: #08090d !important;
+}
+/* === V2 FINAL PRECISION OVERRIDES === */
+@media (min-width: 761px) {
+  #site-notice.sn .sn__in {
+    max-width: 1120px !important;
+    min-height: 420px !important;
+    padding: 30px 44px 56px 44% !important;
+    background:
+      linear-gradient(90deg, #06070a 0%, transparent 5%, transparent 95%, #06070a 100%),
+      url("../img/hero-bonus-exact.webp?v=2") center top / 100% auto no-repeat !important;
+  }
+  .hdr__hero {
+    max-width: 1120px !important;
+    padding: 68px 36px 50px !important;
+    background-size: 100% 100% !important;
+  }
+  .tgpromo,
+  .ctabar .ctabar__in,
+  .hdr__util-in {
+    max-width: 1120px !important;
+  }
+}
+@media (max-width: 760px) {
+  body.prem header.hdr .hdr__util-in > .acctbtn,
+  body.prem header.hdr .hdr__util-in > button.acctbtn,
+  body.prem header.hdr .hdr__util-in > [data-open-acct] {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   V3 — TYPOGRAPHY 1-to-1 WITH ALEX'S PHOTO
+   Header: Sofia Sans Condensed italic (tall, sleek, narrow condensed italic)
+   Headline: original brush lettering extracted from Alex's photo
+   Site-wide: Roboto Condensed bold
+   ========================================================================== */
+:root,
+body.prem,
+body.pp {
+  --font: "Roboto Condensed", "Sofia Sans Condensed", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-hdr: "Sofia Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+body, body.prem, body.pp, button, input, select, textarea {
+  font-family: var(--font) !important;
+}
+
+/* ---- Band 1 headline: exact brush lettering from the reference photo ---- */
+#site-notice.sn .sn__h {
+  position: relative !important;
+  display: block !important;
+  width: min(100%, 250px) !important;
+  aspect-ratio: 632 / 203 !important;
+  margin: 0 auto 7px !important;
+  background: url("../img/hero-headline-brush.webp?v=3") center / contain no-repeat !important;
+  transform: none !important;
+  text-shadow: none !important;
+  filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .85)) drop-shadow(0 0 10px rgba(0, 0, 0, .6)) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  overflow: visible !important;
+}
+#site-notice.sn .sn__h > span,
+#site-notice.sn .sn__h em {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  background: none !important;
+}
+#site-notice.sn .sn__s {
+  font-family: var(--font-hdr) !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  font-size: clamp(12px, 3.3vw, 15px) !important;
+  letter-spacing: .005em !important;
+}
+#site-notice.sn .sn__b,
+#site-notice.sn .sn__b .sn__bt {
+  font-family: var(--font-hdr) !important;
+  font-style: normal !important;
+  font-weight: 800 !important;
+  letter-spacing: -.005em !important;
+}
+#site-notice.sn .sn__b {
+  font-size: clamp(15px, 4.2vw, 18px) !important;
+}
+
+/* ---- Bands 2–4: tall narrow condensed italic ---- */
+.tgpromo__txt b {
+  font-family: var(--font-hdr) !important;
+  font-weight: 800 !important;
+  font-size: clamp(14px, 4.1vw, 18px) !important;
+  letter-spacing: 0 !important;
+}
+.tgpromo__sub {
+  font-family: var(--font-hdr) !important;
+  font-weight: 500 !important;
+  font-size: clamp(12px, 3.3vw, 14.5px) !important;
+  letter-spacing: 0 !important;
+}
+.tgpromo__go {
+  font-family: var(--font-hdr) !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+}
+.ctabar .ctabar__a span {
+  font-family: var(--font-hdr) !important;
+  font-weight: 700 !important;
+  font-size: clamp(14px, 3.9vw, 17px) !important;
+  letter-spacing: 0 !important;
+}
+.hdr .brand__name {
+  font-family: var(--font-hdr) !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  font-size: clamp(36px, 11vw, 58px) !important;
+  letter-spacing: -.005em !important;
+}
+.hdr .brand__word {
+  display: inline-block !important;
+  padding: 0 .08em 0 .02em !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 28%, #dce1e8 52%, #aab2be 74%, #8e97a4 90%, #c9cfd8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, .35))
+    drop-shadow(1px 0 0 rgba(10, 11, 14, .9))
+    drop-shadow(-1px 0 0 rgba(10, 11, 14, .9))
+    drop-shadow(0 2px 0 rgba(8, 9, 12, .95))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, .9)) !important;
+}
+.hdr .brand__sub {
+  font-family: var(--font-hdr) !important;
+  font-weight: 600 !important;
+  font-size: clamp(13px, 3.8vw, 18px) !important;
+  letter-spacing: .005em !important;
+}
+
+/* ---- Whole site: cohesive condensed bold typography ---- */
+body.prem h1, body.prem h2, body.prem h3, body.prem h4,
+body.pp h1, body.pp h2, body.pp h3,
+.hero__btn, .btn, .card__add, .cattile, .cattile__t, .cattile__n,
+.chip, .fbtn, .fopt, .side, .side a, .hits, .card__name, .card__title,
+.pill, .price, .card__price, .badge, .hdr__nav a, .acctbtn, .tabbar,
+.modal__box, .fsheet__box, .toast, .cform, .acct__tabs, .ftr, .sugg,
+.consulttop, .catbar, .sortsel, .pdp, .pp {
+  font-family: var(--font) !important;
+}
+body.prem h1, body.prem h2, body.prem h3, body.pp h1, body.pp h2, body.pp h3 {
+  font-weight: 800 !important;
+  letter-spacing: .005em !important;
+}
+.hero__btn, .btn, .card__add, .sn__b, .acctbtn, .hdr__nav a, .chip, .fbtn, .tabbar a, .tabbar button {
+  font-weight: 700 !important;
+}
+.hero__btn { font-weight: 800 !important; letter-spacing: .005em !important; }
+.cattile__t, .cattile .cattile__name, .cattile b { font-weight: 700 !important; }
+.card__name, .card__title, .card h3 { font-weight: 700 !important; }
+.pill, .price, .card__price, .card__price b { font-weight: 800 !important; }
+
+/* V3 desktop hero text sizing */
+@media (min-width: 761px) {
+  #site-notice.sn .sn__tx { max-width: 440px !important; }
+  #site-notice.sn .sn__h { width: 420px !important; margin-bottom: 10px !important; }
+  #site-notice.sn .sn__s { font-size: 19px !important; max-width: 420px !important; margin-bottom: 14px !important; }
+  #site-notice.sn .sn__b { font-size: 22px !important; min-height: 56px !important; padding: 8px 34px 9px 26px !important; }
+  #site-notice.sn .sn__ic, #site-notice.sn .sn__ic svg { width: 26px !important; height: 26px !important; }
+  .tgpromo__txt b { font-size: 21px !important; }
+  .tgpromo__sub { font-size: 16px !important; }
+  .tgpromo__go { font-size: 16px !important; }
+  .ctabar .ctabar__a span { font-size: 19px !important; }
+  .hdr .brand__sub { font-size: 20px !important; }
+}
