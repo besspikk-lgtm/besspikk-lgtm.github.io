@@ -73,7 +73,8 @@
      Ціна позиції = поточна ціна товару в каталозі сайту (data/products.json + актуальні правки цін з адмінки products/*),
      з урахуванням варіанта; якщо товару немає в каталозі — ціна, збережена в замовленні (вона теж без знижки). */
   var INV_RATE = 52; // = CONFIG.uahRate у js/app.js
-  var FS_PRODUCTS = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/products?pageSize=300';
+  var FS_CATALOG = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/products/_catalog';
+  var SNAP_CATALOG = '/data/catalog-snapshot.json';
   var catBase = null, catDocs = null, catIdx = null, catLoading = null, catRemoteAt = 0;
   function nrm(s) { return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function fsVal(v) {
@@ -125,20 +126,29 @@
     var lsRemote = null;
     try {
       var cr = JSON.parse(localStorage.getItem('alexbes_remote') || 'null');
-      if (cr && Array.isArray(cr.docs) && typeof cr.t === 'number' && (Date.now() - cr.t) < 15 * 60000) {
+      if (cr && Array.isArray(cr.docs) && typeof cr.t === 'number' && (Date.now() - cr.t) < 30 * 60000) {
         lsRemote = cr.docs;
         catRemoteAt = cr.t;
       }
     } catch (e) {}
     var remote = lsRemote
       ? Promise.resolve(lsRemote)
-      : ((typeof fetch === 'function' && Date.now() - catRemoteAt > 15 * 60000)
-        ? fetch(FS_PRODUCTS, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-            if (!d || !Array.isArray(d.documents)) return null;
-            catRemoteAt = Date.now();
-            return d.documents.map(function (x) { var o = {}, f = x.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); o.id = String(x.name || '').split('/').pop(); return o; });
-          }).catch(function () { return null; })
-        : Promise.resolve(null));
+      : (window.ALEXBES_CATALOG && typeof window.ALEXBES_CATALOG.load === 'function'
+        ? window.ALEXBES_CATALOG.load(false).then(function (res) { if (res && Array.isArray(res.docs)) { catRemoteAt = Date.now(); return res.docs; } return null; }).catch(function () { return null; })
+        : ((typeof fetch === 'function' && Date.now() - catRemoteAt > 30 * 60000)
+          ? fetch(FS_CATALOG, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+              var raw = '';
+              var vArr = j && j.fields && j.fields.variants && j.fields.variants.arrayValue && j.fields.variants.arrayValue.values;
+              if (Array.isArray(vArr) && vArr.length) raw = vArr.map(function (x) { return (x && typeof x.stringValue === 'string') ? x.stringValue : ''; }).join('');
+              else if (j && j.fields && j.fields.description && typeof j.fields.description.stringValue === 'string') raw = j.fields.description.stringValue;
+              if (raw) { try { var p = JSON.parse(raw); if (p && Array.isArray(p.docs)) { catRemoteAt = Date.now(); return p.docs; } } catch (e) {} }
+              return null;
+            }).catch(function () { return null; }).then(function (docs) {
+              if (Array.isArray(docs)) return docs;
+              return fetch(new URL(SNAP_CATALOG, location.href).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (sn) { if (sn && Array.isArray(sn.docs)) { catRemoteAt = Date.now(); return sn.docs; } return null; }).catch(function () { return null; });
+            })
+          : Promise.resolve(null)));
     catLoading = Promise.all([base.catch(function () { return null; }), remote]).then(function (r) {
       if (Array.isArray(r[0]) && r[0].length) catBase = r[0];
       if (Array.isArray(r[1])) catDocs = r[1];

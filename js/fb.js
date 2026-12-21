@@ -141,26 +141,38 @@ async function main() {
 
   // ---- products from Firestore (public read) ----
   AB.setPhotoLoader(async (id) => {
+    const pk = 'alexbes_ph_' + id;
+    try {
+      const c = JSON.parse(LS.get(pk) || 'null');
+      if (c && typeof c.d === 'string' && typeof c.t === 'number' && (Date.now() - c.t) < 24 * 3600 * 1000) return c.d;
+    } catch (e) {}
     const s = await F.getDoc(F.doc(db, 'photos', id));
-    return s.exists() ? s.data().data : null;
+    const d = s.exists() ? s.data().data : null;
+    if (d && d.length < 400000) LS.set(pk, JSON.stringify({ t: Date.now(), d }));
+    return d;
   });
   // 17.12.2026 (GB-54): баланс бонусів — лише читання products/_b-<хеш uid> (пише тільки адмінка)
   if (AB.setBonusLoader) AB.setBonusLoader((id) => F.getDoc(F.doc(db, 'products', id)).then((s) => (s.exists() ? s.data() : null)));
   if (AB.onBonus) AB.onBonus(onBonus);
-  if (AB.setDiscsLoader) AB.setDiscsLoader(() => F.getDoc(F.doc(db, 'products', '_discs')).then((s) => (s.exists() ? s.data() : null)));
-  // 18.12.2026: кеш products/* у localStorage на 15 хв (інакше кожне завантаження читає ~137 доків і вичерпує квоту Firestore 50k/день)
-  const REMOTE_TTL = 15 * 60 * 1000;
-  let cachedRem = null;
-  try { cachedRem = JSON.parse(LS.get('alexbes_remote') || 'null'); } catch (e) {}
-  const remFresh = !!(cachedRem && Array.isArray(cachedRem.docs) && typeof cachedRem.t === 'number' && (Date.now() - cachedRem.t) < REMOTE_TTL);
+  if (AB.setDiscsLoader) AB.setDiscsLoader(() => {
+    const cat = window.ALEXBES_CATALOG;
+    if (cat && typeof cat.getCached === 'function') {
+      const c = cat.getCached();
+      if (c && c.v === 1 && Array.isArray(c.docs) && (Date.now() - c.t) < (cat.TTL || 1800000)) {
+        const d = c.docs.find((x) => x && x.id === '_discs');
+        if (d) return Promise.resolve(d);
+      }
+    }
+    return F.getDoc(F.doc(db, 'products', '_discs')).then((s) => (s.exists() ? s.data() : null));
+  });
+  // 21.12.2026: 1 читання зведеного документа products/_catalog (спільний кеш 30 хв з site-settings.js замість ~140 читань колекції products)
   const forceFresh = LS.get('alexbes_adm') === '1' || /(?:[?&])fresh(?:=|&|$)/.test(location.search || '');
-  if (!remFresh || forceFresh) {
-    F.getDocs(F.collection(db, 'products')).then((qs) => {
-      const docs = qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
-      AB.applyRemote(docs);
-      LS.set('alexbes_remote', JSON.stringify({ t: Date.now(), docs }));
-    }).catch(() => {});
-  }
+  const loadCat = window.ALEXBES_CATALOG && typeof window.ALEXBES_CATALOG.load === 'function'
+    ? window.ALEXBES_CATALOG.load(forceFresh)
+    : Promise.resolve(null);
+  loadCat.then((res) => {
+    if (res && Array.isArray(res.docs)) AB.applyRemote(res.docs);
+  }).catch(() => {});
 
   // ---- login entry point («Реєстрація»; хто вже входив на цьому пристрої — одразу вкладка «Вхід») ----
   view = LS.get('alexbes_had_acct') ? 'login' : 'signup';

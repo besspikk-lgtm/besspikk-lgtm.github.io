@@ -1,7 +1,7 @@
 /* Alex_bes😈 — адмінка товарів. Доступ: лише besspikk@gmail.com (перевірка в UI + правила Firestore). */
 import { loadFirebase, isAdminUser, authErr, googleSignIn, esc, ADMIN_EMAIL, isNetErr } from './fb-common.js?v=2';
 // rv2: admin-orders.js без відгуків
-import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=20261220b';
+import { initAdminExtras, startOrders, stopOrders, renderOrders, loadStats, loadClients, extrasClick, extrasChange, extrasInput } from './admin-orders.js?v=20261221a';
 import { initCrm, loadCrmOrders } from './admin-crm.js?v=11';
 import { initBonus, setLedgers, renderBonus, bonusClick, bonusInput, bonusChange } from './admin-bonus.js?v=7'; // 17.12.2026 (GB-54)
 import { renderSettings, settingsClick, settingsInput, settingsBannerFile } from './admin-settings.js?v=20261218p';
@@ -188,11 +188,49 @@ function onUser(u) {
   $('#adm-gate').hidden = true; $('#adm-app').hidden = false;
   $('#adm-cat').innerHTML = '<option value="all">Усі розділи</option>' + ED_CATS().map((c) => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
   const { F, db } = fb;
+  let catSyncT = null, catLastJson = '';
+  function buildCatalogJson() {
+    const docs = [];
+    const all = Object.assign({}, remote, svc);
+    Object.keys(all).sort().forEach((id) => {
+      if (id === '_catalog' || id.indexOf('_b-') === 0) return;
+      docs.push(Object.assign({ id }, all[id]));
+    });
+    let site = {};
+    if (svc._site && typeof svc._site.description === 'string') {
+      try { site = JSON.parse(svc._site.description) || {}; } catch (e) { site = {}; }
+    }
+    return JSON.stringify({ v: 1, docs, site });
+  }
+  function scheduleCatalogSync() {
+    const nextJson = buildCatalogJson();
+    const curArr = svc._catalog && Array.isArray(svc._catalog.variants) ? svc._catalog.variants : null;
+    const curJson = curArr ? curArr.join('') : '';
+    if (curJson === nextJson || nextJson === catLastJson) return;
+    clearTimeout(catSyncT);
+    catSyncT = setTimeout(() => {
+      if (!user) return;
+      const json = buildCatalogJson();
+      const chunks = [];
+      for (let i = 0; i < json.length; i += 25000) chunks.push(json.slice(i, i + 25000));
+      if (!chunks.length || chunks.length > 40) return;
+      catLastJson = json;
+      F.setDoc(F.doc(db, 'products', '_catalog'), {
+        name: 'Зведений каталог (службовий запис адмінки)',
+        category: '',
+        hidden: true,
+        custom: true,
+        variants: chunks,
+        updatedAt: Date.now()
+      }).catch((err) => { catLastJson = ''; console.warn('catalog sync failed:', err); });
+    }, 700);
+  }
   unsub = F.onSnapshot(F.collection(db, 'products'), (qs) => {
-    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$|b-|discs$)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
+    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$|b-|discs$|catalog$)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
     readCfg(); setLedgers(svc);
     if (curTab() === 'settings') renderSettings(svc);
     renderList(); bulkInfo();
+    scheduleCatalogSync();
   }, (e) => { $('#adm-stats').textContent = 'Помилка читання: ' + authErr(e); });
   renderList();
   initBonus(fb, toast, u); // 17.12.2026 (GB-54): «Бонуси клієнтів»

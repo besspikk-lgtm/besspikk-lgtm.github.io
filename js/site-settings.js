@@ -1,11 +1,106 @@
 /* 22.10.2026: налаштування сайту з адмінки («Налаштування»). Службовий запис products/_site (hidden:true, JSON у description —
    поля дозволені чинними правилами Firestore). Порожнє поле = як зараз у коді сайту (нічого не ламається, якщо не задано). */
 (function () {
-  var KEY = 'alexbes_site', URL = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/products/_site';
+  var KEY = 'alexbes_site', REM_KEY = 'alexbes_remote', TTL = 30 * 60 * 1000;
+  var CATALOG_URL = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/products/_catalog';
+  var SNAP_URL = '/data/catalog-snapshot.json';
+  var DEF_SITE = {
+    notice: 'КУПУЙ БІЛЬШЕ — ОТРИМУЙ БІЛЬШЕ! 🔥\nКожна покупка приносить бонуси!\nНакопичуй, обмінюй на знижки та подарунки!\n🚨Тільки для зареєстрованих🚨',
+    pay_full_lbl: 'Повна оплата на ФОП✅',
+    pay_cod_lbl: 'Предоплата 10%/Наложка',
+    order_end: 'Замовлення прийнято✅-Дякую за покупку🤝'
+  };
   var DEF = { phone: '+380995264262', tg: 'alex_bespik', channel: 'alex_bes_shoping', bot: 'AlexBes_order_bot', tiktok: 'alex_bespik', insta: 'alex_bespik',
     consult: 'Добрий день! Потрібна консультація щодо: ' };
-  var S = {};
-  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  var S = null;
+  try { var rawS = localStorage.getItem(KEY); if (rawS !== null) S = JSON.parse(rawS); } catch (e) { S = null; }
+  if (!S || typeof S !== 'object') S = Object.assign({}, DEF_SITE);
+
+  /* 21.12.2026: єдиний зведений документ products/_catalog (1 читання Firestore замість ~140 на колекцію) + кеш 30 хв.
+     Ділиться одним промісом між site-settings.js, fb.js, invoice.js та pp-remote.js (щонайбільше 1 читання на візит). */
+  function parseCatalogDoc(j) {
+    if (!j || !j.fields) return null;
+    var raw = '';
+    var vArr = j.fields.variants && j.fields.variants.arrayValue && j.fields.variants.arrayValue.values;
+    if (Array.isArray(vArr) && vArr.length) {
+      raw = vArr.map(function (x) { return (x && typeof x.stringValue === 'string') ? x.stringValue : ''; }).join('');
+    } else if (j.fields.description && typeof j.fields.description.stringValue === 'string') {
+      raw = j.fields.description.stringValue;
+    }
+    if (!raw) return null;
+    try {
+      var p = JSON.parse(raw);
+      if (p && Array.isArray(p.docs)) {
+        var site = p.site && typeof p.site === 'object' ? p.site : null;
+        if (!site) {
+          var sd = p.docs.find(function (d) { return d && d.id === '_site'; });
+          if (sd && typeof sd.description === 'string') { try { site = JSON.parse(sd.description) || {}; } catch (e) { site = {}; } }
+        }
+        return { docs: p.docs, site: site || Object.assign({}, DEF_SITE), updatedAt: p.updatedAt || Date.now() };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function getCachedCatalog() {
+    try {
+      var c = JSON.parse(localStorage.getItem(REM_KEY) || 'null');
+      if (c && Array.isArray(c.docs) && typeof c.t === 'number') return c;
+    } catch (e) {}
+    return null;
+  }
+  function saveCatalogCache(data, fromSnap) {
+    try {
+      var entry = { t: Date.now(), v: 1, docs: data.docs, site: data.site || Object.assign({}, DEF_SITE) };
+      if (fromSnap) entry.snap = 1;
+      localStorage.setItem(REM_KEY, JSON.stringify(entry));
+      if (data.site && typeof data.site === 'object') localStorage.setItem(KEY, JSON.stringify(data.site));
+    } catch (e) {}
+  }
+  var catalogInflight = null;
+  function loadCatalog(force) {
+    var isForce = !!force;
+    try {
+      if (!isForce && (localStorage.getItem('alexbes_adm') === '1' || /(?:[?&])fresh(?:=|&|$)/.test(location.search || ''))) isForce = true;
+    } catch (e) {}
+    if (!isForce) {
+      var c = getCachedCatalog();
+      if (c && c.v === 1 && (Date.now() - c.t) < TTL) {
+        return Promise.resolve({ docs: c.docs, site: c.site || S, t: c.t, cached: true });
+      }
+    }
+    if (catalogInflight) return catalogInflight;
+    catalogInflight = fetch(CATALOG_URL, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json().then(parseCatalogDoc) : null; })
+      .catch(function () { return null; })
+      .then(function (parsed) {
+        if (parsed && Array.isArray(parsed.docs)) {
+          saveCatalogCache(parsed, false);
+          return parsed;
+        }
+        return fetch(SNAP_URL, { cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (sn) {
+            if (sn && Array.isArray(sn.docs)) {
+              var out = { docs: sn.docs, site: (sn.site && typeof sn.site === 'object') ? sn.site : Object.assign({}, DEF_SITE), updatedAt: sn.updatedAt || Date.now() };
+              saveCatalogCache(out, true);
+              return out;
+            }
+            return null;
+          }).catch(function () { return null; });
+      })
+      .then(function (res) {
+        catalogInflight = null;
+        if (res) return res;
+        var stale = getCachedCatalog();
+        if (stale) return { docs: stale.docs, site: stale.site || S, t: stale.t, stale: true };
+        return { docs: null, site: S };
+      }, function () {
+        catalogInflight = null;
+        return { docs: null, site: S };
+      });
+    return catalogInflight;
+  }
+  window.ALEXBES_CATALOG = { load: loadCatalog, getCached: getCachedCatalog, parseDoc: parseCatalogDoc, URL: CATALOG_URL, SNAP_URL: SNAP_URL, TTL: TTL };
   window.ALEXBES_SITE = S;
   if (S.gc === false) window.goatcounter = { no_onload: true };
   var v = function (k) { var x = S[k]; return typeof x === 'string' ? x.trim() : ''; };
@@ -197,12 +292,12 @@
   function run() { try { apply(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   try {
-    fetch(URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? {} : null); }).then(function (j) {
-      if (!j) return;
-      var n = {}; try { n = JSON.parse((j.fields && j.fields.description && j.fields.description.stringValue) || '{}') || {}; } catch (e) { n = {}; }
-      var was = JSON.stringify(S); localStorage.setItem(KEY, JSON.stringify(n));
+    loadCatalog(false).then(function (res) {
+      if (!res || !res.site || typeof res.site !== 'object') return;
+      var n = res.site;
+      var was = JSON.stringify(S);
       if (JSON.stringify(n) === was) return;
-      if (performance.now() < 6000) location.reload(); else { S = n; window.ALEXBES_SITE = n; run(); }
+      S = n; window.ALEXBES_SITE = n; run();
     }).catch(function () {});
   } catch (e) {}
 })();

@@ -74,12 +74,27 @@
       el.innerHTML = (dot ? '<span class="pp__dot" aria-hidden="true"></span>' : '') + esc(s);
     }
   }
-  fetch(FS + '?key=' + KEY, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
-    if (!doc || !doc.fields) return;
-    var f = doc.fields;
-    setName(field(f.name));
-    setPromo(field(f.promo));
-    if (f.price_eur) setPrice(field(f.price_eur));
-    setStock(field(f.in_stock));
-  }).catch(function () {});
+  function applyDocObj(d) {
+    if (!d) return;
+    setName(d.name);
+    setPromo(d.promo);
+    if (d.price_eur != null) setPrice(d.price_eur);
+    setStock(d.in_stock);
+  }
+  if (window.ALEXBES_CATALOG && typeof window.ALEXBES_CATALOG.load === 'function') {
+    window.ALEXBES_CATALOG.load(false).then(function (res) {
+      if (!res || !Array.isArray(res.docs)) return;
+      var d = res.docs.find(function (x) { return x && x.id === PID; });
+      if (d) applyDocObj(d);
+    }).catch(function () {});
+  } else {
+    fetch(FS + '?key=' + KEY, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
+      if (!doc || !doc.fields) return;
+      var f = doc.fields;
+      setName(field(f.name));
+      setPromo(field(f.promo));
+      if (f.price_eur) setPrice(field(f.price_eur));
+      setStock(field(f.in_stock));
+    }).catch(function () {});
+  }
 })();
