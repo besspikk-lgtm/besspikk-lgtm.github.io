@@ -37,7 +37,7 @@
    "id": "druk3d",
    "name": "3D друк",
    "icon": "",
-   "count": 9
+   "count": 10
   },
   {
    "id": "budget",
@@ -22864,6 +22864,56 @@
    "type": "druk3d",
    "category_set_at": "2026-11-24T11:20:00+02:00",
    "price_set_at": "2026-11-24T11:20:00+02:00"
+  },
+  {
+   "id": "nabir-dlia-zberihannia-systemy-pps-600-800ml",
+   "category": "druk3d",
+   "category_name": "3D друк",
+   "name": "Набір для зберігання системи PPS 600–800 мл",
+   "description": "Набір для зберігання витратних матеріалів системи PPS 600–800 мл від CarPrintLab для Alex_BES. До набору входять вертикальний диспенсер для стаканчиків і вкладишів PPS із бічними кишенями для мішалок і маркерів та диспенсер для кришок PPS із бічною кишенею. Усе потрібне для роботи із системою PPS зібрано в одному місці — порядок і швидкий доступ до стаканчиків, кришок і мішалок у фарбувальній камері чи майстерні.",
+   "price_eur": 130.769231,
+   "price_label": null,
+   "variants": null,
+   "price_note": "",
+   "price_uah_original": 6800,
+   "source": [],
+   "photo": "img/p/nabir-dlia-zberihannia-systemy-pps-600-800ml.webp?v=20261222c",
+   "photo_is_placeholder": false,
+   "photo_source": "фото Alex: студійне фото, без обрізання, вписано у квадрат на білому фоні",
+   "in_stock": "В наявності",
+   "flag": null,
+   "intake": "2026-12-22",
+   "brand": "CarPrintLab",
+   "photos_extra": [
+    "img/p/nabir-dlia-zberihannia-systemy-pps-600-800ml-2.webp?v=20261222c",
+    "img/p/nabir-dlia-zberihannia-systemy-pps-600-800ml-3.webp?v=20261222c"
+   ],
+   "specs": {
+    "rows": [
+     [
+      "Призначення",
+      "Зберігання стаканчиків, вкладишів і кришок системи PPS 600–800 мл"
+     ],
+     [
+      "Склад набору",
+      "Диспенсер для стаканчиків/вкладишів PPS із бічними кишенями; диспенсер для кришок PPS із бічною кишенею"
+     ],
+     [
+      "Сумісність",
+      "Система PPS, стаканчики 600–800 мл"
+     ],
+     [
+      "Виробник",
+      "CarPrintLab для Alex_BES"
+     ]
+    ],
+    "src": "За характеристиками, зазначеними в картці товару."
+   },
+   "home_cat": "druk3d",
+   "type": "druk3d",
+   "price_old_eur": null,
+   "category_set_at": "2026-12-22T11:10:00+02:00",
+   "price_set_at": "2026-12-22T11:10:00+02:00"
   },
   {
    "id": "sponge-sanding-discs-2in-108-p2000",
