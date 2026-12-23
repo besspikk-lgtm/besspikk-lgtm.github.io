@@ -647,6 +647,7 @@
     sandwox: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1"/>', // 02.12.2026: «Абразиви SANDWOX» — диск
     barpicar: '<path d="M6 8h12v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M6 8l1.2-3.5h9.6L18 8"/><path d="M9 12.5h6M9 15.5h6"/>', // 30.11.2026: «BarpiCar» — банка
     druk3d: '<path d="M6 9V4.5h12V9"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 16.5v3.5h10V16.5"/><path d="M7.5 12.5h3"/><path d="M16.2 3.6l.45 1.1 1.1.45-1.1.45-.45 1.1-.45-1.1-1.1-.45 1.1-.45z"/>', // 24.11.2026: «3D друк» — 3D-принтер
+    baraholka: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.6"/>', // 23.12.2026: «Барахолка» — цінник
     partners: '<path d="M3.5 10.2 6 5.2h12l2.5 5"/><path d="M4 10.2V20h16v-9.8"/><path d="M9.5 20v-5.5h5V20"/><path d="M3.5 10.2h17"/><path d="M17.8 3.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>' // 22.11.2026: «Пропозиція від партнерів» — вітрина
   };
   // 23.10.2026: PALINAL — прапор Італії (SVG, без емодзі)
@@ -706,6 +707,7 @@
   function catTileVisible(c) {
     if (!c) return false;
     if (c.count > 0) return true;
+    if (c.id === 'baraholka') return true; // 23.12.2026 (Alex): новий розділ «Барахолка» видно, навіть поки порожній
     return c.id === 'partners' && isCatPreview(); // 22.11: порожній розділ партнерів — лише в ?preview=1
   }
   function renderHomeCats() {
@@ -1157,7 +1159,8 @@
     sandwox: 'Абразиви Sandwox: диски Ø150 мм, смужки, водостійкі листи, губки, рулони та підкладки. Вибір зернистості на кожній картці; у назві вказано, чи ціна за пачку, чи за 1 шт.',
     barpicar: 'Автомобільні лакофарбові матеріали BarpiCar: шпаклівки, ґрунти, лаки, розчинники, засоби для переходів, очищувачі та знежирювачі. Ціни в гривнях.',
     druk3d: 'Інструменти, виготовлені на 3D-принтері, для малярних і кузовних робіт: тримачі, маскування, освітлення та підготовка поверхні. Ціну і наявність підтверджуємо при замовленні.',
-    partners: 'Пропозиції від партнерів Alex_bes. Ціну і наявність підтверджуємо при замовленні.'
+    partners: 'Пропозиції від партнерів Alex_bes. Ціну і наявність підтверджуємо при замовленні.',
+    baraholka: 'Розділ «Барахолка» магазину Alex_bes.' // 23.12.2026
   };
   var BRAND_INTRO = {
     meiji: 'Японські фарбопульти Meiji від офіційного представника в Україні: FINER-CORE, FINER III, F410, міні-джет FINER SPOT. Дюзу і систему (HVLP / SP) підберемо в Telegram.',
@@ -1198,7 +1201,7 @@
     document.body.classList.toggle('cat-idle', idle);
     var bk = $('#backcat'); if (bk) bk.hidden = idle || !!state.q;
     if (!EMPTY_TXT) EMPTY_TXT = $('#empty').textContent;
-    $('#empty').textContent = state.cat === 'fav' && !state.q ? 'У вибраному поки порожньо. Натисніть сердечко на картці товару, щоб зберегти його тут.' : EMPTY_TXT;
+    $('#empty').textContent = state.cat === 'fav' && !state.q ? 'У вибраному поки порожньо. Натисніть сердечко на картці товару, щоб зберегти його тут.' : state.cat === 'baraholka' && !state.q ? 'Товари скоро з\'являться.' : EMPTY_TXT; // 23.12.2026: порожня «Барахолка»
     var cn = catLabel(state.cat);
     if (state.sub && !state.q && subItem(state.cat, state.sub)) cn += ' · ' + subName(state.cat, state.sub);
     if (catKeepsBrand() && state.brand && !state.q) cn += ' · ' + brandName(state.brand);
