@@ -559,3 +559,24 @@ label.btn{cursor:pointer}
 .bnr-up__pick{cursor:pointer}
 
 .ab-bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+
+/* 23.12.2026: кнопка «Вибір дня» у рядку товару (один дотик) і рядок «Вибір дня на головній» над списком */
+.chipb.potdb{min-height:40px;height:40px;padding:0 14px;font-size:13px;border-color:rgba(255,213,0,.45);color:var(--text)}
+.chipb.potdb.on{border-color:var(--yellow);background:linear-gradient(180deg,var(--yellow),#f0b400);color:#1a1400;font-weight:800;box-shadow:0 0 0 1px rgba(255,213,0,.35),0 4px 14px rgba(255,200,0,.25)}
+.chipb.potdb.is-busy{opacity:.6}
+.adm-potd{margin:-4px 0 10px;font-size:13.5px;line-height:1.4;color:var(--text2,var(--muted))}
+.adm-potd b{color:var(--yellow)}
+.adm-potd__warn{color:#ffb4a8}
+/* 23.12.2026: на вузькому екрані блок кнопок-позначок (.arow__bd) стояв у першій колонці сітки (24 px) — кнопки стискались у стовпчик.
+   Розтягуємо його на всю ширину рядка, під текстом товару; кнопки в один ряд із переносом. Десктоп не змінено. */
+@media (max-width:760px){.arow .arow__bd{grid-column:1/-1;margin-top:2px}}
+.chipb.potdb{white-space:nowrap;flex:none}
+/* 23.12.2026 (Alex: «під новинка щоб була товар дня»): на телефоні кнопки-позначки — акуратна сітка 2×2:
+   ліворуч «Новинка» і під нею «Вибір дня», праворуч «Хіт» і під ним «В канал». Усі в один рядок тексту, висота 40 px. */
+@media (max-width:760px){
+  .arow .arow__bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,40px);grid-auto-flow:column;gap:8px;width:100%;max-width:360px}
+  .arow .arow__bd .chipb{width:100%;height:40px;min-height:40px;justify-content:center;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+  .arow .arow__bd .chipb svg{flex:none}
+}
+.arow__bd .chipb.potdb{height:auto;min-height:0}
+@media (min-width:761px){.arow__bd .chipb.potdb{height:28px;padding:0 10px;font-size:12.5px}}
