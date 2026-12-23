@@ -23,13 +23,41 @@
     v.setAttribute('disablepictureinpicture', ''); v.setAttribute('preload', 'auto');
     v.poster = 'img/ny-banner-poster.webp?v=20261218n';
     var s = document.createElement('source');
-    s.src = 'img/ny-banner.mp4?v=20261218n'; s.type = 'video/mp4';
+    s.src = 'img/ny-banner-lite.mp4?v=20261223e'; s.type = 'video/mp4'; // 23.12.2026: стиснута копія ny-banner.mp4 (816×272, 1,18 МБ замість 1,84 МБ), той самий ролик
     v.appendChild(s);
     im.parentNode.insertBefore(v, im.nextSibling);
     var go = function () { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     go();
     v.addEventListener('canplay', go, { once: true });
     window.addEventListener('touchstart', go, { once: true, passive: true });
+  })();
+
+  /* 23.12.2026: банер «Кузовні роботи» — стиснене відео MP4 (0,79 МБ) замість анімованого WebP (3,34 МБ), той самий ролик.
+     Вбудований браузер TikTok лишається на анімованому WebP (там відео відкривалось на весь екран). Якщо відео не заграло — повертаємо WebP. */
+  (function bodyworkLite() {
+    var im = document.getElementById('bnr-img');
+    if (!im || im.tagName !== 'IMG' || !im.parentNode) return;
+    var anim = im.getAttribute('data-anim');
+    var useImg = function () { if (anim && !im.getAttribute('src')) im.setAttribute('src', anim); };
+    if (/BytedanceWebview|TikTok|musical_ly|trill/i.test(navigator.userAgent || '')) { useImg(); return; }
+    if ((window.ALEXBES_SITE || {}).bnr_main_v) { useImg(); return; } // свій банер з адмінки
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; // анімацію приховано стилями
+    var v = document.createElement('video');
+    v.className = im.className; v.id = 'bnr-img';
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    ['muted', 'loop', 'autoplay', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture'].forEach(function (a) { v.setAttribute(a, ''); });
+    v.setAttribute('preload', 'auto'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
+    v.width = 640; v.height = 360;
+    v.poster = 'img/banner-bodywork-poster.webp?v=20261125e';
+    var src = document.createElement('source'); src.src = 'img/banner-bodywork-lite.mp4?v=20261223e'; src.type = 'video/mp4';
+    v.appendChild(src);
+    im.parentNode.replaceChild(v, im);
+    var go = function () { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} };
+    go(); v.addEventListener('canplay', go, { once: true });
+    window.addEventListener('touchstart', go, { once: true, passive: true });
+    var back = function () { if (v.parentNode) { useImg(); im.className = v.className; v.parentNode.replaceChild(im, v); } };
+    v.addEventListener('error', back); src.addEventListener('error', back);
+    setTimeout(function () { if (v.parentNode && v.readyState < 2 && !v.currentTime) back(); }, 15000);
   })();
 
   var RM = (_S.show_ny_snow === false) || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
