@@ -8,7 +8,7 @@
     <item>
       <g:id>sata-jet-x-pro</g:id>
       <title>SATA jet X DIGITAL pro 1.2 / 1.3 RP I</title>
-      <description>Преміум-пістолет SATA з цифровим манометром adam X pro на рукоятці (показує фактичний і цільовий тиск — за даними SATA). Дюзи 1.2 або 1.3 RP I.</description>
+      <description>SATA jet X DIGITAL pro — преміальний фарбопульт SATA для авторемонтного фарбування, для водних і сольвентних систем. Система RP, форма факела I (Control), дюза 1,2 або 1,3 мм. У комплекті цифровий блок adam X pro на рукоятці: він показує тиск на вході й цільове значення, сигналізує при відхиленні від 0,2 бар, а також показує температуру і час фарбування. Рекомендований динамічний тиск 2,0 бар, робочий діапазон 0,5–2,4 бар, витрата повітря 330 л/хв. Підключення повітря — зовнішня різьба 1/4 дюйма з поворотним шарніром і мікрометром повітря. Бачок у комплект не входить, з’єднання QCC для швидкої заміни.</description>
       <g:price>43680.00 UAH</g:price>
       <g:sale_price>39000.00 UAH</g:sale_price>
       <link>https://alexbes.com.ua/p/sata-jet-x-pro/</link>
@@ -157,7 +157,7 @@
     <item>
       <g:id>sata-100b</g:id>
       <title>SATAjet 100 B RP 1.4</title>
-      <description>Пістолет SATA з технологією RP і дюзою 1.4. Мікрометр повітря на корпусі, регулювання факела та подачі матеріалу — за даними SATA.</description>
+      <description>SATAjet 100 B RP 1.4 (модель SATA SATAjet 100 B F RP) — фарбопульт SATA з технологією RP і дюзою 1,4 мм. За даними SATA призначений для водних і сольвентних 1K/2K ґрунтів і наповнювачів, а також для нанесення «мокре по мокрому». Тиск на вході 1,5–2,0 бар, витрата повітря 290 л/хв, відстань розпилення 170–210 мм. Регулюються форма факела (круглий/плоский) і подача матеріалу, на корпусі є мікрометр повітря. SATA комплектує пістолет пластиковим багаторазовим бачком 0,6 л із з’єднанням QCC. Анодоване покриття корпусу легко чиститься; підключення повітря — зовнішня різьба 1/4 дюйма.</description>
       <g:price>18720.00 UAH</g:price>
       <g:sale_price>15600.00 UAH</g:sale_price>
       <link>https://alexbes.com.ua/p/sata-100b/</link>
@@ -347,7 +347,7 @@
     <item>
       <g:id>3m-d7915-prefilters</g:id>
       <title>Предфільтри 3M D7915 P1 R на маску</title>
-      <description>Комплект предфільтрів 3M D7915 класу P1 R для захисту від пилу та частинок. У комплекті: 4 предфільтри та пара фіксаторів 3M D701. Стандарт EN 143:2000.</description>
+      <description>Предфільтри 3M D7915 класу P1 R для захисту від пилу та частинок. Ставляться на маску перед основним фільтром і затримують пил, продовжуючи строк його служби. У комплекті 4 предфільтри та пара фіксаторів 3M D701, якими предфільтри кріпляться на масці. Стандарт EN 143:2000+A1:2006, дані з упаковки 3M.</description>
       <g:price>1040.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/3m-d7915-prefilters/</link>
       <g:image_link>https://alexbes.com.ua/img/p/3m-d7915-prefilters.webp</g:image_link>
@@ -355,6 +355,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>8269</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -1339,6 +1340,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Palinal</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Продукція Palinal</g:product_type>
     </item>
     <item>
@@ -1351,6 +1353,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Palinal</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Продукція Palinal</g:product_type>
     </item>
     <item>
@@ -1363,6 +1366,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Palinal</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Продукція Palinal</g:product_type>
     </item>
     <item>
@@ -1375,6 +1379,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Palinal</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Продукція Palinal</g:product_type>
     </item>
     <item>
@@ -1387,6 +1392,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>Palinal</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Продукція Palinal</g:product_type>
     </item>
     <item>
@@ -1645,7 +1651,7 @@
       <g:id>savex-acrylic-1l-1-l</g:id>
       <g:item_group_id>savex-acrylic-1l</g:item_group_id>
       <title>Savex — акриловий розчинник — 1 л</title>
-      <description>Універсальний розчинник для 2K акрил-поліуретанових емалей, лаків і ґрунтів в автомобільному фарбуванні. Робоча температура 15–25 °C. Виробництво Литва.</description>
+      <description>Savex — універсальний акриловий розчинник для 2K акрил-поліуретанових емалей, лаків і ґрунтів в автомобільному фарбуванні. Робоча температура 15–25 °C. Виробництво Литва. Фасування на вибір: 1 л або 5 л.</description>
       <g:price>244.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/savex-acrylic-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/v/savex-acrylic-1l.webp</g:image_link>
@@ -1660,7 +1666,7 @@
       <g:id>savex-acrylic-1l-5-l</g:id>
       <g:item_group_id>savex-acrylic-1l</g:item_group_id>
       <title>Savex — акриловий розчинник — 5 л</title>
-      <description>Універсальний розчинник для 2K акрил-поліуретанових емалей, лаків і ґрунтів в автомобільному фарбуванні. Робоча температура 15–25 °C. Виробництво Литва.</description>
+      <description>Savex — універсальний акриловий розчинник для 2K акрил-поліуретанових емалей, лаків і ґрунтів в автомобільному фарбуванні. Робоча температура 15–25 °C. Виробництво Литва. Фасування на вибір: 1 л або 5 л.</description>
       <g:price>1123.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/savex-acrylic-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/v/savex-acrylic-1l.webp</g:image_link>
@@ -1774,7 +1780,7 @@
       <g:id>savex-646-1l-1-l</g:id>
       <g:item_group_id>savex-646-1l</g:item_group_id>
       <title>Savex 646 — розчинник — 1 л</title>
-      <description>Розчинник 646 для нітроемалей, нітролаків, ґрунтів і шпаклівок, а також для миття інструменту. Додавати невеликими порціями, перемішуючи до потрібної в’язкості. Виробництво Литва.</description>
+      <description>Savex 646 — розчинник для нітроемалей, нітролаків, ґрунтів і шпаклівок, а також для миття інструменту. Додавати невеликими порціями, перемішуючи до потрібної в’язкості. Виробництво Литва. Фасування на вибір: 1 л або 5 л.</description>
       <g:price>192.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/savex-646-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/v/savex-646-1l.webp</g:image_link>
@@ -1791,7 +1797,7 @@
       <g:id>savex-646-1l-5-l</g:id>
       <g:item_group_id>savex-646-1l</g:item_group_id>
       <title>Savex 646 — розчинник — 5 л</title>
-      <description>Розчинник 646 для нітроемалей, нітролаків, ґрунтів і шпаклівок, а також для миття інструменту. Додавати невеликими порціями, перемішуючи до потрібної в’язкості. Виробництво Литва.</description>
+      <description>Savex 646 — розчинник для нітроемалей, нітролаків, ґрунтів і шпаклівок, а також для миття інструменту. Додавати невеликими порціями, перемішуючи до потрібної в’язкості. Виробництво Литва. Фасування на вибір: 1 л або 5 л.</description>
       <g:price>936.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/savex-646-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/v/savex-646-1l.webp</g:image_link>
@@ -2776,7 +2782,7 @@
       <g:id>novol-uni-2-kh</g:id>
       <g:item_group_id>novol-uni</g:item_group_id>
       <title>NOVOL Professional UNI — універсальна шпаклівка — 2 кг</title>
-      <description>Базова універсальна поліефірна наповнювальна шпаклівка, визнана малярами в усьому світі. Призначена для заповнення дрібних і середніх дефектів, має добру адгезію до сталі та алюмінію.</description>
+      <description>NOVOL Professional UNI — базова універсальна поліефірна наповнювальна шпаклівка, визнана малярами в усьому світі. Призначена для заповнення дрібних і середніх дефектів, має добру адгезію до сталі та алюмінію. Фасування на вибір: 1 кг або 2 кг.</description>
       <g:price>580.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/novol-uni/</link>
       <g:image_link>https://alexbes.com.ua/img/p/novol-uni.webp</g:image_link>
@@ -2792,7 +2798,7 @@
       <g:id>novol-uni-1-kh</g:id>
       <g:item_group_id>novol-uni</g:item_group_id>
       <title>NOVOL Professional UNI — універсальна шпаклівка — 1 кг</title>
-      <description>Базова універсальна поліефірна наповнювальна шпаклівка, визнана малярами в усьому світі. Призначена для заповнення дрібних і середніх дефектів, має добру адгезію до сталі та алюмінію.</description>
+      <description>NOVOL Professional UNI — базова універсальна поліефірна наповнювальна шпаклівка, визнана малярами в усьому світі. Призначена для заповнення дрібних і середніх дефектів, має добру адгезію до сталі та алюмінію. Фасування на вибір: 1 кг або 2 кг.</description>
       <g:price>406.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/novol-uni/</link>
       <g:image_link>https://alexbes.com.ua/img/p/novol-uni.webp</g:image_link>
@@ -5282,7 +5288,7 @@
       <g:id>scotch-brite-sheet-pomaranchevyi</g:id>
       <g:item_group_id>scotch-brite-sheet</g:item_group_id>
       <title>Скотч-брайт — нетканий абразивний лист — помаранчевий</title>
-      <description>Нетканий абразивний лист (скотч-брайт) для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі. Колір листа відповідає ступеню абразивності.</description>
+      <description>Скотч-брайт — нетканий абразивний лист для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі, де незручно працювати наждачним папером. Колір листа відповідає ступеню абразивності. Кольори на вибір: помаранчевий, сірий, зелений, червоний.</description>
       <g:price>44.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/scotch-brite-sheet/</link>
       <g:image_link>https://alexbes.com.ua/img/p/scotch-brite-sheet.webp</g:image_link>
@@ -5299,7 +5305,7 @@
       <g:id>scotch-brite-sheet-siryi</g:id>
       <g:item_group_id>scotch-brite-sheet</g:item_group_id>
       <title>Скотч-брайт — нетканий абразивний лист — сірий</title>
-      <description>Нетканий абразивний лист (скотч-брайт) для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі. Колір листа відповідає ступеню абразивності.</description>
+      <description>Скотч-брайт — нетканий абразивний лист для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі, де незручно працювати наждачним папером. Колір листа відповідає ступеню абразивності. Кольори на вибір: помаранчевий, сірий, зелений, червоний.</description>
       <g:price>44.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/scotch-brite-sheet/</link>
       <g:image_link>https://alexbes.com.ua/img/p/scotch-brite-sheet.webp</g:image_link>
@@ -5316,7 +5322,7 @@
       <g:id>scotch-brite-sheet-zelenyi</g:id>
       <g:item_group_id>scotch-brite-sheet</g:item_group_id>
       <title>Скотч-брайт — нетканий абразивний лист — зелений</title>
-      <description>Нетканий абразивний лист (скотч-брайт) для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі. Колір листа відповідає ступеню абразивності.</description>
+      <description>Скотч-брайт — нетканий абразивний лист для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі, де незручно працювати наждачним папером. Колір листа відповідає ступеню абразивності. Кольори на вибір: помаранчевий, сірий, зелений, червоний.</description>
       <g:price>44.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/scotch-brite-sheet/</link>
       <g:image_link>https://alexbes.com.ua/img/p/scotch-brite-sheet.webp</g:image_link>
@@ -5333,7 +5339,7 @@
       <g:id>scotch-brite-sheet-chervonyi</g:id>
       <g:item_group_id>scotch-brite-sheet</g:item_group_id>
       <title>Скотч-брайт — нетканий абразивний лист — червоний</title>
-      <description>Нетканий абразивний лист (скотч-брайт) для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі. Колір листа відповідає ступеню абразивності.</description>
+      <description>Скотч-брайт — нетканий абразивний лист для матування поверхонь перед фарбуванням, зокрема у важкодоступних місцях і на рельєфі, де незручно працювати наждачним папером. Колір листа відповідає ступеню абразивності. Кольори на вибір: помаранчевий, сірий, зелений, червоний.</description>
       <g:price>44.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/scotch-brite-sheet/</link>
       <g:image_link>https://alexbes.com.ua/img/p/scotch-brite-sheet.webp</g:image_link>
@@ -5349,7 +5355,7 @@
     <item>
       <g:id>shpateli-85-600</g:id>
       <title>Шпателі сталеві, набір 4 шт</title>
-      <description>Набір сталевих шпателів для нанесення та розрівнювання шпаклівки.</description>
+      <description>Набір із 4 сталевих шпателів для нанесення та розрівнювання шпаклівки (артикул 85-600, виробник CIRET GmbH, Німеччина). Ширина 50, 80, 100 і 120 мм — від дрібних виправлень до великих площин. Лезо із загартованої сталі, пружне й рівне, тому шпаклівка лягає рівним шаром.</description>
       <g:price>150.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/shpateli-85-600/</link>
       <g:image_link>https://alexbes.com.ua/img/p/shpateli-85-600-blades.webp</g:image_link>
@@ -5362,7 +5368,7 @@
     <item>
       <g:id>hardy-japonki</g:id>
       <title>HARDY — шпателі японські пластикові, набір 4 шт</title>
-      <description>Набір пластикових «японських» шпателів для нанесення та вигладжування шпаклівки на малих, вигнутих і заокруглених поверхнях, особливо в кузовному ремонті.</description>
+      <description>HARDY — набір із 4 пластикових «японських» шпателів (артикул 0829-400400) для нанесення та вигладжування шпаклівки на малих, вигнутих і заокруглених поверхнях, особливо в кузовному ремонті. Ширина шпателів 5, 8, 10 і 12 см, товщина робочої частини 0,3 мм — тонкий гнучкий край повторює форму деталі.</description>
       <g:price>94.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/hardy-japonki/</link>
       <g:image_link>https://alexbes.com.ua/img/p/hardy-japonki.webp</g:image_link>
@@ -5377,7 +5383,7 @@
     <item>
       <g:id>app-sts3</g:id>
       <title>APP STS 3 — пластикові шпателі з кополімеру, набір 3 шт</title>
-      <description>Набір гнучких пластикових шпателів з кополімеру для нанесення й розрівнювання шпаклівок.</description>
+      <description>APP STS 3 — набір із 3 гнучких пластикових шпателів з кополімеру для нанесення й розрівнювання шпаклівок. Пластик не дряпає поверхню так, як метал, і добре підходить для фінішного вирівнювання. У наборі три розміри: 5×6, 7×8 і 12×11 × 9 см, тож можна підібрати шпатель під площу ремонту.</description>
       <g:price>94.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/app-sts3/</link>
       <g:image_link>https://alexbes.com.ua/img/p/app-sts3.webp</g:image_link>
@@ -5406,7 +5412,7 @@
       <g:id>ncp-paper-masking-30-sm-x-60-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 30 см × 60 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>187.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5422,7 +5428,7 @@
       <g:id>ncp-paper-masking-60-sm-x-50-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 60 см × 50 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>343.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5438,7 +5444,7 @@
       <g:id>ncp-paper-masking-90-sm-x-50-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 90 см × 50 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>512.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5454,7 +5460,7 @@
       <g:id>ncp-paper-masking-30-sm-x-100-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 30 см × 100 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>331.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5470,7 +5476,7 @@
       <g:id>ncp-paper-masking-60-sm-x-100-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 60 см × 100 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>636.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5486,7 +5492,7 @@
       <g:id>ncp-paper-masking-90-sm-x-100-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 90 см × 100 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>936.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5502,7 +5508,7 @@
       <g:id>ncp-paper-masking-120-sm-x-100-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 120 см × 100 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>930.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5518,7 +5524,7 @@
       <g:id>ncp-paper-masking-60-sm-x-260-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 60 см × 260 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>1560.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5534,7 +5540,7 @@
       <g:id>ncp-paper-masking-90-sm-x-260-m</g:id>
       <g:item_group_id>ncp-paper-masking</g:item_group_id>
       <title>NCP — маскувальний папір 45 г/м² — 90 см × 260 м</title>
-      <description>Маскувальний папір для надійного захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова.</description>
+      <description>NCP — маскувальний папір щільністю 45 г/м² для захисту поверхонь кузова, які не фарбуються. Добре прилягає до форми кузова. Розміри на вибір: ширина 30, 60, 90 або 120 см, довжина рулону 50, 60, 100 або 260 м.</description>
       <g:price>2346.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/ncp-paper-masking/</link>
       <g:image_link>https://alexbes.com.ua/img/p/ncp-paper-masking.webp</g:image_link>
@@ -5634,7 +5640,7 @@
     <item>
       <g:id>helios-red-tape</g:id>
       <title>Helios Refinish — червона малярна стрічка 110 °C, 29 мм</title>
-      <description>Преміальна малярна стрічка для маскування під час фарбування та детейлінгу авто, стійка до розчинників і води.</description>
+      <description>Helios Refinish — червона малярна стрічка для маскування під час фарбування та детейлінгу авто, стійка до розчинників і води. Розмір 29 мм × 45 м, термостійкість 110 °C, тому стрічка витримує сушіння в камері.</description>
       <g:price>87.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/helios-red-tape/</link>
       <g:image_link>https://alexbes.com.ua/img/p/helios-red-tape.webp</g:image_link>
@@ -5650,7 +5656,7 @@
       <g:id>sotro-gold-tape-29-mm</g:id>
       <g:item_group_id>sotro-gold-tape</g:item_group_id>
       <title>SOTRO Gold — малярна стрічка лимонна — 29 мм</title>
-      <description>Малярна стрічка лимонного кольору на крепованому папері для автомобільного та промислового фарбування. Знімається чисто, без залишків клею.</description>
+      <description>SOTRO Gold — малярна стрічка лимонного кольору на крепованому папері для автомобільного та промислового фарбування. Знімається чисто, без залишків клею. Ширина 29 або 48 мм, термостійкість 120 °C за даними SOTRO.</description>
       <g:price>81.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/sotro-gold-tape/</link>
       <g:image_link>https://alexbes.com.ua/img/p/sotro-gold-tape-2.webp</g:image_link>
@@ -5665,7 +5671,7 @@
       <g:id>sotro-gold-tape-48-mm</g:id>
       <g:item_group_id>sotro-gold-tape</g:item_group_id>
       <title>SOTRO Gold — малярна стрічка лимонна — 48 мм</title>
-      <description>Малярна стрічка лимонного кольору на крепованому папері для автомобільного та промислового фарбування. Знімається чисто, без залишків клею.</description>
+      <description>SOTRO Gold — малярна стрічка лимонного кольору на крепованому папері для автомобільного та промислового фарбування. Знімається чисто, без залишків клею. Ширина 29 або 48 мм, термостійкість 120 °C за даними SOTRO.</description>
       <g:price>131.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/sotro-gold-tape/</link>
       <g:image_link>https://alexbes.com.ua/img/p/sotro-gold-tape-2.webp</g:image_link>
@@ -5871,7 +5877,7 @@
       <g:id>nowax-microfiber-sira</g:id>
       <g:item_group_id>nowax-microfiber</g:item_group_id>
       <title>NOWAX Microfiber Cleaning Cloth Premium — мікрофібра 40×40 см — сіра</title>
-      <description>Професійна серветка з мікрофібри для миття, сушіння та полірування кузова, скла й салону. Добре вбирає воду, не залишає ворсинок і розводів.</description>
+      <description>NOWAX Microfiber Cleaning Cloth Premium — професійна серветка з мікрофібри розміром 40 × 40 см для миття, сушіння та полірування кузова, скла й салону. Добре вбирає воду, не залишає ворсинок і розводів. Колір на вибір: сірий або синій.</description>
       <g:price>62.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/nowax-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/nowax-microfiber.webp</g:image_link>
@@ -5887,7 +5893,7 @@
       <g:id>nowax-microfiber-synia</g:id>
       <g:item_group_id>nowax-microfiber</g:item_group_id>
       <title>NOWAX Microfiber Cleaning Cloth Premium — мікрофібра 40×40 см — синя</title>
-      <description>Професійна серветка з мікрофібри для миття, сушіння та полірування кузова, скла й салону. Добре вбирає воду, не залишає ворсинок і розводів.</description>
+      <description>NOWAX Microfiber Cleaning Cloth Premium — професійна серветка з мікрофібри розміром 40 × 40 см для миття, сушіння та полірування кузова, скла й салону. Добре вбирає воду, не залишає ворсинок і розводів. Колір на вибір: сірий або синій.</description>
       <g:price>62.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/nowax-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/nowax-microfiber.webp</g:image_link>
@@ -5935,7 +5941,7 @@
       <g:id>plush-microfiber-pomaranchevyi</g:id>
       <g:item_group_id>plush-microfiber</g:item_group_id>
       <title>Мікрофібра плюшева безшовна — Помаранчевий</title>
-      <description>М'яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Кольори: помаранчевий, жовтий, сірий, фіолетовий, білий — оберіть потрібний.</description>
+      <description>М’яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Безшовний край без окантовки не залишає слідів на лаку. Кольори на вибір: помаранчевий, жовтий, сірий, фіолетовий, білий.</description>
       <g:price>237.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/plush-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/plush-microfiber.webp</g:image_link>
@@ -5954,7 +5960,7 @@
       <g:id>plush-microfiber-zhovtyi</g:id>
       <g:item_group_id>plush-microfiber</g:item_group_id>
       <title>Мікрофібра плюшева безшовна — Жовтий</title>
-      <description>М'яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Кольори: помаранчевий, жовтий, сірий, фіолетовий, білий — оберіть потрібний.</description>
+      <description>М’яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Безшовний край без окантовки не залишає слідів на лаку. Кольори на вибір: помаранчевий, жовтий, сірий, фіолетовий, білий.</description>
       <g:price>237.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/plush-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/plush-microfiber.webp</g:image_link>
@@ -5973,7 +5979,7 @@
       <g:id>plush-microfiber-siryi</g:id>
       <g:item_group_id>plush-microfiber</g:item_group_id>
       <title>Мікрофібра плюшева безшовна — Сірий</title>
-      <description>М'яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Кольори: помаранчевий, жовтий, сірий, фіолетовий, білий — оберіть потрібний.</description>
+      <description>М’яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Безшовний край без окантовки не залишає слідів на лаку. Кольори на вибір: помаранчевий, жовтий, сірий, фіолетовий, білий.</description>
       <g:price>237.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/plush-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/plush-microfiber.webp</g:image_link>
@@ -5992,7 +5998,7 @@
       <g:id>plush-microfiber-fioletovyi</g:id>
       <g:item_group_id>plush-microfiber</g:item_group_id>
       <title>Мікрофібра плюшева безшовна — Фіолетовий</title>
-      <description>М'яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Кольори: помаранчевий, жовтий, сірий, фіолетовий, білий — оберіть потрібний.</description>
+      <description>М’яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Безшовний край без окантовки не залишає слідів на лаку. Кольори на вибір: помаранчевий, жовтий, сірий, фіолетовий, білий.</description>
       <g:price>237.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/plush-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/plush-microfiber.webp</g:image_link>
@@ -6011,7 +6017,7 @@
       <g:id>plush-microfiber-bilyi</g:id>
       <g:item_group_id>plush-microfiber</g:item_group_id>
       <title>Мікрофібра плюшева безшовна — Білий</title>
-      <description>М'яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Кольори: помаранчевий, жовтий, сірий, фіолетовий, білий — оберіть потрібний.</description>
+      <description>М’яка плюшева безшовна серветка з мікрофібри для делікатного протирання та полірування лакофарбового покриття. Безшовний край без окантовки не залишає слідів на лаку. Кольори на вибір: помаранчевий, жовтий, сірий, фіолетовий, білий.</description>
       <g:price>237.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/plush-microfiber/</link>
       <g:image_link>https://alexbes.com.ua/img/p/plush-microfiber.webp</g:image_link>
@@ -6094,6 +6100,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>MERCATOR</g:brand>
+      <g:google_product_category>5591</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -6109,6 +6116,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>MERCATOR</g:brand>
+      <g:google_product_category>5591</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -6124,6 +6132,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>MERCATOR</g:brand>
+      <g:google_product_category>5591</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -6139,13 +6148,14 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>MERCATOR</g:brand>
+      <g:google_product_category>5591</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
       <g:id>mobihel-coverall-l</g:id>
       <g:item_group_id>mobihel-coverall</g:item_group_id>
       <title>Mobihel — малярний комбінезон багаторазовий — L</title>
-      <description>Багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає від забруднень під час фарбувальних робіт.</description>
+      <description>Mobihel — багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає одяг від пилу, фарби й розчинників під час фарбувальних робіт. Матеріал — нейлон із бавовною. Розміри на вибір: L, XL, XXL.</description>
       <g:price>998.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/mobihel-coverall/</link>
       <g:image_link>https://alexbes.com.ua/img/p/mobihel-coverall-model.webp</g:image_link>
@@ -6160,7 +6170,7 @@
       <g:id>mobihel-coverall-xl</g:id>
       <g:item_group_id>mobihel-coverall</g:item_group_id>
       <title>Mobihel — малярний комбінезон багаторазовий — XL</title>
-      <description>Багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає від забруднень під час фарбувальних робіт.</description>
+      <description>Mobihel — багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає одяг від пилу, фарби й розчинників під час фарбувальних робіт. Матеріал — нейлон із бавовною. Розміри на вибір: L, XL, XXL.</description>
       <g:price>998.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/mobihel-coverall/</link>
       <g:image_link>https://alexbes.com.ua/img/p/mobihel-coverall-model.webp</g:image_link>
@@ -6175,7 +6185,7 @@
       <g:id>mobihel-coverall-xxl</g:id>
       <g:item_group_id>mobihel-coverall</g:item_group_id>
       <title>Mobihel — малярний комбінезон багаторазовий — XXL</title>
-      <description>Багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає від забруднень під час фарбувальних робіт.</description>
+      <description>Mobihel — багаторазовий чорний малярний комбінезон з капюшоном, блискавкою та еластичними манжетами на рукавах і штанинах. Захищає одяг від пилу, фарби й розчинників під час фарбувальних робіт. Матеріал — нейлон із бавовною. Розміри на вибір: L, XL, XXL.</description>
       <g:price>998.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/mobihel-coverall/</link>
       <g:image_link>https://alexbes.com.ua/img/p/mobihel-coverall-model.webp</g:image_link>
@@ -6278,6 +6288,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
+      <g:google_product_category>7019</g:google_product_category>
       <g:product_type>PPS система</g:product_type>
     </item>
     <item>
@@ -6294,6 +6305,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
+      <g:google_product_category>7019</g:google_product_category>
       <g:product_type>PPS система</g:product_type>
     </item>
     <item>
@@ -6310,6 +6322,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
+      <g:google_product_category>7019</g:google_product_category>
       <g:product_type>PPS система</g:product_type>
     </item>
     <item>
@@ -6326,6 +6339,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCAR</g:brand>
+      <g:google_product_category>7019</g:google_product_category>
       <g:product_type>PPS система</g:product_type>
     </item>
     <item>
@@ -6700,7 +6714,7 @@
     <item>
       <g:id>gun-graffiti-17</g:id>
       <title>Фарбопульт з верхнім бачком, дюза 1,7 мм (графіті)</title>
-      <description>Фарбопульт із дюзою 1,7 мм і верхнім пластиковим бачком, гравітаційна подача фарби. Корпус із різнокольоровим малюнком у стилі графіті, чорна повітряна голова, чорний курок і чорні регулятори.</description>
+      <description>Фарбопульт із дюзою 1,7 мм і верхнім пластиковим бачком, гравітаційна подача фарби. Корпус прикрашений різнокольоровим малюнком у стилі графіті, повітряна голова, курок і регулятори чорні. Подача з верхнього бачка дозволяє працювати з невеликою кількістю матеріалу і зручно промивати пістолет після роботи.</description>
       <g:price>4670.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/gun-graffiti-17/</link>
       <g:image_link>https://alexbes.com.ua/img/p/gun-graffiti-17.webp</g:image_link>
@@ -6741,7 +6755,7 @@
     <item>
       <g:id>italco-mini-3003</g:id>
       <title>ITALCO MINI H-3003 HVLP — міні-фарбопульт 1,0 мм</title>
-      <description>Компактний фарбопульт HVLP з верхнім пластиковим бачком для локального ремонту та дрібних деталей.</description>
+      <description>ITALCO MINI H-3003 HVLP — компактний міні-фарбопульт для локального ремонту та фарбування дрібних деталей. Працює за технологією HVLP, сопло 1,0 мм, верхній пластиковий бачок об’ємом 250 мл. Робочий тиск 1,5 бар. Невеликий бачок і мала дюза зручні там, де повний фарбопульт завеликий: підфарбування невеликих ділянок, деталей і переходів.</description>
       <g:price>3800.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/italco-mini-3003/</link>
       <g:image_link>https://alexbes.com.ua/img/p/italco-mini-3003.webp</g:image_link>
@@ -6826,7 +6840,7 @@
     <item>
       <g:id>auarita-spj06</g:id>
       <title>Auarita SPJ-06 — набір для чистки фарбопульта</title>
-      <description>Набір щіток для очищення фарбопультів, аерографів та інструменту. Щітки можна використовувати з будь-якими розчинниками та засобами для промивання пістолетів.</description>
+      <description>Auarita SPJ-06 — набір щіток для очищення фарбопультів, аерографів та іншого малярного інструменту. Щітками дістають до каналів, різьби й вузьких місць, куди не дістатися серветкою. Щітки можна використовувати з будь-якими розчинниками та засобами для промивання пістолетів.</description>
       <g:price>187.00 UAH</g:price>
       <g:sale_price>168.00 UAH</g:sale_price>
       <link>https://alexbes.com.ua/p/auarita-spj06/</link>
@@ -6864,6 +6878,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>4419</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -6879,6 +6894,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>4419</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -6916,6 +6932,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>2486</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -6928,6 +6945,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>2486</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -6940,12 +6958,13 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>2486</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
       <g:id>strip-discs-black-king-2in-21</g:id>
       <title>Зачисні диски «Чорний король» 5,08 см (2″), набір 21 шт: 20 дисків + тримач</title>
-      <description>Набір зачисних дисків «Чорний король» діаметром 5,08 см (2″) для очищення поверхонь. У наборі 20 чорних дисків і тримач швидкої заміни з хвостовиками для дриля.</description>
+      <description>Набір зачисних дисків «Чорний король» діаметром 5,08 см (2″) для очищення поверхонь від іржі, старої фарби та покриттів. У наборі 21 предмет: 20 чорних дисків і тримач швидкої заміни з хвостовиками для дриля чи пневматичної машинки. Малий діаметр зручний для кромок, зварних швів і важкодоступних місць.</description>
       <g:price>1210.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/strip-discs-black-king-2in-21/</link>
       <g:image_link>https://alexbes.com.ua/img/p/strip-discs-black-king-2in-21.webp</g:image_link>
@@ -6957,13 +6976,14 @@
     <item>
       <g:id>zirconia-sanding-belts-10x330-40</g:id>
       <title>Шліфувальні стрічки з цирконієм 10 × 330 мм, набір 40 шт (P40, P60, P80, P120)</title>
-      <description>Набір шліфувальних стрічок з цирконієм розміром 10 × 330 мм, 4 зернистості: по 10 шт P40, P60, P80 і P120.</description>
+      <description>Набір шліфувальних стрічок з цирконієвим абразивом розміром 10 × 330 мм для стрічкових шліфувальних насадок і машинок. 40 стрічок чотирьох зернистостей: по 10 шт P40, P60, P80 і P120 — від грубого зняття до підготовки під фінішне шліфування. Вузька стрічка дістає до важкодоступних місць.</description>
       <g:price>1110.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/zirconia-sanding-belts-10x330-40/</link>
       <g:image_link>https://alexbes.com.ua/img/p/zirconia-sanding-belts-10x330-40.webp</g:image_link>
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -7073,6 +7093,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7088,6 +7109,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7103,6 +7125,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7118,6 +7141,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7133,6 +7157,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7148,6 +7173,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7163,6 +7189,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7177,6 +7204,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7191,6 +7219,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7204,6 +7233,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7219,6 +7249,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7234,6 +7265,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7248,6 +7280,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7262,6 +7295,7 @@
       <g:availability>out_of_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7277,6 +7311,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7292,6 +7327,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7306,6 +7342,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7322,6 +7359,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7338,6 +7376,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7354,6 +7393,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7370,6 +7410,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>TUBA</g:brand>
+      <g:google_product_category>2465</g:google_product_category>
       <g:product_type>Фарбопульти/пістолети</g:product_type>
     </item>
     <item>
@@ -7387,7 +7428,7 @@
     <item>
       <g:id>tuba-regulator-gauge-steel</g:id>
       <title>Регулятор тиску TUBA з манометром, сталевий</title>
-      <description>Регулятор тиску з манометром, що ставиться на вхід фарбопульта. Ручкою виставляєте потрібний тиск і одразу бачите його на шкалі. Корпус сталевий.</description>
+      <description>Регулятор тиску TUBA з манометром у сталевому корпусі. Ставиться на вхід фарбопульта: ручкою виставляєте потрібний тиск повітря і одразу бачите його на шкалі манометра. Так тиск розпилення можна контролювати прямо біля пістолета, а не лише на компресорі чи блоці підготовки повітря, і коригувати його під конкретний матеріал.</description>
       <g:price>1019.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/tuba-regulator-gauge-steel/</link>
       <g:image_link>https://alexbes.com.ua/img/p/tuba-regulator-gauge-steel.webp</g:image_link>
@@ -7410,6 +7451,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>Автохімія та герметики</g:product_type>
     </item>
     <item>
@@ -7425,6 +7467,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>Автохімія та герметики</g:product_type>
     </item>
     <item>
@@ -7440,6 +7483,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>Автохімія та герметики</g:product_type>
     </item>
     <item>
@@ -7455,6 +7499,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>Автохімія та герметики</g:product_type>
     </item>
     <item>
@@ -7470,6 +7515,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>3M</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>Автохімія та герметики</g:product_type>
     </item>
     <item>
@@ -7609,6 +7655,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -7623,6 +7670,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>DMS</g:brand>
+      <g:google_product_category>4419</g:google_product_category>
       <g:product_type>Додаткове обладнання</g:product_type>
     </item>
     <item>
@@ -7636,6 +7684,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7649,6 +7698,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7662,6 +7712,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7675,6 +7726,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7688,6 +7740,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7701,6 +7754,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7714,6 +7768,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7727,6 +7782,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7740,6 +7796,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7753,6 +7810,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7765,6 +7823,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7778,6 +7837,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7791,6 +7851,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7804,6 +7865,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7817,6 +7879,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7829,6 +7892,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7841,6 +7905,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7853,6 +7918,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7866,6 +7932,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7879,6 +7946,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7892,6 +7960,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7905,6 +7974,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7917,6 +7987,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7929,6 +8000,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7941,6 +8013,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7954,6 +8027,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7967,6 +8041,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7980,6 +8055,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -7993,6 +8069,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8006,6 +8083,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8019,6 +8097,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8032,6 +8111,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8045,6 +8125,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8057,6 +8138,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3812</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8070,6 +8152,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8083,6 +8166,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8095,6 +8179,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8108,6 +8193,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8121,6 +8207,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8133,6 +8220,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8145,30 +8233,33 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>2058</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
       <g:id>barpicar-basecoat-thinner-1l</g:id>
       <title>BarpiCar Basecoat Thinner — розчинник для бази, 1 л</title>
-      <description>Високоякісний розріджувач для базових фарб. Сприяє правильному нанесенню та висиханню бази.</description>
+      <description>BarpiCar Basecoat Thinner — розріджувач для базових фарб, фасування 1 л. Додається до базової фарби, щоб довести її до потрібної робочої в’язкості перед нанесенням фарбопультом. За даними BarpiCar сприяє правильному нанесенню та висиханню бази. Для базових фарб «металік» у лінійці BarpiCar є окремий розріджувач Basecoat Thinner MET.</description>
       <g:price>227.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/barpicar-basecoat-thinner-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/p/barpicar-basecoat-thinner-1l.webp</g:image_link>
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
       <g:id>barpicar-basecoat-thinner-met-1l</g:id>
       <title>BarpiCar Basecoat Thinner MET — розчинник для бази «металік», 1 л</title>
-      <description>Високоякісний розріджувач для базових фарб «металік». Сприяє правильному нанесенню та висиханню бази.</description>
+      <description>BarpiCar Basecoat Thinner MET — розріджувач для базових фарб «металік», фасування 1 л. Ним доводять металік-базу до робочої в’язкості перед фарбуванням. За даними BarpiCar сприяє правильному нанесенню та висиханню бази. Для звичайних базових фарб у лінійці BarpiCar є Basecoat Thinner без позначки MET.</description>
       <g:price>281.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/barpicar-basecoat-thinner-met-1l/</link>
       <g:image_link>https://alexbes.com.ua/img/p/barpicar-basecoat-thinner-met-1l.webp</g:image_link>
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8181,13 +8272,14 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>503741</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
       <g:id>barpicar-binder-1k-0-25-l</g:id>
       <g:item_group_id>barpicar-binder-1k</g:item_group_id>
       <title>BarpiCar Binder 1K — безбарвна база для фарбування переходом — 0,25 л</title>
-      <description>Біндер для базової емалі — прозоре базове покриття на основі розчинника для фарбування переходом. Підходить для будь-яких змішувальних систем, стійке до кліматичних і погодних впливів.</description>
+      <description>BarpiCar Binder 1K — біндер, прозоре базове покриття на основі розчинника для фарбування переходом. Підходить для будь-яких змішувальних систем і стійкий до кліматичних і погодних впливів. За технічним описом: напівматовий, робоча в’язкість 10–12 с при 20 °C, наноситься 1 шаром дюзою 1,1–1,3 мм при 3–5 бар, затвердіння 20–30 хв при 20 °C, не шліфується. Наноситься на поліуретанові та поліакрилові ґрунти, далі — однокомпонентні чи двокомпонентні базові фарби. Фасування 0,25 л або 1 л.</description>
       <g:price>256.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/barpicar-binder-1k/</link>
       <g:image_link>https://alexbes.com.ua/img/p/barpicar-binder-1k.webp</g:image_link>
@@ -8200,7 +8292,7 @@
       <g:id>barpicar-binder-1k-1-l</g:id>
       <g:item_group_id>barpicar-binder-1k</g:item_group_id>
       <title>BarpiCar Binder 1K — безбарвна база для фарбування переходом — 1 л</title>
-      <description>Біндер для базової емалі — прозоре базове покриття на основі розчинника для фарбування переходом. Підходить для будь-яких змішувальних систем, стійке до кліматичних і погодних впливів.</description>
+      <description>BarpiCar Binder 1K — біндер, прозоре базове покриття на основі розчинника для фарбування переходом. Підходить для будь-яких змішувальних систем і стійкий до кліматичних і погодних впливів. За технічним описом: напівматовий, робоча в’язкість 10–12 с при 20 °C, наноситься 1 шаром дюзою 1,1–1,3 мм при 3–5 бар, затвердіння 20–30 хв при 20 °C, не шліфується. Наноситься на поліуретанові та поліакрилові ґрунти, далі — однокомпонентні чи двокомпонентні базові фарби. Фасування 0,25 л або 1 л.</description>
       <g:price>988.00 UAH</g:price>
       <link>https://alexbes.com.ua/p/barpicar-binder-1k/</link>
       <g:image_link>https://alexbes.com.ua/img/p/barpicar-binder-1k.webp</g:image_link>
@@ -8220,6 +8312,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8233,6 +8326,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8246,6 +8340,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8259,6 +8354,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8272,6 +8368,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8285,6 +8382,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8298,6 +8396,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8311,6 +8410,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8324,6 +8424,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8337,6 +8438,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8350,6 +8452,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8362,6 +8465,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8375,6 +8479,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8388,6 +8493,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
@@ -8401,6 +8507,7 @@
       <g:availability>in_stock</g:availability>
       <g:condition>new</g:condition>
       <g:brand>BarpiCar</g:brand>
+      <g:google_product_category>3240</g:google_product_category>
       <g:product_type>BarpiCar</g:product_type>
     </item>
     <item>
