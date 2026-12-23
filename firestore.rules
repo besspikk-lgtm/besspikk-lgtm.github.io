@@ -161,7 +161,7 @@ service cloud.firestore {
         && d.ts == request.time;
     }
     match /cart_events/{id} {
-      allow get, list: if isAdmin();
+      allow get, list: if isAdmin() || isOrderNotifier();
       allow create: if cartEventOk(request.resource.data);
     }
 
