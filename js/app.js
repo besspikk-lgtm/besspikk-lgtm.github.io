@@ -523,6 +523,13 @@
   function hasPrice(p) { return p.price_eur != null; }
   function variantOf(p, vi) { return p.variants && p.variants[vi] ? p.variants[vi] : null; }
   function unitPrice(p, vi) { var v = variantOf(p, vi); return v ? v.price_eur : p.price_eur; }
+  /* 23.12.2026 (Alex): «Кнопку без затверджувача прибери з всіх товарів». Варіант лишається в даних під своїм індексом
+     (щоб не зсунути індекси в уже збережених кошиках), але ніде не пропонується для вибору. */
+  var NOHARD_RE = /без\s+затверджувач/i;
+  function noHardLabel(s) { return NOHARD_RE.test(String(s || '')); }
+  function noHardVi(p, vi) { var v = p && p.variants && p.variants[vi]; return !!(v && noHardLabel(v.label)); }
+  function firstRealVi(p) { var vs = (p && p.variants) || []; for (var i = 0; i < vs.length; i++) if (!(vs[i] && noHardLabel(vs[i].label))) return i; return 0; }
+  function askVariant(p) { toast('Оберіть, будь ласка, варіант: ' + p.name); }
   function unitLabel(p, vi) { var v = variantOf(p, vi); return v ? v.label : (p.price_label || ''); }
   /* ---------- знижки (08.10.2026): стара ціна перекреслена + «−N%» ----------
      price_eur = поточна (нова) ціна, price_old_eur = стара (у товару й у кожного варіанта); показуємо стару, лише якщо вона
@@ -1459,7 +1466,7 @@
     if (trackedOpen !== id || !openModalEl || openModalEl !== $('#pmodal')) { trackedOpen = id; track('товар/' + p.id, p.name); statProduct(p.id); }
     var swap = openModalEl && openModalEl === $('#pmodal') && pmState.id !== id; // перехід з «Разом з цим купують»
     lbHide();
-    pmState = { id: id, vi: 0, qty: 1, gi: 0 };
+    pmState = { id: id, vi: firstRealVi(byId[id]), qty: 1, gi: 0 }; // 23.12: якщо перший варіант — прибраний «без затверджувача», беремо перший справжній
     renderProduct();
     pushRecent(id);
     showModal('#pmodal');
@@ -2040,16 +2047,19 @@
     var vtl = (BASE[p.id] && BASE[p.id].variant_title) || p.variant_title || ''; // 17.10: назва вибору (напр. «Колір») — підпис над кнопками варіантів
     var axes = BASE[p.id] && BASE[p.id].variant_axes, nAx = axes ? axes.reduce(function (m, a) { return m * a.o.length; }, 1) : 0;
     if (axes && p.variants && p.variants.length === nAx) { // 23.10.2026: окремі вибори (напр. Дюза / Голова); variants — усі комбінації по порядку осей
-      var cur = [], r = pmState.vi; for (var ai = axes.length - 1; ai >= 0; ai--) { cur[ai] = r % axes[ai].o.length; r = Math.floor(r / axes[ai].o.length); }
+      var cur = [], r = Math.max(0, pmState.vi); for (var ai = axes.length - 1; ai >= 0; ai--) { cur[ai] = r % axes[ai].o.length; r = Math.floor(r / axes[ai].o.length); }
+      var noSel = pmState.vi < 0;
       var idxOf = function (c) { return c.reduce(function (s, x, k) { return s * axes[k].o.length + x; }, 0); };
       var vars = axes.map(function (a, ai) {
         return '<div class="vars__t">' + esc(a.t) + '</div><div class="vars vars--ax" role="radiogroup" aria-label="' + esc(a.t) + '">' + a.o.map(function (o, oi) {
-          var c = cur.slice(); c[ai] = oi; var on = cur[ai] === oi;
+          if (noHardLabel(o)) return ''; // 23.12: «Без затверджувача» прибрано
+          var c = cur.slice(); c[ai] = oi; var on = !noSel && cur[ai] === oi;
           return '<button type="button" class="var' + (on ? ' on' : '') + '" data-var="' + idxOf(c) + '" role="radio" aria-checked="' + on + '">' + esc(o) + '</button>';
         }).join('') + '</div>';
-      }).join('') + '<p class="vars__sel muted small">Обрано: ' + esc(uahText(p.variants[pmState.vi].label)) + (p.variants[pmState.vi].price_eur != null ? ' — ' + uah(p.variants[pmState.vi].price_eur) : ' — ціну уточнюйте') + '</p>' + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '');
+      }).join('') + (noSel ? '<p class="vars__sel muted small">Оберіть варіант</p>' : '<p class="vars__sel muted small">Обрано: ' + esc(uahText(p.variants[pmState.vi].label)) + (p.variants[pmState.vi].price_eur != null ? ' — ' + uah(p.variants[pmState.vi].price_eur) : ' — ціну уточнюйте') + '</p>') + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '');
     } else
     var vars = p.variants ? (vtl ? '<div class="vars__t">' + esc(vtl) + '</div>' : '') + '<div class="vars" role="radiogroup" aria-label="' + esc(vtl || 'Варіант') + '">' + p.variants.map(function (v, i) {
+      if (v && noHardLabel(v.label)) return '';
       var vpr = v.price_eur != null ? '<b>' + uah(v.price_eur) + (oldOf(v) != null ? ' <s class="var__old">' + uah(oldOf(v)) + '</s>' : '') + '</b>' : '';
       return '<button type="button" class="var' + (i === pmState.vi ? ' on' : '') + '" data-var="' + i + '" role="radio" aria-checked="' + (i === pmState.vi) + '">' + esc(uahText(v.label)) + vpr + '</button>';
     }).join('') + '</div>' + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '') : '';
@@ -2091,6 +2101,7 @@
   function cartCount() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function addToCart(id, vi, qty, src) {
     vi = vi || 0; qty = Math.max(1, qty || 1);
+    if (vi < 0 || noHardVi(byId[id], vi)) { if (byId[id]) askVariant(byId[id]); return; } // 23.12: варіант не обрано або прибраний «без затверджувача»
     var l = cart.filter(function (x) { return x.id === id && x.vi === vi; })[0];
     if (l) l.qty += qty; else cart.push({ id: id, vi: vi, qty: qty });
     lastOrder = null; saveCart(); updateBadges(true);
@@ -2775,6 +2786,7 @@
     if (vs.length > 1) {
       return '<label class="citem__vl"><span class="sr-only">Варіант</span><select class="citem__var" data-cvi="' + i + '" aria-label="Варіант: ' + esc(p.name) + '">' +
         vs.map(function (v, k) {
+          if (v && noHardLabel(v.label) && k !== (l.vi | 0)) return ''; // 23.12: прибраний варіант не пропонуємо; у старому кошику, де він уже обраний, лишається видимим
           var lb = uahText((v && v.label) || ('Варіант ' + (k + 1)));
           var pr = v && v.price_eur != null ? ' — ' + uah(v.price_eur) : '';
           return '<option value="' + k + '"' + (k === (l.vi | 0) ? ' selected' : '') + '>' + esc(lb + pr) + '</option>';
@@ -3269,14 +3281,14 @@
       e.preventDefault(); e.stopPropagation();
       var p = byId[t.getAttribute('data-add')];
       if (!p) return;
-      addToCart(p.id, 0, 1, cartSrc(t)); // 22.11: перший / типовий варіант; змінити можна в кошику
+      addToCart(p.id, firstRealVi(p), 1, cartSrc(t)); // 22.11: перший / типовий варіант; змінити можна в кошику // 23.12: без прибраного «без затверджувача»
       t.classList.add('is-added'); setTimeout(function () { t.classList.remove('is-added'); }, 700);
       return;
     }
     if (t.hasAttribute('data-radd')) {
       e.preventDefault(); e.stopPropagation();
       var rp = byId[t.getAttribute('data-radd')];
-      if (rp) { addToCart(rp.id, 0, 1, cartSrc(t)); t.classList.add('is-added'); setTimeout(function () { t.classList.remove('is-added'); }, 700); }
+      if (rp) { addToCart(rp.id, firstRealVi(rp), 1, cartSrc(t)); t.classList.add('is-added'); setTimeout(function () { t.classList.remove('is-added'); }, 700); }
       return;
     } // «Разом з цим купують»: в кошик без закриття картки (перший варіант; зміна в кошику)
     if (t.hasAttribute('data-var')) { selectVariant(+t.getAttribute('data-var')); return; }
@@ -3669,7 +3681,7 @@
   }
   function quickOpen(id, mode) {
     var p = byId[id]; if (!p) return; var tg = mode === 'tg' || mode === 'wa', wa = mode === 'wa'; // 22.10: «WhatsApp» — та сама форма, канал «WhatsApp» // 22.10: «Telegram» на картці / в липкій панелі — та сама форма, канал «Telegram особисто»
-    var vi = pmState.id === id ? pmState.vi : 0, qty = pmState.id === id ? Math.max(1, Math.min(999, parseInt(($('#pmq') || {}).value, 10) || 1)) : 1;
+    var vi = pmState.id === id ? pmState.vi : firstRealVi(p), qty = pmState.id === id ? Math.max(1, Math.min(999, parseInt(($('#pmq') || {}).value, 10) || 1)) : 1;
     quick = { id: id, vi: vi, qty: qty, busy: false, tg: tg, wa: wa };
     var L = quickLine(p, vi, qty);
     track('швидке/відкрито/' + id, 'Купити в один клік (відкрито): ' + p.name);
@@ -4190,7 +4202,7 @@
   (function () {
     var m = /[?&]add=([a-z0-9-]+)/i.exec(location.search); if (!m) return;
     try { history.replaceState(null, '', location.pathname + '#cart'); } catch (e) {}
-    if (byId[m[1]] && !relOut(byId[m[1]])) addToCart(m[1], 0, 1, 'p-rel');
+    if (byId[m[1]] && !relOut(byId[m[1]])) addToCart(m[1], firstRealVi(byId[m[1]]), 1, 'p-rel');
   })();
   route();
 })();

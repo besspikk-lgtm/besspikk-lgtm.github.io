@@ -91,6 +91,9 @@
 
   var CART_IC = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>';
 
+  /* 23.12.2026 (Alex): варіант «Без затверджувача» не показуємо; індекси варіантів лишаються початковими. */
+  var NOHARD_RE = /без\s+затверджувач/i;
+  function noHard(x) { return NOHARD_RE.test(String(x || '')); }
   function readCart() { try { var a = JSON.parse(localStorage.getItem('alexbes_cart') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function addLine(id, vi, qty) {
     var arr = readCart(), found = null;
@@ -105,9 +108,12 @@
     if (document.getElementById('ppc')) return;
     if (!document.getElementById('ppc-css')) { var st = document.createElement('style'); st.id = 'ppc-css'; st.textContent = CSS; document.head.appendChild(st); }
     var variants = Array.isArray(p.variants) && p.variants.length > 1 ? p.variants : null;
+    var realCount = variants ? variants.filter(function (v) { return !(v && noHard(v.label)); }).length : 0;
+    if (variants && realCount <= 1) variants = null; // лишився один справжній варіант — вибирати нічого
     var axes = base && base.variant_axes, nAx = axes ? axes.reduce(function (s, a) { return s * a.o.length; }, 1) : 0;
     var useAxes = !!(variants && axes && axes.length && variants.length === nAx);
     var chosen = variants ? -1 : 0; // -1 = ще не обрано
+    if (!variants && Array.isArray(p.variants) && p.variants.length > 1) { for (var ri = 0; ri < p.variants.length; ri++) if (!(p.variants[ri] && noHard(p.variants[ri].label))) { chosen = ri; break; } }
     var axSel = useAxes ? axes.map(function () { return -1; }) : null;
 
     var root = document.createElement('div');
@@ -116,13 +122,14 @@
     function priceOf(i) { var v = variants ? variants[i] : null; var pr = v ? v.price_eur : p.price_eur; return pr; }
     if (variants && useAxes) {
       axes.forEach(function (a, ai) {
-        html += '<div class="ppc__t" id="ppc-ax' + ai + '">' + esc(a.t) + '</div><div class="ppc__vars" role="radiogroup" aria-labelledby="ppc-ax' + ai + '">' +
-          a.o.map(function (o, oi) { return '<button type="button" class="ppc__v" role="radio" aria-checked="false" data-ppc-ax="' + ai + '" data-ppc-oi="' + oi + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+        var btns = a.o.map(function (o, oi) { return noHard(o) ? '' : '<button type="button" class="ppc__v" role="radio" aria-checked="false" data-ppc-ax="' + ai + '" data-ppc-oi="' + oi + '">' + esc(o) + '</button>'; }).join('');
+        if (btns) html += '<div class="ppc__t" id="ppc-ax' + ai + '">' + esc(a.t) + '</div><div class="ppc__vars" role="radiogroup" aria-labelledby="ppc-ax' + ai + '">' + btns + '</div>';
       });
     } else if (variants) {
       var vt = (base && base.variant_title) || p.variant_title || 'Варіант';
       html += '<div class="ppc__t" id="ppc-vt">' + esc(vt) + '</div><div class="ppc__vars" role="radiogroup" aria-labelledby="ppc-vt">' +
         variants.map(function (v, i) {
+          if (v && noHard(v.label)) return '';
           var pr = v && v.price_eur != null ? '<b>' + fmtUah(v.price_eur) + '</b>' : '<b>ціну уточнюйте</b>';
           return '<button type="button" class="ppc__v" role="radio" aria-checked="false" data-ppc-vi="' + i + '">' + esc(v && v.label || ('Варіант ' + (i + 1))) + pr + '</button>';
         }).join('') + '</div>';
@@ -175,6 +182,7 @@
           return;
         }
         var qty = Math.max(1, Math.min(999, parseInt(qtyEl.value, 10) || 1)); qtyEl.value = qty;
+        if (p.variants && p.variants[variants ? chosen : chosen] && noHard(p.variants[chosen].label)) { showMsg('Оберіть, будь ласка, варіант товару.', false, true); return; }
         var vi = variants ? chosen : 0, n;
         try { n = addLine(p.id, vi, qty); } catch (err) { showMsg('Не вдалося додати в кошик: браузер не дозволяє зберігати дані.', false, true); return; }
         var nm = p.name + (variants ? ' (' + label(vi) + ')' : '');
