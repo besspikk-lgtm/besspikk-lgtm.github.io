@@ -720,6 +720,97 @@
   /* 16.11.2026: головна — блок «Гарячі пропозиції» одразу після розділів (#cattiles / #chips).
      Джерело: позначка «Гаряча пропозиція» у каталозі або поле promo з Firestore (applyRemote підміняє promo;
      порожнє remote promo знімає позначку навіть зі статичного каталогу). Ховаємо, якщо не головна або немає товарів. */
+  /* 18.11.2026: головна — «Вибір дня». 23.12.2026: повернуто (Alex: «Під сантою зроби товар дня як було раніше») —
+     місце: під новорічним банером «З Новим роком!», над плитками розділів (порядок виставляє js/ny.js).
+     id товару — products/_potd.description ({id}); приходить у складі зведеного products/_catalog (без додаткових читань).
+     Немає запису, товар приховано / не знайдено / «Немає в наявності» — блок сховано, порожнього місця немає.
+     Ціна, знижка, наявність, «В кошик», «Вибране» й відкриття товару — як у карток каталогу (ті самі pillHTML/stockHTML і data-*). */
+  function potdProduct() {
+    if (!POTD) return null;
+    var p = byId[POTD];
+    if (!p || p.hidden) return null;
+    if (/немає/i.test(p.in_stock || '')) return null;
+    return p;
+  }
+  var potdKey = null;
+  function potdDesc(p) {
+    var d = String(p.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    // службові заглушки опису («… як на фото в пості.») не показуємо — краще без опису, ніж вигаданий текст
+    if (/як на фото в пост[іi]\s*[.!]?$/i.test(d) || /^(опис|description)\s*[:—-]?\s*$/i.test(d)) return '';
+    return d;
+  }
+  /* 23.12.2026 (Alex: «Товар зправа-опис зліва»): ліворуч надпис «Вибір дня», назва, опис (2–3 рядки), ціна, наявність, «В кошик»;
+     праворуч фото. Ті самі атрибути, що в карток каталогу: data-open (відкрити товар), data-add (в кошик), data-fav (вибране). */
+  function potdHTML(p) {
+    var href = seoHref(p), d = potdDesc(p);
+    return '<div class="potd__txt">' +
+        '<h2 class="potd__ttl" id="potd-ttl"><img src="img/vybir-dnya.webp?v=1" alt="Вибір дня" width="880" height="458" decoding="async"></h2>' +
+        (href ? '<a class="potd__name" href="' + href + '" data-open="' + p.id + '">' + esc(p.name) + '</a>' : '<button class="potd__name" type="button" data-open="' + p.id + '">' + esc(p.name) + '</button>') +
+        (d ? '<p class="potd__desc">' + esc(d) + '</p>' : '') +
+        '<div class="potd__meta">' + pillHTML(p) + stockHTML(p) +
+          (!hasPrice(p) && p.price_uah_original ? '<span class="uah">у пості: ' + esc(p.price_uah_original) + '</span>' : '') + '</div>' +
+        '<button class="btn btn--y potd__cart" type="button" data-add="' + p.id + '"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>В кошик</button>' +
+      '</div>' +
+      '<div class="potd__media"><button class="potd__img" type="button" data-open="' + p.id + '" aria-label="' + esc(p.name) + '"><img ' + mainImg(p) + ' alt="' + esc(p.name) + '" loading="eager" decoding="async" width="400" height="400"></button>' +
+        favBtnHTML(p, 'favb--potd') + '</div>';
+  }
+  /* 23.12.2026 (Alex: «меншу іконку», дорожчий дизайн): фото на плитці показуємо більшим — збільшуємо лише за рахунок білих полів самого знімка
+     (товар цілком, ~84% плитки по більшій стороні). Якщо фон знімка не білий або щось заважає — лишаємо як є (contain). */
+  function potdFitPhoto(box) {
+    var img = box.querySelector('.potd__img img'); if (!img) return;
+    var run = function () {
+      try {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        var W = 160, H = Math.max(1, Math.round(160 * img.naturalHeight / img.naturalWidth));
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+        var d = x.getImageData(0, 0, W, H).data;
+        var corners = [0, W - 1, (H - 1) * W, H * W - 1], white = true;
+        corners.forEach(function (k) { if (d[k * 4] < 236 || d[k * 4 + 1] < 236 || d[k * 4 + 2] < 236) white = false; });
+        if (!white) return;
+        var minX = W, minY = H, maxX = -1, maxY = -1;
+        for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
+          var k = (yy * W + xx) * 4;
+          if (d[k] < 238 || d[k + 1] < 238 || d[k + 2] < 238) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; if (yy > maxY) maxY = yy; }
+        }
+        if (maxX < 0) return;
+        var bw = (maxX - minX + 1) / W, bh = (maxY - minY + 1) / H;
+        var ew = bw, eh = bh;
+        if (W >= H) eh = bh * (H / W); else ew = bw * (W / H); // частка квадратної плитки, яку займає товар (contain)
+        var s = Math.min(0.84 / ew, 0.84 / eh);
+        s = Math.max(1, Math.min(s, 2.6));
+        var cx = (minX + maxX + 1) / 2 / W - 0.5, cy = (minY + maxY + 1) / 2 / H - 0.5;
+        img.style.transform = 'translate(' + (-cx * s * 100).toFixed(2) + '%,' + (-cy * s * 100).toFixed(2) + '%) scale(' + s.toFixed(3) + ')';
+        img.setAttribute('data-fit', s.toFixed(3));
+      } catch (e) {}
+    };
+    if (img.complete && img.naturalWidth) run();
+    else img.addEventListener('load', run, { once: true });
+    if (img.hasAttribute('data-ph')) {
+      var mo = new MutationObserver(function () { if (!img.hasAttribute('data-ph')) { mo.disconnect(); if (img.complete && img.naturalWidth) run(); else img.addEventListener('load', run, { once: true }); } });
+      mo.observe(img, { attributes: true, attributeFilter: ['src', 'data-ph'] });
+    }
+  }
+  function renderPotd() {
+    var sec = $('#potd'), box = $('#potd-in'); if (!sec || !box) return;
+    var idle = state.cat === 'all' && !state.q;
+    var p = potdProduct();
+    if (!idle || !p) { sec.hidden = true; box.innerHTML = ''; potdKey = null; return; }
+    sec.hidden = false;
+    var html = potdHTML(p);
+    if (potdKey !== html || !box.firstElementChild) { box.innerHTML = html; potdKey = html; fillPhotos(); potdFitPhoto(box); }
+    placePotd();
+    // js/ny.js переставляє блоки головної на hashchange/пошук через setTimeout(0) — після нього ставимо блок ще раз
+    clearTimeout(potdPlaceT); potdPlaceT = setTimeout(placePotd, 60);
+  }
+  /* 23.12.2026: «Вибір дня» завжди стоїть одразу над плитками розділів (#cattiles / #chips):
+     під новорічним банером, а якщо його вимкнено чи прибрано в січні (разом із js/ny.js) — під «Отримати консультацію». */
+  var potdPlaceT = 0;
+  function placePotd() {
+    var sec = $('#potd'), tiles = $('#cattiles') || $('#chips');
+    if (!sec || !tiles || !(state.cat === 'all' && !state.q)) return;
+    if (tiles.parentNode === sec.parentNode && sec.nextElementSibling !== tiles) tiles.parentNode.insertBefore(sec, tiles);
+  }
   /* 07.12.2026: головна — «Часто замовляють» замість «Вибір дня».
      Список id — топ за частотою реальних замовлень (Firestore orders, 09.10–07.12.2026).
      Картки, ціни й наявність — з поточного каталогу (byId після applyRemote); сховані/відсутні пропускаємо. */
@@ -1124,6 +1215,7 @@
     var ct = $('#cattiles'); if (ct) ct.hidden = state.cat !== 'all' || !!state.q;
     renderHotOffers();
     renderHits();
+    renderPotd();
     if (!openModalEl) document.title = listTitle();
     $$('[data-cat]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-cat') === state.cat); });
     var chip = $('.chip.on'); if (chip && chip.scrollIntoView && window.innerWidth < 900) { var c = $('#chips'); c.scrollLeft = chip.offsetLeft - 16; }
@@ -3427,12 +3519,16 @@
   // new ids are appended (sorted into their category); hidden:true removes the product from the public catalog.
   /* 16.10.2026: налаштування з адмінки — службові документи products/_cfg (курс, акції до дати, промокоди), products/_ord-<розділ>
      (порядок товарів у розділі). hidden:true, дані — JSON у description (поля дозволені чинними правилами Firestore). */
-  var SETTINGS = { rate: null, promos: [], codes: [] }, ORD = {}, lastDocs = null, promoTimer = 0;
+  var SETTINGS = { rate: null, promos: [], codes: [] }, ORD = {}, lastDocs = null, promoTimer = 0, POTD = '';
   var BASE_RATE = CONFIG.uahRate;
   function readSettings(docs) {
     var cfg = null; ORD = {}; QTY = {}; CLIENT_DISCS = {};
+    POTD = '';
     docs.forEach(function (d) {
       if (d.id === '_qty') { try { var q = JSON.parse(d.description || '{}'); if (q && typeof q === 'object') Object.keys(q).forEach(function (k) { if (typeof q[k] === 'number') QTY[k] = Math.floor(q[k]); }); } catch (e) {} }
+      else if (d.id === '_potd') { // 23.12.2026: «Вибір дня» знову читаємо (зі зведеного products/_catalog)
+        try { var pd = JSON.parse(d.description || '{}'); var pid = pd && typeof pd.id === 'string' ? pd.id.trim() : ''; if (/^[\w-]{1,80}$/.test(pid)) POTD = pid; } catch (e) {}
+      }
       else if (d.id === '_cfg') { try { cfg = JSON.parse(d.description || '{}'); } catch (e) { cfg = null; } }
       else if (d.id === '_discs') {
         try {

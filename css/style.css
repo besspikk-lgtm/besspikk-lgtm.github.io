@@ -1896,6 +1896,63 @@ body.prem .hdr,.hdr{position:relative;top:auto}
 .prem .side li a[data-cat="new"] .cic{color:#6fdc95}
 
 
+/* 23.12.2026 (Alex: «Зроби рамку товару дня як привітальна з сантою / Товар зправа-опис зліва»):
+   «Вибір дня» під новорічним банером «З Новим роком!», над плитками розділів.
+   Рамка — ті самі значення, що в .nyb__frame / .nyb__in (css/ny.css), скопійовані сюди, щоб блок лишився таким самим і після січня, коли ny.css приберуть.
+   Усередині: ліворуч надпис, назва, опис, ціна, наявність, «В кошик»; праворуч фото на білій плитці. */
+.potd{position:relative;margin:4px 0 22px}
+.potd[hidden]{display:none}
+.potd__frame{position:relative;border-radius:22px;padding:6px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(232,190,92,.24));border:1px solid rgba(255,236,190,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:potdGlass 3.6s ease-in-out infinite}
+@keyframes potdGlass{0%,100%{box-shadow:0 0 14px rgba(170,210,255,.18),0 0 20px rgba(232,184,74,.25),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 24px rgba(170,210,255,.4),0 0 38px rgba(246,210,120,.55),inset 0 1px 0 rgba(255,255,255,.5)}}
+html.ny-paused .potd__frame{animation-play-state:paused!important}
+/* 23.12.2026 (Alex: «Зроби гарніше і дорожче дизайн і меншу іконку»): преміальне наповнення — ліворуч компактний надпис, назва, опис, ціна золотом, наявність, «В кошик»; праворуч квадратна плитка з фото. */
+.potd__in{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(246,217,138,.55);background:radial-gradient(120% 140% at 100% 0%,rgba(232,190,92,.10) 0%,rgba(232,190,92,.03) 38%,rgba(0,0,0,0) 70%),linear-gradient(160deg,#12141c 0%,#0b0d14 55%,#090a10 100%);display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center;gap:14px;padding:16px 14px 16px 18px}
+.potd__txt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.potd__ttl{margin:0 0 10px;line-height:0}
+.potd__ttl img{display:block;width:104px;max-width:100%;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.potd__name{display:-webkit-box;padding:0;border:0;background:none;text-align:left;font-family:inherit;cursor:pointer;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#f6f1e6;font-weight:700;font-size:18px;line-height:1.28;letter-spacing:.005em;text-decoration:none;overflow-wrap:anywhere}
+.potd__desc{margin:6px 0 0;color:#aeb6c6;font-size:13.5px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.potd__meta{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(232,190,92,.28);font-size:13px}
+.potd__meta .pill{padding:0;border-radius:0;background:none;box-shadow:none;color:#f1cf7a;font-size:22px;font-weight:800;letter-spacing:.01em;line-height:1.15}
+.potd__meta .pill small{font-size:12px;color:#d9b866;opacity:1}
+.potd__meta .pill--ask{padding:0;box-shadow:none;color:#f1cf7a;font-size:16px}
+.potd__meta .pbox{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+.potd__meta .pill--sale{color:#f1cf7a}
+.potd__meta .stock{font-size:12px;font-weight:600;letter-spacing:.01em}
+.potd__meta .stock::before{width:6px;height:6px}
+.potd__meta .uah{font-size:12px}
+.potd__cart{margin-top:12px;min-height:40px;height:40px;padding:0 18px;width:auto;max-width:100%;font-size:14px;font-weight:700;border-radius:12px;gap:7px;box-shadow:0 4px 14px rgba(255,200,0,.18),inset 0 1px 0 rgba(255,255,255,.45)}
+.potd__cart .ico{width:15px;height:15px}
+.potd__media{position:relative;align-self:center;justify-self:end;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 50% 30%,#ffffff 0%,#fbfaf7 55%,#f1eee7 100%);box-shadow:inset 0 0 0 1px rgba(214,176,92,.55),0 10px 24px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.04)}
+.potd__img{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;overflow:hidden}
+.potd__img img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:multiply}
+.potd__media .favb--potd{position:absolute;top:2px;right:2px;z-index:2;width:40px;height:40px;padding:0;border-radius:50%;background:transparent;box-shadow:none;color:#8a8f99}
+.potd__media .favb--potd::before{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(180,150,80,.35)}
+.potd__media .favb--potd svg{position:relative;width:16px;height:16px;stroke-width:1.6}
+.potd__media .favb--potd.is-on{color:#c9961a}
+.potd__media .favb--potd.is-on svg{fill:#e0b13c;stroke:#c9961a}
+@media (min-width:900px){
+  .potd{max-width:1100px;margin-left:auto;margin-right:auto}
+  .potd__in{grid-template-columns:minmax(0,1fr) 300px;gap:36px;padding:26px 26px 26px 36px}
+  .potd__ttl{margin-bottom:14px}
+  .potd__ttl img{width:170px}
+  .potd__name{font-size:28px;letter-spacing:-.005em}
+  .potd__desc{font-size:15px;max-width:60ch;-webkit-line-clamp:3}
+  .potd__meta{margin-top:16px;padding-top:14px}
+  .potd__meta .pill{font-size:30px}
+  .potd__cart{margin-top:16px;height:42px;min-height:42px;padding:0 22px;font-size:15px}
+  .potd__media{width:300px}
+}
+@media (max-width:400px){
+  .potd__in{grid-template-columns:minmax(0,1fr) 41%;gap:10px;padding:14px 10px 14px 14px}
+  .potd__ttl img{width:96px}
+  .potd__name{font-size:17px}
+  .potd__desc{font-size:13px}
+  .potd__meta .pill{font-size:21px}
+  .potd__cart{padding:0 14px}
+}
+@media (prefers-reduced-motion:reduce){.potd__frame{animation:none!important}}
+
 /* 07.12.2026: «Часто замовляють» на головній під кнопкою консультації — горизонтальна стрічка (scroll-snap, peek, стрілки на десктопі) */
 .hits{position:relative;margin:10px 0 26px;color:var(--text)}
 .hits[hidden]{display:none}

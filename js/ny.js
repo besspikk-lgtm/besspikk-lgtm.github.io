@@ -66,7 +66,8 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
-  /* ---------- порядок блоків головної: консультація → новорічний банер → розділи → банер «Кузовні роботи» → «Часто замовляють» ---------- */
+  /* ---------- порядок блоків головної: консультація → новорічний банер → «Вибір дня» → розділи → банер «Кузовні роботи» → «Часто замовляють»
+     (23.12.2026: «Вибір дня» повернуто під Санту; якщо новорічний банер вимкнено — «Вибір дня» одразу під консультацією) ---------- */
   var main = document.getElementById('catalog');
   var nyb = document.getElementById('nyb');
   var consult = document.querySelector('.consulttop');
@@ -74,6 +75,7 @@
   var chips = document.getElementById('chips');
   var bnr = document.getElementById('bnr');
   var hits = document.getElementById('hits');
+  var potd = document.getElementById('potd');
   var ORIG = main ? Array.prototype.slice.call(main.children) : [];
   function isHome() {
     var h = location.hash || '';
@@ -89,6 +91,7 @@
       var a = consult || main.firstElementChild;
       a = place(nyb, a);
       nyb.hidden = false;
+      if (potd) a = place(potd, a);
       a = place(cattiles, a);
       a = place(chips, a);
       a = place(bnr, a);
