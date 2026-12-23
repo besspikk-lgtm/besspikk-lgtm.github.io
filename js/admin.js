@@ -290,6 +290,19 @@ function discTag(p) {
 }
 const sel = new Set(); // 16.10: позначені товари для масових дій
 let lastList = [];
+/* 23.12.2026 (Alex): в адмінці, у розділі «Фарбопульти/пістолети», — підрозділи за виробниками.
+   Та сама логіка, що у фільтрі «Бренд» на сайті (js/app.js: gunBrand + gunBrandGroup): бренд або назва товару;
+   Meiji, SATA, Norber Alonso, TUBA — окремо, NTools, ITALCO, Auarita та решта — «Інші виробники». Лише адмінка, сайт не змінюється. */
+const GUN_BRANDS_A = [['meiji', /meiji/i], ['sata', /sata/i], ['norber', /norber|\balonso\b|\bfoxy\b/i], ['ntools', /ntools/i], ['italco', /italco/i], ['auarita', /auarita/i], ['tuba', /\btuba\b/i]];
+const GUN_GROUPS_A = [['', 'Усі'], ['meiji', 'Meiji'], ['sata', 'SATA'], ['norber', 'Norber Alonso'], ['tuba', 'TUBA'], ['other', 'Інші виробники']];
+let gunBrandSel = '';
+function gunBrandOf(p) {
+  const r = remote[p.id];
+  const brand = (r && r.brand !== undefined ? r.brand : (BASE[p.id] && BASE[p.id].brand)) || '';
+  const s = brand + ' ' + (p.name || '');
+  for (const [k, re] of GUN_BRANDS_A) if (re.test(s)) return ['meiji', 'sata', 'norber', 'tuba'].includes(k) ? k : 'other';
+  return 'other';
+}
 function fltMatch(p, flt) {
   switch (flt) {
     case 'changed': return p.changed || p.photoChanged;
@@ -322,8 +335,9 @@ function renderList() {
   const all = merged();
   fillTypes(all);
   const typ = $('#adm-type') ? $('#adm-type').value : '';
+  if (cat !== 'guns') gunBrandSel = '';
   const words = q ? q.split(' ').filter(Boolean) : [];
-  const list = all.filter((p) => {
+  const base = all.filter((p) => {
     if (cat !== 'all' && p.category !== cat && !(cat === 'cn' && p.category === 'pdr')) return false;
     if (typ && !(p.typ && p.typ.k === typ)) return false;
     if (!fltMatch(p, flt)) return false;
@@ -331,6 +345,8 @@ function renderList() {
     const hay = normQ(p.name + ' ' + p.code + ' ' + p.id + ' ' + (p.typ ? p.typ.t : '') + ' ' + ((BASE[p.id] && BASE[p.id].brand) || ''));
     return words.every((w) => hay.includes(w));
   });
+  renderGunBrands(cat, base);
+  const list = (cat === 'guns' && gunBrandSel) ? base.filter((p) => gunBrandOf(p) === gunBrandSel) : base;
   lastList = list;
   $('#adm-stats').textContent = 'Показано: ' + list.length + ' з ' + all.length + ' · змінено: ' + all.filter((p) => p.changed).length +
     ' · додано: ' + all.filter((p) => !p.isStatic).length + ' · приховано: ' + all.filter((p) => p.hidden).length +
@@ -351,6 +367,17 @@ function renderList() {
     '</li>').join('') || '<li class="muted">Нічого не знайдено.</li>';
   massInfo();
   lazyPhotos();
+}
+// чипи виробників: лічильники — серед товарів, що проходять решту фільтрів (розділ, тип, пошук, «Усі товари»), разом із прихованими
+function renderGunBrands(cat, base) {
+  const box = $('#adm-brands'); if (!box) return;
+  if (cat !== 'guns') { box.hidden = true; box.innerHTML = ''; return; }
+  const cnt = {}; base.forEach((p) => { const k = gunBrandOf(p); cnt[k] = (cnt[k] || 0) + 1; });
+  box.innerHTML = '<span class="adm-brands__l">Виробник</span>' + GUN_GROUPS_A.map(([k, t]) => {
+    const n = k ? (cnt[k] || 0) : base.length, on = gunBrandSel === k;
+    return '<button class="chip adm-brandb' + (on ? ' on' : '') + '" type="button" data-gunbrand="' + k + '" aria-pressed="' + on + '">' + esc(t) + '<small>' + n + '</small></button>';
+  }).join('');
+  box.hidden = false;
 }
 function thumbHTML(p) {
   const k = p.gallery[0];
@@ -1285,7 +1312,8 @@ async function bulkDiscount(remove) {
   const todo = remove ? list.filter(hasDisc) : list;
   if (!todo.length) { toast(remove ? 'У цій категорії немає товарів зі знижкою' : 'У цій категорії немає товарів з ціною'); return; }
   const cname = catById[cat] ? catById[cat].name : cat;
-  if (!confirm(remove ? 'Прибрати знижку в категорії «' + cname + '» (' + todo.length + ' тов.)? Ціни повернуться до старих.' : 'Знижка \u2212' + pct + '% на категорію «' + cname + '» (' + todo.length + ' тов.)? Нова ціна рахується від старої (якщо її немає — від поточної), округлення вниз до гривні.')) return;
+  const bnote = (cat === 'guns' && gunBrandSel) ? ' Увага: це вся категорія, усі виробники, а не лише «' + (GUN_GROUPS_A.find((g) => g[0] === gunBrandSel) || [])[1] + '».' : '';
+  if (!confirm(remove ? 'Прибрати знижку в категорії «' + cname + '» (' + todo.length + ' тов.)? Ціни повернуться до старих.' + bnote : 'Знижка \u2212' + pct + '% на категорію «' + cname + '» (' + todo.length + ' тов.)? Нова ціна рахується від старої (якщо її немає — від поточної), округлення вниз до гривні.' + bnote)) return;
   const btns = $$('#adm-bulk button'); btns.forEach((b) => { b.disabled = true; });
   let ok = 0, bad = 0;
   for (const p of todo) {
@@ -1315,7 +1343,8 @@ function bulkInfo() {
   const { cat, list } = bulkTargets();
   if (cat === 'all') { el.textContent = 'Оберіть категорію у фільтрі вище — знижка застосується до всіх її товарів з ціною (і прихованих).'; return; }
   const n = list.filter(hasDisc).length;
-  el.textContent = (catById[cat] ? catById[cat].name : cat) + ': товарів з ціною — ' + list.length + ', зі знижкою — ' + n + '.';
+  const bn = (cat === 'guns' && gunBrandSel) ? ' Виробник «' + (GUN_GROUPS_A.find((g) => g[0] === gunBrandSel) || [])[1] + '» тут не враховується: знижка буде на всю категорію, на всіх виробників.' : '';
+  el.textContent = (catById[cat] ? catById[cat].name : cat) + ': товарів з ціною — ' + list.length + ', зі знижкою — ' + n + '.' + bn;
 }
 /* ---------- масові дії (16.10.2026): позначені товари -> ціна / наявність / сховати-показати ---------- */
 const eurOfUah = (u) => Math.round(Number(u) / UAH_RATE * 1e4) / 1e4;
@@ -1543,6 +1572,7 @@ async function delPhotos(id, keys) {
 /* ---------- events ---------- */
 async function onClick(e) {
   const t = e.target.closest('button, a, [data-x]'); if (!t) return;
+  if (t.hasAttribute && t.hasAttribute('data-gunbrand')) { gunBrandSel = t.getAttribute('data-gunbrand') || ''; renderList(); bulkInfo(); return; }
   const { A, auth, F, db } = fb || {};
   if (extrasClick(t)) return;
   if (t.closest('[data-pane="bonus"]') && bonusClick(t)) return;

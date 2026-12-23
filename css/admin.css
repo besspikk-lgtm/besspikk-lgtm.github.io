@@ -580,3 +580,35 @@ label.btn{cursor:pointer}
 }
 .arow__bd .chipb.potdb{height:auto;min-height:0}
 @media (min-width:761px){.arow__bd .chipb.potdb{height:28px;padding:0 10px;font-size:12.5px}}
+
+
+/* ---------- 23.12.2026: адмінка на телефоні ширша за екран ----------
+   Правило «.adm-tools{grid-template-columns:minmax(200px,1fr) 180px 180px 160px auto}» (v3, 16.10) стояло поза медіазапитом
+   і перекривало мобільну сітку: колонки фіксованої ширини давали ~760 px. Повертаємо адаптивну сітку і дозволяємо колонкам стискатися. */
+@media (max-width:1100px){
+  .adm-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .adm-tools .adm-q{grid-column:1/-1}
+  .adm-addb{grid-column:1/-1}
+  .adm-addb .btn{flex:1;justify-content:center}
+}
+@media (max-width:760px){
+  .adm-tools{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
+  .adm-tools #adm-flt{grid-column:1/-1}
+}
+.adm-tools > *{min-width:0}
+.adm-tools select,.adm-tools input{min-width:0;max-width:100%}
+
+/* ---------- 23.12.2026: підрозділи за виробниками у «Фарбопультах» (лише адмінка) ---------- */
+.adm-brands{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.adm-brands[hidden]{display:none}
+.adm-brands__l{font-weight:700;color:var(--text);margin-right:4px}
+.adm-brands .adm-brandb{cursor:pointer;min-height:42px;font:inherit;font-weight:600;font-size:14px;padding:8px 14px;white-space:nowrap}
+@media (max-width:760px){
+  .adm-brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .adm-brands__l{grid-column:1/-1;margin:0}
+  .adm-brands .adm-brandb{width:100%;min-width:0;justify-content:space-between;white-space:normal}
+}
+@media (max-width:380px){
+  .adm-addb{flex-wrap:wrap}
+  .adm-addb .btn{flex:1 1 auto;padding-left:10px;padding-right:10px;white-space:nowrap}
+}
