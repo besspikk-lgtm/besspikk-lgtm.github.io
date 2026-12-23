@@ -32,7 +32,7 @@
     window.addEventListener('touchstart', go, { once: true, passive: true });
   })();
 
-  /* 23.12.2026: банер «Кузовні роботи» — стиснене відео MP4 (0,79 МБ) замість анімованого WebP (3,34 МБ), той самий ролик.
+  /* 23.12.2026: банер «Кузовні роботи» — відео MP4 замість анімованого WebP (3,34 МБ), той самий ролик.
      Вбудований браузер TikTok лишається на анімованому WebP (там відео відкривалось на весь екран). Якщо відео не заграло — повертаємо WebP. */
   (function bodyworkLite() {
     var im = document.getElementById('bnr-img');
@@ -47,9 +47,9 @@
     v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     ['muted', 'loop', 'autoplay', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture'].forEach(function (a) { v.setAttribute(a, ''); });
     v.setAttribute('preload', 'auto'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
-    v.width = 640; v.height = 360;
+    v.width = 720; v.height = 404;
     v.poster = 'img/banner-bodywork-poster.webp?v=20261125e';
-    var src = document.createElement('source'); src.src = 'img/banner-bodywork-lite.mp4?v=20261223e'; src.type = 'video/mp4';
+    var src = document.createElement('source'); src.src = 'img/banner-bodywork.mp4?v=20261223g'; src.type = 'video/mp4'; // 23.12.2026 (GB-80): чисте відео 720×404, 24 к/с замість стисненого lite (квадратики в темних місцях)
     v.appendChild(src);
     im.parentNode.replaceChild(v, im);
     var go = function () { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} };
