@@ -194,6 +194,7 @@ bs.forEach(function(b){b.addEventListener('click',function(){upd(b.getAttribute(
 })();
 </script>
 <script type="module" src="../../js/reviews.js?v=4"></script>
+<script>/* 23.12.2026 (GB-80): посилання …#vidguky одразу відкриває форму «Залишити відгук» */(function(){function op(){if(location.hash!=='#vidguky')return;var n=0,t=setInterval(function(){n++;var b=document.querySelector('#vidguky [data-rv-open]');if(b){clearInterval(t);b.click();}else if(document.querySelector('#vidguky .rvf')||n>60){clearInterval(t);}},150);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',op);else op();addEventListener('hashchange',op);})();</script>
 <script defer src="../../js/pp-cart.js?v=20261223d"></script>
 </body>
 </html>
