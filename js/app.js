@@ -2836,8 +2836,8 @@
         '<label>Ім’я<input data-f="name" value="' + esc(form.name || '') + '" autocomplete="name"></label>' +
         '<label>Телефон<input data-f="phone" value="' + esc(maskPhone(form.phone || '')) + '" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" maxlength="17"></label>' +
         payChoiceHTML() +
-        '<details class="cmore full"' + (form.city || form.note ? ' open' : '') + '><summary>Додати коментар</summary><div class="cform cform--more">' +
-        '<label class="full">Місто / доставка<input data-f="city" value="' + esc(form.city || '') + '" placeholder="Місто, спосіб доставки"></label>' +
+        '<label class="full cnp">Місто та відділення Нової пошти <span class="muted small">(необов’язково)</span><input data-f="city" value="' + esc(form.city || '') + '" placeholder="Наприклад: Чернівці, відділення №5" maxlength="200" autocomplete="off"></label>' +
+        '<details class="cmore full"' + (form.note ? ' open' : '') + '><summary>Додати коментар</summary><div class="cform cform--more">' +
         '<label class="full">Коментар<textarea data-f="note" rows="2" placeholder="Дюза, система, питання…">' + esc(form.note || '') + '</textarea></label>' +
         '</div></details>' +
       '</div>' +
