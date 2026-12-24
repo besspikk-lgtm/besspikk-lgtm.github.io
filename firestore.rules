@@ -124,7 +124,8 @@ service cloud.firestore {
         && request.time < timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) + duration.value(2, 'd');
     }
     match /stats/{day} {
-      allow get, list, delete: if isAdmin();
+      allow get, list: if isAdmin() || isOrderNotifier();
+      allow delete: if isAdmin();
       allow create: if statDay(day)
         && statKey(request.resource.data.k)
         && request.resource.data.keys().hasOnly(['k', request.resource.data.k])
@@ -134,6 +135,17 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['k', request.resource.data.k])
         && request.resource.data.diff(resource.data).affectedKeys().hasAll([request.resource.data.k])
         && request.resource.data[request.resource.data.k] == resource.data.get(request.resource.data.k, 0) + 1;
+    }
+
+    // 24.12.2026: топ карток за переглядами за добу (головна). Лише id товарів, без цифр; пише раз на добу службовий акаунт бота
+    match /public/hits {
+      allow get: if true;
+      allow create, update: if isOrderNotifier()
+        && request.resource.data.keys().hasOnly(['day', 'ids', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['day', 'ids', 'updatedAt'])
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.ids is list && request.resource.data.ids.size() >= 1 && request.resource.data.ids.size() <= 30
+        && request.resource.data.updatedAt is int;
     }
 
     // 08.10.2026: що додають у кошик (адмінка → «Статистика» → «Що додають у кошик»): cart_events/{авто-id}.

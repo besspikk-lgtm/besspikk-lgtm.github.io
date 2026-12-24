@@ -66,7 +66,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
-  /* ---------- порядок блоків головної: консультація → новорічний банер → «Вибір дня» → розділи → банер «Кузовні роботи» → «Часто замовляють»
+  /* ---------- порядок блоків головної: консультація → новорічний банер → «Вибір дня» → розділи → банер «Кузовні роботи» → «Популярні товари»
      (23.12.2026: «Вибір дня» повернуто під Санту; якщо новорічний банер вимкнено — «Вибір дня» одразу під консультацією) ---------- */
   var main = document.getElementById('catalog');
   var nyb = document.getElementById('nyb');

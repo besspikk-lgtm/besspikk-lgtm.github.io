@@ -813,7 +813,7 @@
     if (!sec || !tiles || !(state.cat === 'all' && !state.q)) return;
     if (tiles.parentNode === sec.parentNode && sec.nextElementSibling !== tiles) tiles.parentNode.insertBefore(sec, tiles);
   }
-  /* 07.12.2026: головна — «Часто замовляють» замість «Вибір дня».
+  /* 07.12.2026: головна — «Часто замовляють» замість «Вибір дня» (24.12.2026: «Популярні товари»).
      Список id — топ за частотою реальних замовлень (Firestore orders, 09.10–07.12.2026).
      Картки, ціни й наявність — з поточного каталогу (byId після applyRemote); сховані/відсутні пропускаємо. */
   var HITS = [
@@ -821,8 +821,68 @@
     '3m-tack-pad-07910', 'pal-873-gt-wet', 'barpicar-masking-film',
     'barpicar-pps-system', 'meiji-finer-core', 'mercator-gogrip'
   ];
+  /* 24.12.2026 (Alex): картки — за кількістю переглядів за минулу добу. Раз на добу о 00:10 сервер пише
+     public/hits = {day, ids, updatedAt} (лише id, без цифр). Сайт читає його через REST: 1 читання на відвідувача,
+     відповідь у localStorage до HITS_TTL. Порядок = порядок ids. Якщо документа немає, помилка або він старший
+     за 3 доби — попередній список HITS. Приховані, «Немає в наявності» й невідомі id пропускаємо. */
+  var HITS_KEY = 'alexbes_hits', HITS_TTL = 3 * 3600e3, HITS_MAX_AGE = 3 * 86400e3;
+  var HITS_URL = 'https://firestore.googleapis.com/v1/projects/alexbes-shop/databases/(default)/documents/public/hits';
+  var hitsIds = null, hitsFetchStarted = false, hitsCacheUsed = false;
+  function hitsOk(p) { return !!p && !p.hidden && !/немає/i.test(p.in_stock || ''); }
+  function hitsParseDoc(j) {
+    try {
+      var f = j && j.fields; if (!f) return null;
+      var day = f.day && f.day.stringValue, up = f.updatedAt && Number(f.updatedAt.integerValue);
+      var vals = f.ids && f.ids.arrayValue && f.ids.arrayValue.values;
+      if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !(up > 0) || !Array.isArray(vals)) return null;
+      var ids = vals.map(function (v) { return v && v.stringValue; }).filter(function (x) { return typeof x === 'string' && /^[\w-]{1,80}$/.test(x); });
+      return ids.length ? { day: day, ids: ids.slice(0, 30), updatedAt: up } : null;
+    } catch (e) { return null; }
+  }
+  function hitsFresh(doc) { return !!doc && Date.now() - doc.updatedAt < HITS_MAX_AGE && doc.updatedAt - Date.now() < 86400e3; }
+  function hitsCacheRead() { try { var c = JSON.parse(localStorage.getItem(HITS_KEY) || 'null'); return c && typeof c === 'object' ? c : null; } catch (e) { return null; } }
+  function hitsUseDoc(doc) { hitsIds = hitsFresh(doc) ? doc.ids : null; }
   function hitsList() {
-    return HITS.map(function (id) { return byId[id]; }).filter(function (p) { return p && !p.hidden; });
+    var src = hitsIds && hitsIds.length ? hitsIds : null;
+    var list = src ? src.map(function (id) { return byId[aliasId(id)]; }).filter(hitsOk) : [];
+    if (src && list.length < 3) list = []; // після фільтра майже порожньо — запасний список
+    if (!list.length) list = HITS.map(function (id) { return byId[id]; }).filter(hitsOk);
+    var seen = {};
+    return list.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
+  }
+  function hitsApply() {
+    var sec = $('#hits'), ul = $('#hits-track'); if (!sec || !ul) return;
+    var before = [];
+    Array.prototype.forEach.call(ul.children, function (li) { var n = li.querySelector('[data-open]'); if (n) before.push(n.getAttribute('data-open')); });
+    var after = hitsList().map(function (p) { return p.id; }).join(',');
+    if (before.join(',') !== after || sec.hidden) renderHits();
+  }
+  function hitsLoad() {
+    if (!hitsCacheUsed) { // кеш читаємо синхронно до першого показу — без стрибка розмітки
+      hitsCacheUsed = true;
+      var c0 = hitsCacheRead();
+      if (c0 && c0.doc) hitsUseDoc(c0.doc);
+    }
+    if (hitsFetchStarted) return;
+    hitsFetchStarted = true;
+    var c = hitsCacheRead();
+    if (c && c.t && Date.now() - c.t < HITS_TTL && Date.now() >= c.t) return; // кеш свіжий — без читання
+    if (!window.fetch) return;
+    var run = function () {
+      fetch(HITS_URL, { cache: 'no-store' }).then(function (r) {
+        if (r.status === 404) return { missing: true };
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        var missing = !!(j && j.missing);
+        var doc = missing ? null : hitsParseDoc(j);
+        if (!doc && !missing) return; // некоректний документ — лишаємо як є
+        try { localStorage.setItem(HITS_KEY, JSON.stringify({ t: Date.now(), doc: doc })); } catch (e) {}
+        hitsUseDoc(doc);
+        hitsApply();
+      }).catch(function () { /* помилка/403 — лишаємо кеш або запасний HITS */ });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 300);
   }
   function hitsCardW(track) {
     var c = track.querySelector('.card');
@@ -860,6 +920,7 @@
   function renderHits() {
     var sec = $('#hits'), ul = $('#hits-track'); if (!sec || !ul) return;
     var idle = state.cat === 'all' && !state.q;
+    hitsLoad();
     var list = hitsList();
     if (!idle || !list.length) { sec.hidden = true; ul.innerHTML = ''; return; }
     sec.hidden = false;

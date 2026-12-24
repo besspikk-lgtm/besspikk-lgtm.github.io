@@ -5,7 +5,7 @@
   <meta name="google-site-verification" content="UdZZAUpGEVCPatInbFnqzQVIGARdwcYxT8WAaLbFbe4" />
   <meta http-equiv="content-language" content="uk">
 <meta charset="utf-8">
-<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261224a';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
+<script>/* 19.10: самоперевірка версії — якщо браузер показав застарілу сторінку з кешу, перезавантажуємо свіжу */(function(){var B='20261224b';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(v&&v!==B){var k='alexbes_vr_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('r',v);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Фарбопульти Meiji, SATA і автофарби PALINAL | Alex_bes, Чернівці</title>
@@ -156,7 +156,7 @@
   </section>
 
   <!-- 23.12.2026 (Alex: «Під сантою зроби товар дня як було раніше»): «Вибір дня» знову на головній — під новорічним банером «З Новим роком!», над плитками розділів
-       (порядок виставляє js/ny.js; якщо банера немає — одразу під «Отримати консультацію»). Товар — products/_potd зі зведеного products/_catalog. «Часто замовляють» лишається. -->
+       (порядок виставляє js/ny.js; якщо банера немає — одразу під «Отримати консультацію»). Товар — products/_potd зі зведеного products/_catalog. «Популярні товари» (раніше «Часто замовляють») лишається. -->
   <section class="potd" id="potd" aria-labelledby="potd-ttl" hidden>
     <div class="potd__frame">
       <div class="potd__in" id="potd-in"></div>
@@ -189,13 +189,13 @@
     <div class="bnr__dots" id="bnr-dots" role="group" aria-label="Слайди банера" hidden></div>
   </section>
 
-  <!-- 07.12.2026: «Часто замовляють» замість «Вибір дня»; картки й ціни з поточного каталогу -->
+  <!-- 07.12.2026: «Часто замовляють» замість «Вибір дня»; картки й ціни з поточного каталогу. 24.12.2026: «Популярні товари» — за переглядами за минулу добу (public/hits) -->
   <section class="hits hits--split" id="hits" aria-labelledby="hits-ttl" hidden>
     <div class="hits__shell">
       <div class="hits__hd">
         <p class="hits__kicker">Підбірка</p>
-        <h2 id="hits-ttl">Часто замовляють</h2>
-        <p class="hits__lead">Товари, які найчастіше беруть у замовленнях. Гортайте праворуч.</p>
+        <h2 id="hits-ttl">Популярні товари</h2>
+        <p class="hits__lead">Картки, які найчастіше переглядали за минулу добу. Гортайте праворуч.</p>
       </div>
       <div class="hits__stage">
         <div class="hits__nav">
@@ -539,16 +539,16 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script defer src="data/products.js?v=20261224a"></script>
+<script defer src="data/products.js?v=20261224b"></script>
 <script defer src="js/media.js?v=2"></script>
 <script defer src="js/invoice.js?v=20261221a"></script>
-<script defer src="js/app.js?v=20261224a"></script>
-<script defer src="js/ny.js?v=20261224a"></script>
+<script defer src="js/app.js?v=20261224b"></script>
+<script defer src="js/ny.js?v=20261224b"></script>
 <script defer src="js/ux.js?v=6"></script>
 <script type="module" src="js/fb.js?v=20261221a"></script>
 <script type="module" src="js/reviews.js?v=4"></script>
 <script defer src="js/radio.js?v=20261221a"></script>
 <script data-goatcounter="https://alexbes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/finer-core-catalog.js?v=20261224a" defer></script>
+<script src="js/finer-core-catalog.js?v=20261224b" defer></script>
 </body>
 </html>
