@@ -2445,3 +2445,34 @@ html.ny-paused .potd__frame{animation-play-state:paused!important}
   .results .toolbar h2{grid-column:1/-1;grid-row:2;width:100%;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:manual;line-height:1.25}
   .results .toolbar .backcat[hidden]~.sort{grid-column:1/-1}
 }
+
+/* 24.12.2026: Meiji FINER-CORE — вибір комплектації та додатків */
+.fc{margin:2px 0 4px}
+.fc__opts{display:grid;gap:8px;margin-bottom:12px}
+.fc__o{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 14px 6px 6px;border:1px solid var(--line2,var(--line));border-radius:14px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.fc__o.on{border-color:rgba(255,215,0,.8);background:rgba(255,215,0,.07)}
+.fc__ph{flex:none;width:52px;height:52px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fc__ph img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;box-sizing:border-box}
+.fc__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fc__tx b{font-size:15px;font-weight:700;letter-spacing:.01em}
+.fc__sub{font-size:13px;color:var(--muted)}
+.fc__ask{font-size:12px;color:var(--muted);opacity:.85}
+.fc__o.on .fc__sub{color:var(--text2)}
+.fc__dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+.fc__o.on .fc__dot{border:5px solid var(--yellow,#ffd700)}
+.fc__at{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--text2);margin:4px 0 8px}
+.fc__accs{display:grid;gap:6px}
+.fc__a{display:flex;align-items:center;gap:12px;min-height:60px;padding:4px 6px 4px 6px;border:1px solid var(--line2,var(--line));border-radius:14px}
+.fc__a.on{border-color:rgba(255,215,0,.6)}
+.fc__a .fc__ph{width:48px;height:48px}
+.fc__pr{font-size:13px;color:var(--yellow,#ffd700);font-weight:600}
+.fc__a--off{opacity:.6}
+.fc__a--off .fc__pr{color:var(--muted)}
+.fc__yn{flex:none;display:inline-flex;border:1px solid var(--line2,var(--line));border-radius:999px;padding:2px;gap:2px}
+.fc__y{min-width:46px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--text2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.fc__y.on{background:rgba(255,255,255,.1);color:#fff}
+.fc__y[data-fc-v="1"].on{background:var(--yellow,#ffd700);color:#0a1a36}
+.fc__y:disabled{cursor:default}
+.fc__sel{margin-top:8px}
+.fc__old{margin:0 0 8px}
+@media (max-width:359px){.fc__a{gap:8px}.fc__y{min-width:42px;padding:0 9px}}

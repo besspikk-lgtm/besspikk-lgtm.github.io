@@ -2136,12 +2136,115 @@
           '<button class="rel__add" type="button" data-radd="' + esc(x.id) + '">В кошик</button></li>';
       }).join('') + '</ul></section>';
   }
+  /* ---------- 24.12.2026: Meiji FINER-CORE — комплектація (1.3 HVLP / 1.3 SP / 1.5 SP) + додатки «Так / Ні» ----------
+     Номери варіантів (vi) у даних НЕ змінюються: 0 = 1.3 SP, 1 = 1.3 HVLP, 2 = 1.5 SP, 3 = 1.5 HVLP (старі кошики/замовлення).
+     Варіант шукаємо за підписом; якщо підписи в адмінці змінено — показуємо старий вибір. 1.5 HVLP у виборі не пропонується. */
+  var FC_ID = 'meiji-finer-core';
+  var FC_HVLP_ASK = false; // «наявність уточнюйте» біля 1.3 HVLP — поставити false, коли Alex підтвердить наявність
+  var FC_GUN_PHOTO = 'img/p/meiji-finer-core-2.webp?v=20261017g';
+  var FC_OPTS = [
+    { key: '13h', t: '1.3 HVLP', s: 'базовий', ask: true },
+    { key: '13s', t: '1.3 SP', s: 'універсал' },
+    { key: '15s', t: '1.5 SP', s: 'лаковий' }
+  ];
+  var FC_ACC = [
+    { id: 'meiji-cup', t: 'Бачок' },
+    { id: 'pps-adapter', t: 'PPS перехідник' },
+    { id: 'meiji-mard', t: 'Манометр електронний' },
+    { id: 'meiji-mar', t: 'Манометр механічний' }
+  ];
+  function fcViByKey(p, key) {
+    var vs = (p && p.variants) || [];
+    for (var i = 0; i < vs.length; i++) {
+      var l = String((vs[i] && vs[i].label) || '');
+      var d13 = /1[.,]3/.test(l), d15 = /1[.,]5/.test(l), hv = /HVLP/i.test(l), sp = /\bSP\b/i.test(l);
+      if (key === '13h' && d13 && hv) return i;
+      if (key === '13s' && d13 && sp && !hv) return i;
+      if (key === '15s' && d15 && sp && !hv) return i;
+      if (key === '15h' && d15 && hv) return i;
+    }
+    return -1;
+  }
+  function fcOn(p) {
+    if (!p || p.id !== FC_ID || !p.variants || p.variants.length < 3) return false;
+    return fcViByKey(p, '13h') >= 0 && fcViByKey(p, '13s') >= 0 && fcViByKey(p, '15s') >= 0;
+  }
+  function fcKeyOfVi(p, vi) {
+    for (var i = 0; i < FC_OPTS.length; i++) if (fcViByKey(p, FC_OPTS[i].key) === vi) return FC_OPTS[i].key;
+    return null;
+  }
+  function fcLabel(p, vi) { // людський підпис варіанта для «Обрано», кошика, замовлення
+    if (!p || p.id !== FC_ID) return null;
+    var k = fcKeyOfVi(p, vi); if (!k) return null;
+    var o = FC_OPTS.filter(function (x) { return x.key === k; })[0];
+    return o.t + ' · ' + o.s;
+  }
+  function fcAccOk(id) { var a = byId[id]; return !!(a && !a.hidden && !/немає/i.test(a.in_stock || '') && a.price_eur != null); }
+  function fcAccSel() { // вибрані доступні додатки
+    if (!pmState || pmState.id !== FC_ID || !fcOn(byId[FC_ID])) return [];
+    var s = pmState.fcAcc || {};
+    return FC_ACC.filter(function (a) { return s[a.id] && fcAccOk(a.id); });
+  }
+  function fcAccSumUah(list) { return list.reduce(function (s, a) { return s + toUah(byId[a.id].price_eur); }, 0); }
+  function fcTotalUah() { // ціна вибраного варіанта + додатки (за 1 комплект)
+    var p = byId[FC_ID], up = unitPrice(p, pmState.vi);
+    if (up == null) return null;
+    return toUah(up) + fcAccSumUah(fcAccSel());
+  }
+  function fcAccSumUahIds(ids) { return ids.reduce(function (s, x) { return s + toUah(byId[x].price_eur); }, 0); }
+  function fcImg(src) { return '<span class="fc__ph"><img src="' + esc(src) + '" alt="" width="52" height="52" loading="lazy" decoding="async"></span>'; }
+  function fcPhotoOf(a) { var g = galleryOf(a)[0]; return (g && g.src) || a.photo || ''; }
+  function fcPickerHTML(p) {
+    var sel = fcAccSel(), accU = fcAccSumUah(sel);
+    var curKey = fcKeyOfVi(p, pmState.vi);
+    var h = '<div class="fc" data-fc><div class="vars__t">Комплектація</div><div class="fc__opts" role="radiogroup" aria-label="Комплектація">';
+    FC_OPTS.forEach(function (o) {
+      var vi = fcViByKey(p, o.key), on = curKey === o.key;
+      h += '<button type="button" class="fc__o' + (on ? ' on' : '') + '" data-var="' + vi + '" role="radio" aria-checked="' + on + '">' +
+        fcImg(FC_GUN_PHOTO) +
+        '<span class="fc__tx"><b>' + o.t + '</b><span class="fc__sub">' + o.s + '</span>' + (o.ask && FC_HVLP_ASK ? '<span class="fc__ask">наявність уточнюйте</span>' : '') + '</span>' +
+        '<span class="fc__dot" aria-hidden="true"></span></button>';
+    });
+    h += '</div>';
+    if (!curKey && pmState.vi >= 0) { var ov = variantOf(p, pmState.vi); h += '<p class="fc__old muted small">Цієї комплектації (' + esc(uahText((ov && ov.label) || '')) + ') більше немає у виборі — оберіть одну з трьох.</p>'; }
+    h += '<div class="fc__at">Додатково</div><div class="fc__accs">';
+    FC_ACC.forEach(function (a) {
+      var ap = byId[a.id], ok = fcAccOk(a.id), on = ok && sel.indexOf(a) >= 0;
+      var ph = ap ? fcPhotoOf(ap) : '';
+      h += '<div class="fc__a' + (on ? ' on' : '') + (ok ? '' : ' fc__a--off') + '">' + (ph ? fcImg(ph) : '<span class="fc__ph"></span>') +
+        '<span class="fc__tx"><b>' + a.t + '</b><span class="fc__pr">' + (ok ? '+ ' + fmtUah(toUah(ap.price_eur)).replace(/ /g, '\u00a0') : 'немає в наявності') + '</span></span>' +
+        '<span class="fc__yn" role="radiogroup" aria-label="' + a.t + '">' +
+          '<button type="button" class="fc__y' + (!on ? ' on' : '') + '" data-fc-acc="' + a.id + '" data-fc-v="0" role="radio" aria-checked="' + !on + '"' + (ok ? '' : ' disabled') + '>Ні</button>' +
+          '<button type="button" class="fc__y' + (on ? ' on' : '') + '" data-fc-acc="' + a.id + '" data-fc-v="1" role="radio" aria-checked="' + on + '"' + (ok ? '' : ' disabled') + '>Так</button>' +
+        '</span></div>';
+    });
+    h += '</div>';
+    var up = unitPrice(p, pmState.vi), kl = fcLabel(p, pmState.vi);
+    if (up != null) {
+      h += '<p class="vars__sel fc__sel muted small">Обрано: ' + esc(kl || uahText((variantOf(p, pmState.vi) || {}).label || '')) +
+        (sel.length ? ' + ' + sel.map(function (a) { return a.t.toLowerCase().replace(/^pps/, 'PPS'); }).join(', ') : '') +
+        ' — ' + fmtUah(toUah(up) + accU).replace(/ /g, '\u00a0') + (sel.length ? ' за комплект' : '') + '</p>';
+    }
+    return h + '</div>';
+  }
+  function fcAddAccToCart(qty) { // додатки — окремими рядками наявних товарів
+    var sel = fcAccSel(), names = [];
+    sel.forEach(function (a) {
+      var l = cart.filter(function (x) { return x.id === a.id && (x.vi | 0) === 0; })[0];
+      if (l) l.qty += qty; else cart.push({ id: a.id, vi: 0, qty: qty });
+      stat('cart', 'cart:' + a.id + ':0');
+      names.push(a.t.toLowerCase().replace(/^pps/, 'PPS'));
+    });
+    if (sel.length) { saveCart(); updateBadges(true); }
+    return names;
+  }
   function renderProduct() {
     spinStop();
     var p = byId[pmState.id];
     var vtl = (BASE[p.id] && BASE[p.id].variant_title) || p.variant_title || ''; // 17.10: назва вибору (напр. «Колір») — підпис над кнопками варіантів
     var axes = BASE[p.id] && BASE[p.id].variant_axes, nAx = axes ? axes.reduce(function (m, a) { return m * a.o.length; }, 1) : 0;
-    if (axes && p.variants && p.variants.length === nAx) { // 23.10.2026: окремі вибори (напр. Дюза / Голова); variants — усі комбінації по порядку осей
+    if (fcOn(p)) { vars = fcPickerHTML(p); } // 24.12: FINER-CORE — комплектація + додатки
+    else     if (axes && p.variants && p.variants.length === nAx) { // 23.10.2026: окремі вибори (напр. Дюза / Голова); variants — усі комбінації по порядку осей
       var cur = [], r = Math.max(0, pmState.vi); for (var ai = axes.length - 1; ai >= 0; ai--) { cur[ai] = r % axes[ai].o.length; r = Math.floor(r / axes[ai].o.length); }
       var noSel = pmState.vi < 0;
       var idxOf = function (c) { return c.reduce(function (s, x, k) { return s * axes[k].o.length + x; }, 0); };
@@ -2159,9 +2262,11 @@
       return '<button type="button" class="var' + (i === pmState.vi ? ' on' : '') + '" data-var="' + i + '" role="radio" aria-checked="' + (i === pmState.vi) + '">' + esc(uahText(v.label)) + vpr + '</button>';
     }).join('') + '</div>' + (p.hardener_note ? '<p class="vars__sel muted small">' + esc(p.hardener_note) + '</p>' : '') : '';
     var upNow = unitPrice(p, pmState.vi);
+    var fcExtra = fcOn(p) && upNow != null ? fcAccSumUah(fcAccSel()) : 0; // 24.12: додатки FINER-CORE
+    if (fcExtra) upNow = upNow + fcExtra / CONFIG.uahRate;
     var pmOld = upNow != null ? unitOld(p, pmState.vi) : null;
-    var price = upNow != null ? '<span class="pill' + (pmOld != null ? ' pill--sale' : '') + '" style="font-size:22px;padding:7px 16px">' + uah(upNow) + (unitLabel(p, pmState.vi) ? ' <small>· ' + esc(uahText(unitLabel(p, pmState.vi))) + '</small>' : '') + '</span>' + oldHTML(pmOld, upNow, 'pold--pm')
-      : '<span class="pill pill--ask" style="font-size:16px;padding:7px 16px">Ціну уточнюйте</span>' + (unitLabel(p, pmState.vi) ? ' <small class="muted">· ' + esc(uahText(unitLabel(p, pmState.vi))) + '</small>' : '') + (p.price_uah_original ? ' <span class="muted small">у пості: ' + esc(p.price_uah_original) + '</span>' : '');
+    var price = upNow != null ? '<span class="pill' + (pmOld != null ? ' pill--sale' : '') + '" style="font-size:22px;padding:7px 16px">' + uah(upNow) + ((fcLabel(p, pmState.vi) || unitLabel(p, pmState.vi)) ? ' <small>· ' + esc(uahText((fcLabel(p, pmState.vi) || unitLabel(p, pmState.vi)))) + '</small>' : '') + '</span>' + oldHTML(pmOld, upNow, 'pold--pm')
+      : '<span class="pill pill--ask" style="font-size:16px;padding:7px 16px">Ціну уточнюйте</span>' + ((fcLabel(p, pmState.vi) || unitLabel(p, pmState.vi)) ? ' <small class="muted">· ' + esc(uahText((fcLabel(p, pmState.vi) || unitLabel(p, pmState.vi)))) + '</small>' : '') + (p.price_uah_original ? ' <span class="muted small">у пості: ' + esc(p.price_uah_original) + '</span>' : '');
     var src = (p.source || []).filter(function (u) { return /^https:\/\/t\.me\//.test(u); })[0];
     var tgAsk = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/alex_bes_shoping') + '&text=' + encodeURIComponent('Вітаю! Цікавить: ' + p.name + (hasPrice(p) ? '' : ' — яка ціна?'));
     $('#pm').innerHTML =
@@ -2203,7 +2308,7 @@
     stat('cart', 'cart:' + id + ':' + vi);
     var p = byId[id];
     cartEvent(p, vi, qty, src);
-    toast('Додано: ' + p.name + (variantOf(p, vi) ? ' (' + uahText(variantOf(p, vi).label) + ')' : ''));
+    toast('Додано: ' + p.name + (variantOf(p, vi) ? ' (' + (fcLabel(p, vi) || uahText(variantOf(p, vi).label)) + ')' : ''));
   }
   function updateBadges(bump) {
     var n = cartCount();
@@ -2775,7 +2880,7 @@
     var sum = 0, ask = 0;
     cart.forEach(function (l, i) {
       var p = byId[l.id], v = variantOf(p, l.vi), up = unitPrice(p, l.vi);
-      var nm = p.name + (v ? ' (' + v.label + ')' : (p.price_label ? ' (' + p.price_label + ')' : ''));
+      var nm = p.name + (v ? ' (' + (fcLabel(p, l.vi) || v.label) + ')' : (p.price_label ? ' (' + p.price_label + ')' : ''));
       nm = uahText(nm).replace(/\u00a0/g, ' ');
       if (up != null) { sum += toUah(up) * l.qty; lines.push((i + 1) + '. ' + nm + ' — ' + l.qty + ' шт × ' + uahTxt(up) + ' = ' + fmtUah(toUah(up) * l.qty)); }
       else { ask++; lines.push((i + 1) + '. ' + nm + ' — ' + l.qty + ' шт — ціну уточнити'); }
@@ -2881,8 +2986,9 @@
     if (vs.length > 1) {
       return '<label class="citem__vl"><span class="sr-only">Варіант</span><select class="citem__var" data-cvi="' + i + '" aria-label="Варіант: ' + esc(p.name) + '">' +
         vs.map(function (v, k) {
+          if (p.id === FC_ID && fcOn(p) && !fcKeyOfVi(p, k) && k !== (l.vi | 0)) return ''; // 24.12: FINER-CORE 1.5 HVLP не пропонуємо; у старому кошику лишається видимим
           if (v && noHardLabel(v.label) && k !== (l.vi | 0)) return ''; // 23.12: прибраний варіант не пропонуємо; у старому кошику, де він уже обраний, лишається видимим
-          var lb = uahText((v && v.label) || ('Варіант ' + (k + 1)));
+          var lb = fcLabel(p, k) || uahText((v && v.label) || ('Варіант ' + (k + 1)));
           var pr = v && v.price_eur != null ? ' — ' + uah(v.price_eur) : '';
           return '<option value="' + k + '"' + (k === (l.vi | 0) ? ' selected' : '') + '>' + esc(lb + pr) + '</option>';
         }).join('') + '</select></label>';
@@ -3392,7 +3498,8 @@
     if (t.hasAttribute('data-vid')) { playVideo(+t.getAttribute('data-vid')); return; }
     if (t.hasAttribute('data-vid-link')) { var vp = byId[pmState.id]; if (vp) track('відео/' + vp.id, 'Відео (посилання): ' + vp.name); return; }
     if (t.hasAttribute('data-q')) { pmState.qty = Math.max(1, (parseInt($('#pmq').value, 10) || 1) + +t.getAttribute('data-q')); $('#pmq').value = pmState.qty; return; }
-    if (t.hasAttribute('data-addpm')) { pmState.qty = Math.max(1, parseInt($('#pmq').value, 10) || 1); addToCart(pmState.id, pmState.vi, pmState.qty, cartSrc(t)); return; }
+    if (t.hasAttribute('data-addpm')) { pmState.qty = Math.max(1, parseInt($('#pmq').value, 10) || 1); if (fcOn(byId[pmState.id]) && !fcKeyOfVi(byId[pmState.id], pmState.vi)) { toast('Оберіть, будь ласка, комплектацію'); return; } addToCart(pmState.id, pmState.vi, pmState.qty, cartSrc(t)); if (fcOn(byId[pmState.id])) { var fcn = fcAddAccToCart(pmState.qty); if (fcn.length) toast('Додано: ' + byId[pmState.id].name + ' + ' + fcn.join(', ')); } return; }
+    if (t.hasAttribute('data-fc-acc')) { if (t.disabled) return; pmState.fcAcc = pmState.fcAcc || {}; pmState.fcAcc[t.getAttribute('data-fc-acc')] = t.getAttribute('data-fc-v') === '1'; var sc0 = $('#pmodal .modal__box'), st0 = sc0 ? sc0.scrollTop : 0; renderProduct(); if (sc0) sc0.scrollTop = st0; var nb = $('#pm [data-fc-acc="' + t.getAttribute('data-fc-acc') + '"][data-fc-v="' + t.getAttribute('data-fc-v') + '"]'); if (nb && t.matches(':focus-visible')) nb.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-cmp')) { toggleCmp(t.getAttribute('data-cmp')); return; }
     if (t.hasAttribute('data-cmp-rm')) { var ri = cmpIds.indexOf(t.getAttribute('data-cmp-rm')); if (ri >= 0) cmpIds.splice(ri, 1); cmpSave(); cmpSync(); renderCompare(); return; }
     if (t.hasAttribute('data-cmp-clear')) { cmpIds = []; cmpSave(); cmpSync(); if (openModalEl && openModalEl === $('#cmpmodal')) renderCompare(); toast('Порівняння очищено'); return; }
@@ -3776,17 +3883,19 @@
   var quick = null; // { id, vi, qty, busy }
   function quickLine(p, vi, qty) {
     var v = variantOf(p, vi), up = unitPrice(p, vi);
-    return { name: p.name + (v ? ' (' + uahText(v.label).replace(/\u00a0/g, ' ') + ')' : ''), up: up, sum: up != null ? toUah(up) * qty : null };
+    return { name: p.name + (v ? ' (' + (fcLabel(p, vi) || uahText(v.label)).replace(/\u00a0/g, ' ') + ')' : ''), up: up, sum: up != null ? toUah(up) * qty : null };
   }
   function quickOpen(id, mode) {
     var p = byId[id]; if (!p) return; var tg = mode === 'tg' || mode === 'wa', wa = mode === 'wa'; // 22.10: «WhatsApp» — та сама форма, канал «WhatsApp» // 22.10: «Telegram» на картці / в липкій панелі — та сама форма, канал «Telegram особисто»
     var vi = pmState.id === id ? pmState.vi : firstRealVi(p), qty = pmState.id === id ? Math.max(1, Math.min(999, parseInt(($('#pmq') || {}).value, 10) || 1)) : 1;
     quick = { id: id, vi: vi, qty: qty, busy: false, tg: tg, wa: wa };
+    quick.acc = (pmState.id === id && fcOn(p)) ? fcAccSel().map(function (a) { return a.id; }) : []; // 24.12: додатки FINER-CORE
     var L = quickLine(p, vi, qty);
+    if (quick.acc.length && L.sum != null) { var qax = quick.acc.map(function (x) { return byId[x]; }); L = { name: L.name, up: L.up, sum: L.sum + fcAccSumUahIds(quick.acc) * qty, acc: qax }; }
     track('швидке/відкрито/' + id, 'Купити в один клік (відкрито): ' + p.name);
     sheetOpen('quick',
       '<h3 class="sheet__ttl" id="sheet-ttl">' + (wa ? svgI(IC.wa, 20) + 'Замовити в WhatsApp' : tg ? svgI(IC.tg, 20) + 'Замовити в Telegram' : svgI(IC.bolt, 20) + 'Купити в один клік') + '</h3>' +
-      '<div class="qk__item"><img ' + mainImg(p, SZ_SM) + ' alt="" width="64" height="64"><div><b>' + esc(L.name) + '</b><span>' + qty + ' шт' + (L.sum != null ? ' · ' + fmtUah(L.sum).replace(/ /g, '\u00a0') : ' · ціну уточнимо') + '</span></div></div>' +
+      '<div class="qk__item"><img ' + mainImg(p, SZ_SM) + ' alt="" width="64" height="64"><div><b>' + esc(L.name) + '</b><span>' + qty + ' шт' + (L.sum != null ? ' · ' + fmtUah(L.sum).replace(/ /g, '\u00a0') : ' · ціну уточнимо') + '</span>' + (L.acc ? L.acc.map(function (a) { return '<span>+ ' + esc(a.name) + ' · ' + qty + ' шт · ' + fmtUah(toUah(a.price_eur) * qty).replace(/ /g, '\u00a0') + '</span>'; }).join('') : '') + '</div></div>' +
       '<form class="qk__form" id="qkform" novalidate>' +
         '<label>Ім’я<input name="name" maxlength="100" autocomplete="name" required value="' + esc(form.name || '') + '" data-autofocus></label>' +
         '<label>Телефон<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required placeholder="0XX XXX XX XX" value="' + esc(form.phone || '') + '"></label>' +
@@ -3816,16 +3925,27 @@
     var text = [(quick.tg ? 'Замовлення з сайту ' + CONFIG.siteName + (quick.wa ? ' (WhatsApp)' : ' (Telegram)') : QUICK_MARK + ' (в один клік) з сайту ' + CONFIG.siteName), '',
       '1. ' + L.name + ' — ' + quick.qty + ' шт' + (L.up != null ? ' × ' + uahTxt(L.up) + ' = ' + fmtUah(L.sum) : ' — ціну уточнити'),
       '', "Ім'я: " + name, 'Телефон: ' + phone, '', 'Передзвоніть, будь ласка, для підтвердження.'].join('\n');
+    var qAcc = (quick.acc || []).filter(function (x) { return fcAccOk(x); }).map(function (x) { return byId[x]; }); // 24.12
+    if (qAcc.length) {
+      var tl = text.split('\n'), gi = tl.indexOf('1. ' + L.name + ' — ' + quick.qty + ' шт' + (L.up != null ? ' × ' + uahTxt(L.up) + ' = ' + fmtUah(L.sum) : ' — ціну уточнити'));
+      var extra = qAcc.map(function (a, k) { return (k + 2) + '. ' + a.name + ' — ' + quick.qty + ' шт × ' + uahTxt(a.price_eur) + ' = ' + fmtUah(toUah(a.price_eur) * quick.qty); });
+      if (gi >= 0) tl.splice.apply(tl, [gi + 1, 0].concat(extra));
+      text = tl.join('\n');
+      if (L.sum != null) text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Разом: ' + fmtUah((L.sum || 0) + qAcc.reduce(function (s2, a) { return s2 + toUah(a.price_eur) * quick.qty; }, 0)) + '\n\nПередзвоніть, будь ласка, для підтвердження.');
+    }
     var qsum = L.sum != null ? L.sum : 0;
-    var qparts = { sum: qsum, eligible: discExempt(p) ? 0 : qsum, guns: discExempt(p) ? qsum : 0, qlines: [{ id: p.id, up: L.up != null ? toUah(L.up) : null, qty: quick.qty }] };
+    if (qAcc.length && L.sum != null) qsum += qAcc.reduce(function (s2, a) { return s2 + toUah(a.price_eur) * quick.qty; }, 0);
+    var qAccGuns = qAcc.reduce(function (s2, a) { return s2 + (discExempt(a) ? toUah(a.price_eur) * quick.qty : 0); }, 0), qAccSum = qAcc.reduce(function (s2, a) { return s2 + toUah(a.price_eur) * quick.qty; }, 0);
+    var qparts = { sum: qsum, eligible: (discExempt(p) ? 0 : qsum - qAccSum) + (qAccSum - qAccGuns), guns: (discExempt(p) ? qsum - qAccSum : 0) + qAccGuns, qlines: [{ id: p.id, up: L.up != null ? toUah(L.up) : null, qty: quick.qty }].concat(qAcc.map(function (a) { return { id: a.id, up: toUah(a.price_eur), qty: quick.qty }; })) };
     var qm = acctMeta(qparts);
     if (quick.tg) { qm = qm || { id: '_acct', uid: '' }; qm.ch = quick.wa ? 'whatsapp' : 'telegram-personal'; text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Підтвердіть, будь ласка, замовлення.'); }
-    var qit = qm ? [it, qm] : [it];
+    var qit = [it].concat(qAcc.map(function (a) { return { id: clipS(a.id, 80), name: clipS(a.name, 300), qty: quick.qty, price_uah: toUah(a.price_eur) }; }));
+    if (qm) qit.push(qm);
     if (qm && qm.discountAmount) { qsum = qm.total; text += '\n\n' + (qm.discountKind === 'bonus' ? 'Знижка бонусами' : 'Знижка ' + qm.discountPct + '% ' + (qm.discountLabel || (qm.promoCode ? 'за промокодом ' + qm.promoCode : 'персональна'))) + (qm.discountGuns ? ' (на фарбопульти не діє)' : '') + ': −' + fmtUah(qm.discountAmount) + '. Разом зі знижкою: ' + fmtUah(qsum); }
     if (qm && qm.bonusMode === 'earn' && qm.bonusEarn) text += '\n\nВибір: зібрати бонуси — +' + qm.bonusEarn + ' після оплати';
     else if (qm && qm.bonusMode === 'disc') text += '\n\nВибір: отримати знижку — нові бонуси за це замовлення не нараховуються';
     else if (discInfo(qparts) && discExempt(p)) { text += '\n\n' + DISC_GUNS_NOTE; }
-    var data = { v: 1, items: JSON.stringify(qit), count: 1, total_uah: Math.min(1e9, qsum), ask: L.up != null ? 0 : 1,
+    var data = { v: 1, items: JSON.stringify(qit), count: 1 + qAcc.length, total_uah: Math.min(1e9, qsum), ask: L.up != null ? 0 : 1,
       text: clipS(text, 6000), name: name, phone: phone, note: quick.wa ? 'WhatsApp' : quick.tg ? 'Telegram особисто' : QUICK_MARK + ' (в один клік)' };
     var id = genOrderId(), btn = $('#qkform .qk__go');
     if (quick.tg) { // вікно відкриваємо одразу (у межах кліку — без блокування спливаючих вікон), запис у базу — паралельно
@@ -4257,9 +4377,11 @@
   var pmIO = null;
   function pmBarHTML(p) {
     var v = variantOf(p, pmState.vi), pr = hasPrice(p) ? uahTxt(unitPrice(p, pmState.vi)) : '';
+    var fcB = fcOn(p) && hasPrice(p), fcBU = fcB ? fcTotalUah() : null; // 24.12: FINER-CORE — ціна з додатками
+    if (fcB) { var fcs = fcAccSel(); pr = fmtUah(fcBU); v = { label: fcLabel(p, pmState.vi) || (v && v.label) || '' }; if (fcs.length) v = { label: v.label + ' + ' + fcs.map(function (a) { return a.t.toLowerCase().replace(/^pps/, 'PPS'); }).join(', ') }; }
     var txt = 'Вітаю! Хочу замовити: ' + p.name + (v ? ' (' + uahText(v.label) + ')' : '') + (pr ? ' — ' + pr : '') + '.\n' + productUrl(p);
     return '<div class="pmbar" id="pmbar">' +
-      '<div class="pmbar__pr"><b>' + (hasPrice(p) ? uah(unitPrice(p, pmState.vi)) + (unitOld(p, pmState.vi) != null ? ' <s class="pmbar__old">' + uah(unitOld(p, pmState.vi)) + '</s>' : '') : 'Ціну уточнюйте') + '</b><span>' + esc(p.name) + '</span></div>' +
+      '<div class="pmbar__pr"><b>' + (fcB ? fmtUah(fcBU).replace(/ /g, '\u00a0') : hasPrice(p) ? uah(unitPrice(p, pmState.vi)) + (unitOld(p, pmState.vi) != null ? ' <s class="pmbar__old">' + uah(unitOld(p, pmState.vi)) + '</s>' : '') : 'Ціну уточнюйте') + '</b><span>' + esc(p.name) + '</span></div>' +
       '<a class="pmbar__ic" href="' + esc(CONFIG.orderTelegram + '?text=' + encodeURIComponent(txt)) + '" target="_blank" rel="noopener" aria-label="Замовити в Telegram" data-tgq="' + esc(p.id) + '">' + pkIc('tg', 20) + '</a>' +
       '<a class="pmbar__ic" href="tel:' + CONFIG.phone + '" aria-label="Подзвонити: ' + CONFIG.phoneLabel + '">' + svgI(IC.phone, 20) + '</a>' +
       '<button class="btn btn--y pmbar__add" type="button" data-addpm>' + svgI('<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>', 19) + '<span>В кошик</span></button>' +
