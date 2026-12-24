@@ -398,7 +398,7 @@ function renderList() {
         '<div class="arow__b">' + (p.isStatic ? '' : '<span class="tag tag--new">Новий</span>') + (p.changed ? '<span class="tag tag--chg">Змінено</span>' : '') +
           (p.photoChanged || (!p.isStatic && p.gallery.length) ? '<span class="tag">' + IC_CAM + p.gallery.length + '</span>' : '') + (p.videos && p.videos.length ? '<span class="tag">' + IC_VID + p.videos.length + '</span>' : '') + (p.hidden ? '<span class="tag tag--hid">Приховано</span>' : '') +
           (p.noPrice ? '<span class="tag tag--warn">Без ціни</span>' : '') + (p.noPhoto ? '<span class="tag tag--warn">Без фото</span>' : '') + (p.variants && p.variants.length > 1 ? '<span class="tag">Варіантів: ' + p.variants.length + '</span>' : '') + discTag(p) + promoTag(p.promo) + (potdId() === p.id ? '<span class="tag tag--promo">Вибір дня</span>' : '') + '</div></div>' +
-      '<div class="arow__bd">' + badgeBtns(p, true) + '<button class="chipb" type="button" data-share="' + esc(p.id) + '" title="Поділитися в Telegram-канал">' + IC_SEND + 'В канал</button>' + '</div>' +
+      '<div class="arow__bd">' + badgeBtns(p, true) + '<button class="chipb" type="button" data-share="' + esc(p.id) + '" title="Поділитися в Telegram-канал">' + IC_SEND + 'В канал</button>' + sale50BtnHTML(p) + '</div>' +
       '<div class="arow__a"><button class="btn btn--y" type="button" data-edit="' + esc(p.id) + '">' + IC_EDIT + 'Редагувати</button>' +
         '<button class="btn btn--o" type="button" data-toggle="' + esc(p.id) + '">' + (p.hidden ? IC_EYE + 'Показати' : IC_EYEOFF + 'Сховати') + '</button></div>' +
     '</li>').join('') || '<li class="muted">Нічого не знайдено.</li>';
@@ -1116,6 +1116,58 @@ async function toggleBadge(id, b, btn) {
   catch (e) { btn.disabled = false; toast(authErr(e)); }
 }
 
+/* 24.12.2026 (Alex: «Зроби тут кнопку»): кнопка «Розпродаж −50%» у рядку товару. Та сама логіка, що й галочка у формі (sale50On / sale50Off / sale50Store). */
+const IC_PCT = SVG('<path d="m19 5-14 14"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>');
+function sale50BtnHTML(p) {
+  const on = !!sale50Map()[p.id], off = !on && !sale50Priced(p);
+  return '<button class="chipb sale50b' + (on ? ' on' : '') + '" type="button" data-sale50="' + esc(p.id) + '" aria-pressed="' + on + '"' + ((off || sale50Busy.has(p.id)) ? ' disabled title="Немає ціни — розпродаж увімкнути не можна"' : ' title="' + (on ? 'Вимкнути розпродаж −50% і повернути попередні ціни' : 'Увімкнути розпродаж −50%') + '"') + '>' + IC_PCT + 'Розпродаж −50%</button>';
+}
+const sale50Busy = new Set();
+async function toggleSale50(id, btn) {
+  if (sale50Busy.has(id)) return;
+  const p = byIdNow(id); if (!p) return;
+  const was = !!sale50Map()[id];
+  if (!was && !sale50Priced(p)) { toast('У товару немає ціни — розпродаж −50% увімкнути не можна'); return; }
+  sale50Busy.add(id); if (btn) btn.disabled = true;
+  const prevRemote = remote[id] ? JSON.parse(JSON.stringify(remote[id])) : undefined;
+  const prevSale = svc._sale50 ? JSON.parse(JSON.stringify(svc._sale50)) : undefined;
+  const snapPrev = was ? JSON.parse(JSON.stringify(sale50Map()[id])) : null;
+  try {
+    let out;
+    if (!was) { const r = sale50On(p); out = r.out; await sale50Store(id, r.snap); }
+    else { out = sale50Off(p, sale50Map()[id]); }
+    try {
+      await writeFields(p, { price_eur: out.price_eur ?? null, price_old_eur: out.price_old_eur ?? null, variants: out.variants ?? null });
+    } catch (e) {
+      if (!was) await sale50Store(id, null).catch(() => {}); // ціни не записались — прибрати товар зі списку розпродажу
+      throw e;
+    }
+    if (was) {
+      try { await sale50Store(id, null); }
+      catch (e) { // не вдалося прибрати зі списку — повернути ціни розпродажу назад
+        await writeFields(p, { price_eur: p.price_eur ?? null, price_old_eur: p.price_old_eur ?? null, variants: p.variants ?? null }).catch(() => {});
+        throw e;
+      }
+    }
+    // локально — щоб рядок одразу показав нову ціну (слухач бази підтвердить)
+    applyLocalSale(id, p, out);
+    renderList();
+    toast(was ? 'Розпродаж −50% вимкнено, попередні ціни повернуто' : 'Розпродаж −50% увімкнено');
+  } catch (e) {
+    if (prevRemote === undefined) delete remote[id]; else remote[id] = prevRemote;
+    if (prevSale === undefined) delete svc._sale50; else svc._sale50 = prevSale;
+    renderList();
+    toast('Не збережено: ' + authErr(e));
+  } finally { sale50Busy.delete(id); }
+}
+function applyLocalSale(id, p, out) {
+  const r = Object.assign({}, remote[id] || {});
+  r.price_eur = out.price_eur ?? null; r.price_old_eur = out.price_old_eur ?? null;
+  if (out.variants !== undefined) r.variants = out.variants;
+  r.updatedAt = Date.now();
+  remote[id] = r;
+}
+
 /* ---------- 5, 6, 8) Акції до дати, курс, промокоди ---------- */
 async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 const normCode = (t) => String(t || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -1641,6 +1693,7 @@ async function onClick(e) {
   if (t.id === 'adm-add') { openEdit(null); return; }
   if (t.id === 'adm-add-shot') { openEdit(null, { shot: true }); return; }
   if (t.hasAttribute('data-badge')) { toggleBadge(t.getAttribute('data-id'), t.getAttribute('data-badge'), t); return; }
+  if (t.hasAttribute('data-sale50')) { toggleSale50(t.getAttribute('data-sale50'), t); return; }
   if (t.hasAttribute('data-potd')) { potdRowClick(t.getAttribute('data-potd'), t); return; }
   if (t.hasAttribute('data-share')) { openShare(t.getAttribute('data-share')); return; }
   if (t.hasAttribute('data-dup') && edit && edit.id) { dupProduct(edit.id); return; }

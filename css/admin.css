@@ -612,3 +612,17 @@ label.btn{cursor:pointer}
   .adm-addb{flex-wrap:wrap}
   .adm-addb .btn{flex:1 1 auto;padding-left:10px;padding-right:10px;white-space:nowrap}
 }
+
+/* 24.12.2026: кнопка «Розпродаж −50%» у рядку товару — третій ряд на всю ширину під сіткою 2×2 (телефон) */
+.chipb.sale50b{white-space:nowrap}
+.chipb.sale50b:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:760px){
+  .arow .arow__bd{grid-template-rows:repeat(3,40px)}
+  .arow .arow__bd .chipb.sale50b{grid-column:1/-1;grid-row:3}
+}
+/* 24.12.2026: на десктопі блок кнопок-позначок (.arow__bd) займав 4-ту колонку, а «Редагувати»/«Сховати» (.arow__a)
+   переносились у 1-шу колонку (28 px) — даємо їм окрему 5-ту колонку. Телефон (≤760 px) не змінено. */
+@media (min-width:761px){
+  .arow.arow--sel{grid-template-columns:28px 64px minmax(0,1fr) auto auto}
+  .arow:not(.arow--sel){grid-template-columns:64px minmax(0,1fr) auto auto}
+}
