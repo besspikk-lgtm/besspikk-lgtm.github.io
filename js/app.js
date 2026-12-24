@@ -29,8 +29,35 @@
   // 08.10.2026: hidden:true у products.json — товар прихований за замовчуванням (адмінка може показати: products/{id}.hidden = false)
   // 16.10.2026: товар може бути ще й у додаткових розділах (p.also_cats), напр. ПДР -> «Додаткове обладнання»
   function inCatX(p, c) { return p.category === c || (!!p.also_cats && p.also_cats.indexOf(c) >= 0); }
+  /* 24.12.2026 (Alex): розділ «Розпродаж −50%». Товари розпродажу — список у службовому записі products/_sale50
+     (description = JSON {items:{id:{price_eur, price_old_eur, variants:[{price_eur, price_old_eur}|null]|null}} — ціни ДО розпродажу, щоб вимкнення їх повернуло).
+     Ціни розпродажу адмінка записує в сам товар (price_eur = половина, price_old_eur = попередня ціна), тож картка, сторінка товару, кошик і накладна бачать одну ціну.
+     Тут товар лише додатково показується в розділі rozprodazh (also_cats) і позначається sale50 — на нього не діють знижки й бонуси. */
+  var SALE50 = {};
+  var SALE_CAT = 'rozprodazh';
+  function isSale50(p) { return !!(p && SALE50[p.id]); }
+  function applySale50(list) {
+    list.forEach(function (p) {
+      var on = !!SALE50[p.id];
+      var ac = Array.isArray(p.also_cats) ? p.also_cats.filter(function (c) { return c !== SALE_CAT; }) : [];
+      if (on && p.category !== SALE_CAT) ac.push(SALE_CAT);
+      if (ac.length) p.also_cats = ac; else if (p.also_cats) delete p.also_cats;
+      if (on) p.sale50 = true; else if (p.sale50) delete p.sale50;
+    });
+  }
+  function readSale50(docs) {
+    SALE50 = {};
+    (docs || []).forEach(function (d) {
+      if (!d || d.id !== '_sale50') return;
+      try { var o = JSON.parse(d.description || '{}'); var it = o && o.items; if (it && typeof it === 'object') Object.keys(it).forEach(function (k) { if (it[k]) SALE50[k] = it[k]; }); } catch (e) {}
+    });
+  }
   // 01.12.2026 (Alex): розділ «Пропозиція від партнерів» прибрано з сайту — товари лишаються в даних, але не показуються (щоб повернути — прибрати 'partners' звідси)
   var HIDDEN_CATS = { partners: 1 };
+  // 24.12.2026 (Alex): розділи «Абразиви та підготовка поверхні» і «Абразиви SANDWOX» об'єднано в один «Абразиви та підготовка поверхні»
+  var CAT_MERGE = { sandwox: 'abraz' };
+  function mergeCat(p) { if (p && CAT_MERGE[p.category]) { p.category = CAT_MERGE[p.category]; var c = (DATA.categories || []).filter(function (x) { return x.id === p.category; })[0]; if (c) p.category_name = c.name; } return p; }
+  DATA.products.forEach(mergeCat);
   var ALL_STATIC = DATA.products, PRODUCTS = ALL_STATIC.filter(function (p) { return !p.hidden && !HIDDEN_CATS[p.category]; }), CATS = DATA.categories;
   CATS.forEach(function (c) { c.count = PRODUCTS.filter(function (p) { return inCatX(p, c.id); }).length; }); // лише видимі
   var byId = {}; PRODUCTS.forEach(function (p) { byId[p.id] = p; });
@@ -62,7 +89,7 @@
 
   var state = { cat: 'all', q: '', sort: 'def', brand: '', sub: '' };
   /* усі фарбопульти й пістолети — один розділ «guns»; старі розділи (посилання #/c/meiji тощо) ведуть туди ж, Meiji/SATA — фільтром бренду */
-  var CAT_ALIAS = { pdr: ['budget', ''], pnevmo: ['budget', ''], meiji: ['guns', 'meiji'], sata: ['guns', 'sata'], tuba: ['guns', 'tuba'], guns2: ['guns', ''], putty: ['abraz', ''], shpak: ['abraz', ''], cn: ['budget', ''], china: ['budget', ''],
+  var CAT_ALIAS = { sandwox: ['abraz', ''], /* 24.12.2026 (Alex): «Абразиви SANDWOX» об'єднано з «Абразиви та підготовка поверхні» */ pdr: ['budget', ''], pnevmo: ['budget', ''], meiji: ['guns', 'meiji'], sata: ['guns', 'sata'], tuba: ['guns', 'tuba'], guns2: ['guns', ''], putty: ['abraz', ''], shpak: ['abraz', ''], cn: ['budget', ''], china: ['budget', ''],
     lak: ['palinal', 'lak'], emal2k: ['palinal', 'emal2k'], baza: ['palinal', 'baza'], grunt: ['palinal', 'grunt'], rozch: ['palinal', 'rozch'], // 04.10: усі PALINAL (крім шпаклівок) — один розділ
     acc: ['budget', ''], tools: ['budget', ''], ppe: ['budget', ''], equip: ['budget', ''],
     cloth: ['polish', 'cloth'], seal: ['chem', 'seal'] }; // 04.10: мікрофібра → «Полірування та догляд», герметики → «Автохімія та герметики» // 04.10: аксесуари + інструмент + захист — один розділ «equip»
@@ -138,8 +165,8 @@
     }
     return _ptFold[ptBrandCanon(p)] || 'other';
   }
-  function catKeepsBrand() { return state.cat === 'guns' || state.cat === 'partners'; }
-  function brandOf(p) { return state.cat === 'partners' ? ptBrand(p) : gunBrandGroup(p); }
+  function catKeepsBrand() { return state.cat === 'guns' || state.cat === 'partners' || state.cat === 'abraz'; } // 24.12.2026: в абразивах — фільтр «Бренд: SANDWOX»
+  function brandOf(p) { return state.cat === 'partners' ? ptBrand(p) : state.cat === 'abraz' ? (/sandwox/i.test((p.brand || '') + ' ' + (p.name || '')) ? 'sandwox' : 'other') : gunBrandGroup(p); }
   /* 04.10: підрозділи (чипи) всередині розділу: PALINAL — за типом товару; фарбопульти — за типом (+ фільтр бренду) */
   var GUN_MINI = /міні|mini|spot|\b0\.8\b/i;
   var SUBCATS = {
@@ -647,6 +674,7 @@
     sandwox: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1"/>', // 02.12.2026: «Абразиви SANDWOX» — диск
     barpicar: '<path d="M6 8h12v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M6 8l1.2-3.5h9.6L18 8"/><path d="M9 12.5h6M9 15.5h6"/>', // 30.11.2026: «BarpiCar» — банка
     druk3d: '<path d="M6 9V4.5h12V9"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 16.5v3.5h10V16.5"/><path d="M7.5 12.5h3"/><path d="M16.2 3.6l.45 1.1 1.1.45-1.1.45-.45 1.1-.45-1.1-1.1-.45 1.1-.45z"/>', // 24.11.2026: «3D друк» — 3D-принтер
+    rozprodazh: '<path d="M4 12.5V5.5A1.5 1.5 0 0 1 5.5 4h7l7.5 7.5-7 7z"/><circle cx="8.6" cy="8.6" r="1.5"/><path d="M14.6 9.4l-4.2 4.2"/><circle cx="10.2" cy="9.8" r=".5"/><circle cx="13.8" cy="13.4" r=".5"/>', // 24.12.2026: «Розпродаж −50%» — цінник зі знаком %
     baraholka: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.6"/>', // 23.12.2026: «Барахолка» — цінник
     partners: '<path d="M3.5 10.2 6 5.2h12l2.5 5"/><path d="M4 10.2V20h16v-9.8"/><path d="M9.5 20v-5.5h5V20"/><path d="M3.5 10.2h17"/><path d="M17.8 3.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>' // 22.11.2026: «Пропозиція від партнерів» — вітрина
   };
@@ -704,10 +732,12 @@
   function isCatPreview() {
     try { return /(?:^|[?&])preview=(?:1|cats)(?:&|$)/.test(location.search || ''); } catch (e) { return false; }
   }
+  function isAdmDevice() { try { return localStorage.getItem('alexbes_adm') === '1'; } catch (e) { return false; } }
   function catTileVisible(c) {
     if (!c) return false;
     if (c.count > 0) return true;
     if (c.id === 'baraholka') return true; // 23.12.2026 (Alex): новий розділ «Барахолка» видно, навіть поки порожній
+    if (c.id === SALE_CAT) return isAdmDevice(); // 24.12.2026: порожній «Розпродаж −50%» бачить лише адмін (на пристрої, де він входив в адмінку)
     return c.id === 'partners' && isCatPreview(); // 22.11: порожній розділ партнерів — лише в ?preview=1
   }
   function renderHomeCats() {
@@ -959,8 +989,8 @@
     if (!catKeepsBrand() || state.q) { el.hidden = true; el.classList.remove('bbar--sel'); return; }
     var si = subItem(state.cat, state.sub);
     var all = PRODUCTS.filter(function (p) { return inCatX(p, state.cat) && (!si || si.f(p)); });
-    var brands = state.cat === 'partners' ? PT_BRANDS : GUN_BRANDS.filter(function (b) { return b.k === 'other' || GUN_MAIN_BRANDS.indexOf(b.k) >= 0; });
-    var of = state.cat === 'partners' ? ptBrand : gunBrandGroup;
+    var brands = state.cat === 'partners' ? PT_BRANDS : state.cat === 'abraz' ? [{ k: 'sandwox', t: 'SANDWOX' }] : GUN_BRANDS.filter(function (b) { return b.k === 'other' || GUN_MAIN_BRANDS.indexOf(b.k) >= 0; });
+    var of = brandOf;
     var allLbl = state.cat === 'partners' ? 'Усі бренди' : 'Усі';
     var named = brands.filter(function (b) { return b.k !== 'other'; }).map(function (b) {
       return { k: b.k, t: b.t, n: all.filter(function (p) { return of(p) === b.k; }).length };
@@ -968,7 +998,7 @@
     if (state.cat === 'partners') named.sort(function (a, b) { return b.n - a.n || a.t.localeCompare(b.t, 'uk'); });
     var otherN = all.filter(function (p) { return of(p) === 'other'; }).length;
     var items = [{ k: '', t: allLbl, n: all.length }].concat(named);
-    if (otherN > 0 || state.brand === 'other') items.push({ k: 'other', t: state.cat === 'guns' ? 'Інші виробники' : 'Інші', n: otherN });
+    if (state.cat !== 'abraz' && (otherN > 0 || state.brand === 'other')) items.push({ k: 'other', t: state.cat === 'guns' ? 'Інші виробники' : 'Інші', n: otherN });
     var useSel = state.cat === 'partners' && (named.length + ((otherN > 0 || state.brand === 'other') ? 1 : 0) > 14);
     el.classList.toggle('bbar--sel', useSel);
     el.classList.toggle('bbar--grid', !useSel);
@@ -1221,7 +1251,8 @@
     barpicar: 'Автомобільні лакофарбові матеріали BarpiCar: шпаклівки, ґрунти, лаки, розчинники, засоби для переходів, очищувачі та знежирювачі. Ціни в гривнях.',
     druk3d: 'Інструменти, виготовлені на 3D-принтері, для малярних і кузовних робіт: тримачі, маскування, освітлення та підготовка поверхні. Ціну і наявність підтверджуємо при замовленні.',
     partners: 'Пропозиції від партнерів Alex_bes. Ціну і наявність підтверджуємо при замовленні.',
-    baraholka: 'Розділ «Барахолка» магазину Alex_bes.' // 23.12.2026
+    baraholka: 'Розділ «Барахолка» магазину Alex_bes.', // 23.12.2026
+    rozprodazh: 'Розпродаж Alex_bes: товари зі знижкою 50%. Ціна на картці вже зі знижкою.' // 24.12.2026
   };
   var BRAND_INTRO = {
     meiji: 'Японські фарбопульти Meiji від офіційного представника в Україні: FINER-CORE, FINER III, F410, міні-джет FINER SPOT. Дюзу і систему (HVLP / SP) підберемо в Telegram.',
@@ -1229,6 +1260,7 @@
   };
   function brandName(k) {
     if (!k) return '';
+    if (k === 'sandwox' && state.cat === 'abraz') return 'SANDWOX';
     var lists = [GUN_BRANDS, PT_BRANDS], L, i;
     for (L = 0; L < lists.length; L++) for (i = 0; i < lists[L].length; i++) if (lists[L][i].k === k) return lists[L][i].t;
     return '';
@@ -1262,7 +1294,7 @@
     document.body.classList.toggle('cat-idle', idle);
     var bk = $('#backcat'); if (bk) bk.hidden = idle || !!state.q;
     if (!EMPTY_TXT) EMPTY_TXT = $('#empty').textContent;
-    $('#empty').textContent = state.cat === 'fav' && !state.q ? 'У вибраному поки порожньо. Натисніть сердечко на картці товару, щоб зберегти його тут.' : state.cat === 'baraholka' && !state.q ? 'Товари скоро з\'являться.' : EMPTY_TXT; // 23.12.2026: порожня «Барахолка»
+    $('#empty').textContent = state.cat === 'fav' && !state.q ? 'У вибраному поки порожньо. Натисніть сердечко на картці товару, щоб зберегти його тут.' : state.cat === 'baraholka' && !state.q ? 'Товари скоро з\'являться.' : state.cat === SALE_CAT && !state.q ? 'У розпродажі поки немає товарів.' : EMPTY_TXT; // 23.12.2026: порожня «Барахолка»
     var cn = catLabel(state.cat);
     if (state.sub && !state.q && subItem(state.cat, state.sub)) cn += ' · ' + subName(state.cat, state.sub);
     if (catKeepsBrand() && state.brand && !state.q) cn += ' · ' + brandName(state.brand);
@@ -1412,6 +1444,7 @@
   }
   function setAdminViews(on, loader) {
     viewAdmin = !!on;
+    renderCats(); // 24.12.2026: порожній «Розпродаж −50%» показуємо адміну одразу, щойно відомо, що це адмін
     statAdminReady = true;
     if (!on) viewCounts = {};
     paintViews();
@@ -2428,17 +2461,20 @@
     var d = (SETTINGS.codes || []).filter(function (x) { return x && x.h === c.h && !x.off && (!x.until || x.until > Date.now()); })[0];
     return d && d.pct >= 1 && d.pct <= 90 ? { code: c.code, pct: d.pct | 0, until: d.until || 0 } : null;
   }
-  function discExempt(p) { return !!(p && inCatX(p, 'guns')); } // категорія guns після оверрайду Firestore; PPS/аксесуари в інших розділах — зі знижкою
+  function discExempt(p) { return !!(p && inCatX(p, 'guns')); }
+  // 24.12.2026: на товари «Розпродаж −50%» не діють персональна знижка, промокод, «знижка бонусами» і списання бонусів (знижки не складаються)
+  function saleExempt(p) { return !!(p && p.sale50); } // категорія guns після оверрайду Firestore; PPS/аксесуари в інших розділах — зі знижкою
   function cartDiscParts(lines) {
-    var sum = 0, guns = 0, ask = 0;
+    var sum = 0, guns = 0, ask = 0, sale = 0;
     (lines || cart).forEach(function (l) {
       var p = byId[l.id], up = unitPrice(p, l.vi), qty = Math.max(1, Math.min(9999, l.qty | 0));
       if (up == null) { ask++; return; }
       var line = toUah(up) * qty;
       sum += line;
       if (discExempt(p)) guns += line;
+      if (saleExempt(p)) sale += line;
     });
-    return { sum: sum, guns: guns, eligible: Math.max(0, sum - guns), ask: ask };
+    return { sum: sum, guns: guns, sale: sale, eligible: Math.max(0, sum - guns - sale), ask: ask };
   }
   /* 18.12.2026 (t1349u, Alex): зареєстрований покупець обирає в кошику одне з двох:
        «Зібрати бонуси»   — без знижки (ні персональної, ні за промокодом), бонуси за замовлення нараховуються після «Оплачено»;
@@ -2562,7 +2598,7 @@
   function bonusSpend(parts, di) {
     var b = bonusNow(); if (!b || !b.avail || !bonUseOn() || !parts) return 0;
     if (b.avail < BON_MIN_SPEND) return 0; // 17.12.2026 (Alex, 16:48): списати можна від 777 бонусів
-    var cap = Math.max(0, (parts.sum || 0) - (di ? di.amount : 0)); // 18.12.2026 (t1352u/t1353u): списання бонусів діє на всі товари, включно з фарбопультами
+    var cap = Math.max(0, (parts.sum || 0) - (parts.sale || 0) - (di ? di.amount : 0)); // 18.12.2026 (t1352u/t1353u): списання бонусів діє на всі товари, включно з фарбопультами // 24.12.2026: крім товарів «Розпродаж −50%»
     return Math.max(0, Math.min(b.avail, cap)) | 0;
   }
   // ставка: персональна знижка клієнта в % (products/_discs), якщо вона є, — замість 2,3% (17.12.2026, Alex; 18.12.2026 стандартна ставка 3% → 2,3%); для всіх товарів, фарбопульти теж
@@ -2592,14 +2628,14 @@
     (lines || []).forEach(function (l) {
       var p = byId[l.id], up = l.up != null ? l.up : (function () { var u = unitPrice(p, l.vi); return u != null ? toUah(u) : null; })();
       if (up == null) return;
-      var line = up * Math.max(1, Math.min(9999, l.qty | 0)), ex = discExempt(p);
-      rows.push({ line: line, ex: ex, cap: bonusGunCap(p, up) });
-      if (!ex) elig += line;
+      var line = up * Math.max(1, Math.min(9999, l.qty | 0)), ex = discExempt(p), sl = saleExempt(p);
+      rows.push({ line: line, ex: ex, cap: bonusGunCap(p, up), sl: sl });
+      if (!ex && !sl) elig += line;
     });
     var cut = Math.max(0, (dAmt || 0) + (bs || 0)), tot = rows.reduce(function (s, r) { return s + r.line; }, 0), pts = 0;
     var onElig = elig > 0 && cut <= elig;
     rows.forEach(function (r) {
-      var paid = onElig ? (r.ex ? r.line : r.line - cut * r.line / elig) : (tot > 0 ? r.line - cut * r.line / tot : 0);
+      var paid = r.sl ? 0 : onElig ? (r.ex ? r.line : r.line - cut * r.line / elig) : (tot > 0 ? r.line - cut * r.line / tot : 0); // 24.12.2026: за товари розпродажу бонуси не нараховуються
       pts += Math.max(0, paid) * (r.cap ? cap : rate) / 100;
     });
     return Math.max(0, Math.floor(pts + 1e-9));
@@ -3303,12 +3339,18 @@
     var prevCat = state.cat;
     var prevBrand = state.brand, prevSub = state.sub; state.brand = ''; state.sub = '';
     var CRE = /^#\/c\/([\w-]+)(?:\/([\w-]+))?(?:\/([\w-]+))?/;
+    if (/^#\/c\/sandwox(\/|$)/.test(h)) { // 24.12.2026: старий розділ «Абразиви SANDWOX» -> об'єднані абразиви з фільтром бренду SANDWOX
+      var sw = ({ disk: 'discs', roll: 'sheets', sheet: 'sheets' })[(h.match(/^#\/c\/sandwox\/([\w-]+)/) || [])[1]] || '';
+      var swh = '#/c/abraz/' + (sw ? sw + '/' : '') + 'sandwox';
+      try { history.replaceState(null, '', swh); } catch (e) {} h = swh;
+    }
     if (/^#\/c\/(cn|china|pnevmo|equip)(\/|$)/.test(h)) { try { history.replaceState(null, '', '#/c/budget'); } catch (e) {} h = '#/c/budget'; } // 17.11: старі посилання «Додаткове обладнання» / «Інструменти» / «Додаткове обладнання» -> «Додаткове обладнання»
     if ((m = h.match(CRE)) && CAT_ALIAS[m[1]] && (!catById[m[1]] || !catById[m[1]].count)) { // 16.10: «ПДР» без видимих товарів -> «Додаткове обладнання · ПДР» // старі посилання: розділи фарбопультів, Palinal-розділи
       var al = CAT_ALIAS[m[1]], nh = '#/c/' + al[0] + (al[1] ? '/' + al[1] : '');
       try { history.replaceState(null, '', nh); } catch (e) {}
       h = nh; m = h.match(CRE);
     }
+    if (m && m[1] === SALE_CAT && catById[SALE_CAT] && !(catById[SALE_CAT].count > 0) && !isAdmDevice()) m = null; // порожній розпродаж покупцю не показуємо
     if (m && ((catById[m[1]] && (catById[m[1]].count > 0 || catTileVisible(catById[m[1]]))) || m[1] === 'sale' || m[1] === 'new' || m[1] === 'fav')) { // 08.10: розділ без видимих товарів (напр. «ПДР», усі hidden) -> «Усі товари» // 08.10: #/c/excl більше немає -> «Усі товари»
       state.cat = m[1];
       [m[2], m[3]].forEach(function (seg) {
@@ -3316,6 +3358,7 @@
         if (subItem(m[1], seg)) state.sub = seg;
         else if (m[1] === 'guns' && GUN_BRANDS.some(function (b) { return b.k === seg; })) state.brand = (seg === 'other' || GUN_MAIN_BRANDS.indexOf(seg) >= 0) ? seg : 'other'; // старі посилання ntools/italco/auarita -> «Інші виробники»
         else if (m[1] === 'partners' && PT_BRANDS.some(function (b) { return b.k === seg; })) state.brand = seg;
+        else if (m[1] === 'abraz' && seg === 'sandwox') state.brand = seg;
       });
     } else state.cat = 'all';
     if (prevCat === 'fav' || state.cat === 'fav') { renderCats(); }
@@ -3711,6 +3754,12 @@
       }
       else if (/^_ord-[\w-]{1,60}$/.test(d.id)) { try { var a = JSON.parse(d.description || '[]'); if (Array.isArray(a)) ORD[d.id.slice(5)] = a.filter(function (x) { return typeof x === 'string'; }); } catch (e) {} }
     });
+    // 24.12.2026: об'єднані абразиви — збережений порядок абразивів, після нього збережений порядок SANDWOX
+    if (ORD.sandwox && ORD.sandwox.length) {
+      var baseA = ORD.abraz && ORD.abraz.length ? ORD.abraz.slice() : ALL_STATIC.filter(function (p) { return p.category === 'abraz' && !/^sandwox-/i.test(p.id) && !/sandwox/i.test(p.brand || ''); }).map(function (p) { return p.id; });
+      ORD.sandwox.forEach(function (id) { if (baseA.indexOf(id) < 0) baseA.push(id); });
+      ORD.abraz = baseA;
+    }
     cfg = cfg && typeof cfg === 'object' ? cfg : {};
     var r = Number(cfg.rate);
     SETTINGS = { rate: r >= 20 && r <= 200 ? r : null, promos: Array.isArray(cfg.promos) ? cfg.promos : [], codes: Array.isArray(cfg.codes) ? cfg.codes : [] };
@@ -3737,8 +3786,9 @@
   var PRICE_KEYS = { price_eur: 1, price_old_eur: 1, price_label: 1, variants: 1 };
   function applyRemote(docs) {
     lastDocs = docs = (docs || []);
-    readSettings(docs.filter(function (d) { return d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-|catalog$)/.test(d.id || ''); }));
-    docs = docs.filter(function (d) { return !(d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-|catalog$)/.test(d.id || '')); });
+    readSettings(docs.filter(function (d) { return d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-|catalog$|sale50$)/.test(d.id || ''); }));
+    readSale50(docs);
+    docs = docs.filter(function (d) { return !(d && /^_(cfg|ord-|site$|qty$|discs$|potd$|b-|catalog$|sale50$)/.test(d.id || '')); });
     var list = [], seen = {};
     STATIC_ORDER.forEach(function (bp) { list.push(bp); });
     (docs || []).forEach(function (d) { if (d && typeof d.id === 'string' && /^[\w-]{1,80}$/.test(d.id)) seen[d.id] = d; });
@@ -3770,6 +3820,7 @@
       var oldHide = d && vsa > 0 && !((Number(d.updatedAt) || 0) > vsa);
       if (d && d.hidden !== undefined && !oldHide ? d.hidden : p.hidden) return; // правка адмінки (true/false) важливіша за hidden із products.json
       delete p.hidden;
+      mergeCat(p); // 24.12.2026: правка адмінки з розділом «Абразиви SANDWOX» -> об'єднані абразиви
       if (p.category === 'pdr' || p.category === 'cn') p.category = (BASE[p.id] && BASE[p.id].category) || 'budget'; // 17.11: розділу «Інструменти» більше немає // 22.10: розділу «Додаткове обладнання» більше немає // 16.10: розділу «ПДР» немає
       if (CAT_ALIAS[p.category] && !catById[p.category]) { if (!p.sub) p.sub = p.category; p.category = CAT_ALIAS[p.category][0]; }
       if (!catById[p.category]) { if (BASE[p.id]) p.category = BASE[p.id].category; else return; }
@@ -3782,6 +3833,7 @@
     SETTINGS.promos.forEach(function (x) { if (x && x.until > now) next = Math.min(next, x.until); if (x && x.from > now) next = Math.min(next, x.from); });
     clearTimeout(promoTimer);
     if (next < Infinity && next - now < 2e9) promoTimer = setTimeout(function () { if (lastDocs) applyRemote(lastDocs); }, next - now + 500); // акція закінчилась — ціни повертаються самі
+    applySale50(out);
     PRODUCTS = out; byId = {}; index = {};
     PRODUCTS.forEach(function (p) { byId[p.id] = p; indexProduct(p); });
     CATS.forEach(function (c) { c.count = PRODUCTS.filter(function (p) { return inCatX(p, c.id); }).length; });
@@ -3996,8 +4048,9 @@
     }
     var qsum = L.sum != null ? L.sum : 0;
     if (qAcc.length && L.sum != null) qsum += qAcc.reduce(function (s2, a) { return s2 + toUah(a.price_eur) * quick.qty; }, 0);
+    var qAccSale = qAcc.reduce(function (s2, a) { return s2 + (saleExempt(a) ? toUah(a.price_eur) * quick.qty : 0); }, 0);
     var qAccGuns = qAcc.reduce(function (s2, a) { return s2 + (discExempt(a) ? toUah(a.price_eur) * quick.qty : 0); }, 0), qAccSum = qAcc.reduce(function (s2, a) { return s2 + toUah(a.price_eur) * quick.qty; }, 0);
-    var qparts = { sum: qsum, eligible: (discExempt(p) ? 0 : qsum - qAccSum) + (qAccSum - qAccGuns), guns: (discExempt(p) ? qsum - qAccSum : 0) + qAccGuns, qlines: [{ id: p.id, up: L.up != null ? toUah(L.up) : null, qty: quick.qty }].concat(qAcc.map(function (a) { return { id: a.id, up: toUah(a.price_eur), qty: quick.qty }; })) };
+    var qparts = { sum: qsum, eligible: (discExempt(p) || saleExempt(p) ? 0 : qsum - qAccSum) + (qAccSum - qAccGuns - qAccSale), sale: (saleExempt(p) ? qsum - qAccSum : 0) + qAccSale, guns: (discExempt(p) ? qsum - qAccSum : 0) + qAccGuns, qlines: [{ id: p.id, up: L.up != null ? toUah(L.up) : null, qty: quick.qty }].concat(qAcc.map(function (a) { return { id: a.id, up: toUah(a.price_eur), qty: quick.qty }; })) };
     var qm = acctMeta(qparts);
     if (quick.tg) { qm = qm || { id: '_acct', uid: '' }; qm.ch = quick.wa ? 'whatsapp' : 'telegram-personal'; text = text.replace('Передзвоніть, будь ласка, для підтвердження.', 'Підтвердіть, будь ласка, замовлення.'); }
     var qit = [it].concat(qAcc.map(function (a) { return { id: clipS(a.id, 80), name: clipS(a.name, 300), qty: quick.qty, price_uah: toUah(a.price_eur) }; }));

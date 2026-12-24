@@ -18,7 +18,7 @@ const STOCKS = ['В наявності', 'В дорозі, наявність у
 // 16.10: масова зміна наявності (тексти — як у каталозі)
 const MASS_STOCKS = [['В дорозі, наявність уточнюйте', 'В дорозі'], ['В наявності', 'В наявності'], ['Під замовлення', 'Під замовлення']];
 const SUBS = window.AlexBesSubs || { SUBCATS: {}, typeOf: () => null };
-const ED_CATS = () => CATS.filter((c) => c.id !== 'pdr'); // 16.10: розділу «ПДР» на сайті немає — товари в «Товари з Китаю»
+const ED_CATS = () => CATS.filter((c) => c.id !== 'pdr' && c.id !== 'rozprodazh'); // 24.12.2026: «Розпродаж −50%» — не категорія товару, а перемикач у формі // 16.10: розділу «ПДР» на сайті немає — товари в «Товари з Китаю»
 DATA.products.forEach((p) => { if (p.in_stock && !STOCKS.includes(p.in_stock)) STOCKS.push(p.in_stock); });
 const PLACEHOLDER = 'img/logo.webp?v=3';
 const FIELDS = ['name', 'category', 'price_eur', 'price_old_eur', 'price_label', 'in_stock', 'description', 'promo', 'variants', 'code', 'videos'];
@@ -89,6 +89,41 @@ function baseVals(id) {
   return { name: b.name, category: b.category, price_eur: b.price_eur ?? null, price_old_eur: b.price_old_eur ?? null, price_label: b.price_label || '', in_stock: b.in_stock || '',
     description: b.description || '', promo: b.promo || PROMO[id] || '', variants: b.variants || null, code: b.code || '', videos: Array.isArray(b.videos) && b.videos.length ? b.videos.slice() : null };
 }
+/* 24.12.2026 (Alex): «Розпродаж −50%». Перемикач у формі товару. Список товарів розпродажу і їхні ціни ДО розпродажу —
+   службовий запис products/_sale50 (description = JSON {items:{id:{price_eur, price_old_eur, variants:[{price_eur,price_old_eur}|null]|null}}}).
+   Ціни розпродажу пишуться в сам товар: price_eur = половина поточної (до гривні вниз), price_old_eur = поточна ціна. Вимкнення повертає збережені ціни. */
+function sale50Map() {
+  try { const o = JSON.parse((svc._sale50 && svc._sale50.description) || '{}'); return o && o.items && typeof o.items === 'object' ? o.items : {}; } catch (e) { return {}; }
+}
+const SALE50_DOC = (items) => ({ name: 'Розпродаж −50% (службовий запис адмінки)', category: '', description: JSON.stringify({ items }), hidden: true, custom: true, updatedAt: Date.now() });
+const halfEur = (e) => (e == null ? null : eurOfUah(Math.floor(toUah(e) / 2)));
+function sale50Priced(v) { return v.price_eur != null || (v.variants || []).some((x) => x && x.price_eur != null); }
+function sale50On(v) { // v — ціни з форми (або товару)
+  const snap = { price_eur: v.price_eur ?? null, price_old_eur: v.price_old_eur ?? null,
+    variants: v.variants ? v.variants.map((x) => (x ? { price_eur: x.price_eur ?? null, price_old_eur: x.price_old_eur ?? null } : null)) : null };
+  const out = { price_eur: v.price_eur, price_old_eur: v.price_old_eur, variants: v.variants ? v.variants.map((x) => (x ? Object.assign({}, x) : x)) : v.variants };
+  if (v.price_eur != null) { out.price_old_eur = v.price_eur; out.price_eur = halfEur(v.price_eur); }
+  if (Array.isArray(out.variants)) out.variants = out.variants.map((x) => { if (!x || x.price_eur == null) return x; const y = Object.assign({}, x, { price_old_eur: x.price_eur, price_eur: halfEur(x.price_eur) }); return y; });
+  if (Array.isArray(out.variants) && out.variants.length && v.price_eur != null) { const m = Math.min(...out.variants.filter((x) => x && x.price_eur != null).map((x) => x.price_eur)); if (isFinite(m)) out.price_eur = m; }
+  return { snap, out };
+}
+function sale50Off(v, snap) {
+  const out = { price_eur: snap.price_eur ?? null, price_old_eur: snap.price_old_eur ?? null, variants: v.variants ? v.variants.map((x) => (x ? Object.assign({}, x) : x)) : v.variants };
+  if (Array.isArray(out.variants) && Array.isArray(snap.variants)) out.variants = out.variants.map((x, i) => {
+    const o = snap.variants[i]; if (!x || !o) return x;
+    const y = Object.assign({}, x, { price_eur: o.price_eur ?? null }); if (o.price_old_eur != null) y.price_old_eur = o.price_old_eur; else delete y.price_old_eur; return y;
+  });
+  return out;
+}
+async function sale50Store(id, snap) {
+  const items = Object.assign({}, sale50Map());
+  if (snap) items[id] = snap; else delete items[id];
+  const json = JSON.stringify({ items });
+  if (json.length > 6000) throw new Error('У розпродажі забагато товарів (ліміт службового запису) — спершу вимкніть розпродаж для частини товарів.');
+  await fb.F.setDoc(fb.F.doc(fb.db, 'products', '_sale50'), SALE50_DOC(items));
+  svc._sale50 = Object.assign({}, svc._sale50 || {}, { description: json });
+}
+
 function merged() {
   const out = [];
   const add = (id) => {
@@ -103,6 +138,7 @@ function merged() {
       gallery, photoChanged: !!(b && JSON.stringify(gallery) !== '["static"]'),
       photo: b ? BASE[id].photo : PLACEHOLDER, createdAt: (r && r.createdAt) || 0 }));
     const o = out[out.length - 1];
+    if (o.category === 'sandwox') o.category = 'abraz'; // 24.12.2026: «Абразиви SANDWOX» об'єднано з «Абразиви та підготовка поверхні»
     o.typ = typeFor(o);
     o.noPhoto = !o.gallery.length || (o.gallery[0] === 'static' && !!(BASE[id] && BASE[id].photo_is_placeholder));
     o.noPrice = o.price_eur == null && !(o.variants || []).some((x) => x && x.price_eur != null);
@@ -187,7 +223,7 @@ function onUser(u) {
     return;
   }
   $('#adm-gate').hidden = true; $('#adm-app').hidden = false;
-  $('#adm-cat').innerHTML = '<option value="all">Усі розділи</option>' + ED_CATS().map((c) => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+  $('#adm-cat').innerHTML = '<option value="all">Усі розділи</option>' + ED_CATS().concat(catById.rozprodazh ? [catById.rozprodazh] : []).map((c) => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
   const { F, db } = fb;
   let catSyncT = null, catLastJson = '';
   potdSyncCatalog = null;
@@ -249,7 +285,7 @@ function onUser(u) {
     } catch (e) {}
   };
   unsub = F.onSnapshot(F.collection(db, 'products'), (qs) => {
-    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$|b-|discs$|catalog$)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
+    remote = {}; svc = {}; qs.forEach((d) => { if (/^_(cfg|ord-|site$|qty$|potd$|b-|discs$|catalog$|sale50$)/.test(d.id)) svc[d.id] = d.data(); else remote[d.id] = d.data(); });
     readCfg(); setLedgers(svc);
     if (curTab() === 'settings') renderSettings(svc);
     renderList(); bulkInfo();
@@ -338,7 +374,8 @@ function renderList() {
   if (cat !== 'guns') gunBrandSel = '';
   const words = q ? q.split(' ').filter(Boolean) : [];
   const base = all.filter((p) => {
-    if (cat !== 'all' && p.category !== cat && !(cat === 'cn' && p.category === 'pdr')) return false;
+    if (cat === 'rozprodazh') { if (!sale50Map()[p.id]) return false; }
+    else if (cat !== 'all' && p.category !== cat && !(cat === 'cn' && p.category === 'pdr')) return false;
     if (typ && !(p.typ && p.typ.k === typ)) return false;
     if (!fltMatch(p, flt)) return false;
     if (!words.length) return true;
@@ -459,6 +496,7 @@ function openEdit(id, opts) {
         '<button class="btn btn--o adm-sm" type="button" data-disc-clear>' + IC_UNDO + 'Прибрати знижку</button>' +
         '<span class="hint">Нову ціну рахує від старої (якщо її немає — від поточної), округлює вниз до гривні; так само для кожного варіанта. Збережеться після «Зберегти».</span>' +
       '</div>' +
+      '<label class="full ed__chk ed__excl ed__sale50"><input name="sale50" type="checkbox"' + (p && sale50Map()[p.id] ? ' checked' : '') + (!sale50Priced(v) ? ' disabled' : '') + '><span>Розпродаж −50% <span class="hint">' + (!sale50Priced(v) ? 'недоступно: у товару немає ціни («Ціну уточнюйте»)' : 'товар лишається у своєму розділі й додатково показується в розділі «Розпродаж −50%»; поточна ціна стає старою (закресленою), нова — половина, значок −50%. Зняти галочку — ціни повернуться, як були. Знижки й бонуси на такий товар не діють') + '</span></span></label>' +
       '<label>Текст до ціни <span class="hint">(необов’язково, напр. «1 л», «комплект»)</span><input name="price_label" maxlength="120" value="' + esc(v.price_label || '') + '"></label>' +
       '<label>Наявність<select name="in_stock_sel">' + STOCKS.map((s) => '<option' + (s === v.in_stock ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '<option value="__custom"' + (stockKnown ? '' : ' selected') + '>Інше (свій текст)…</option></select>' + was('in_stock') + '</label>' +
       '<label class="full" data-custom-stock' + (stockKnown ? ' hidden' : '') + '>Свій текст наявності<input name="in_stock_custom" maxlength="120" value="' + esc(stockKnown ? '' : v.in_stock) + '" placeholder="напр. У дорозі · 2 шт"></label>' +
@@ -1248,6 +1286,20 @@ async function save(f) {
   const { F, db } = fb;
   const v = readForm(f);
   const id = edit.id || slugId(v.name);
+  // 24.12.2026: «Розпродаж −50%»
+  const s50was = !!sale50Map()[id], s50want = !!(f.elements.sale50 && f.elements.sale50.checked && !f.elements.sale50.disabled);
+  let s50snap = null, s50drop = false;
+  if (!s50was && s50want) {
+    if (!sale50Priced(v)) throw new Error('Розпродаж −50%: у товару немає ціни («Ціну уточнюйте»).');
+    const r50 = sale50On(v); s50snap = r50.snap;
+    v.price_eur = r50.out.price_eur; v.price_old_eur = r50.out.price_old_eur; v.variants = r50.out.variants;
+  } else if (s50was && !s50want) {
+    const back = sale50Off(v, sale50Map()[id]);
+    v.price_eur = back.price_eur; v.price_old_eur = back.price_old_eur; v.variants = back.variants;
+    s50drop = true;
+  } else if (s50was && s50want && !sale50Priced(v)) {
+    throw new Error('Товар у «Розпродаж −50%»: спершу зніміть галочку «Розпродаж −50%», потім прибирайте ціну.');
+  }
   const now = Date.now();
   // 1) upload new photos, 2) write the product doc, 3) delete photos that were removed (so the site never points to a missing photo)
   for (const it of edit.items) {
@@ -1270,14 +1322,16 @@ async function save(f) {
     if (!!v.hidden !== !!BASE[id].hidden) docv.hidden = !!v.hidden; // 08.10: відносно hidden із products.json (false = показати прихований за замовчуванням)
     if (hasPhoto) docv.hasPhoto = true;
     if (JSON.stringify(gallery) !== '["static"]') docv.gallery = gallery;
-    if (!Object.keys(docv).length) { await F.deleteDoc(F.doc(db, 'products', id)); await cleanup(); if (f.elements.qty) await saveQty(id, f.elements.qty.value); return { id, reset: true }; }
+    if (!Object.keys(docv).length) { await F.deleteDoc(F.doc(db, 'products', id)); if (s50drop) await sale50Store(id, null); await cleanup(); if (f.elements.qty) await saveQty(id, f.elements.qty.value); return { id, reset: true }; }
   } else {
     docv = {}; FIELDS.forEach((k) => { docv[k] = v[k]; });
     docv.hidden = v.hidden; docv.hasPhoto = hasPhoto; docv.gallery = gallery; docv.custom = true;
     docv.createdAt = (remote[id] && remote[id].createdAt) || now;
   }
   docv.updatedAt = now;
+  if (s50snap) await sale50Store(id, s50snap); // спершу запам'ятати ціни до розпродажу
   await F.setDoc(F.doc(db, 'products', id), docv);
+  if (s50drop) await sale50Store(id, null);
   await cleanup();
   if (f.elements.qty) await saveQty(id, f.elements.qty.value);
   return { id };
@@ -1640,7 +1694,7 @@ async function onClick(e) {
   }
   if (t.hasAttribute('data-reset')) {
     if (!confirm('Скинути всі зміни цього товару й повернути дані з каталогу?')) return;
-    try { await F.deleteDoc(F.doc(db, 'products', edit.id)); await delPhotos(edit.id, edit.orig); toast('Зміни скинуто'); closeEdit(); } catch (err) { edMsg(authErr(err)); }
+    try { await F.deleteDoc(F.doc(db, 'products', edit.id)); if (sale50Map()[edit.id]) await sale50Store(edit.id, null); await delPhotos(edit.id, edit.orig); toast('Зміни скинуто'); closeEdit(); } catch (err) { edMsg(authErr(err)); }
     return;
   }
   if (t.hasAttribute('data-del')) {
