@@ -658,7 +658,7 @@
     arr.forEach(function (p, i) { idx[p.id] = i; });
     var ordA = ORD[catId] || [], ordI = {};
     ordA.forEach(function (id, i) { if (ordI[id] == null) ordI[id] = i; });
-    var pin = function (p) { return Number(p.pin) > 0 ? Number(p.pin) : 0; };
+    var pin = function (p) { return ordI[p.id] == null && Number(p.pin) > 0 ? Number(p.pin) : 0; }; // 24.12.2026: порядок, збережений в адмінці, головніший за pin
     var oos = function (p) { return /немає/i.test(p.in_stock || '') ? 1 : 0; };
     var pr = function (p) { return hasPrice(p) ? toUah(p.price_eur) : null; };
     arr.sort(function (a, b) {

@@ -1017,7 +1017,8 @@ function sectionList(cat) {
   const saved = ((svc['_ord-' + cat] && (() => { try { return JSON.parse(svc['_ord-' + cat].description); } catch (e) { return []; } })()) || []);
   const oi = Object.fromEntries(saved.map((id, i) => [id, i]));
   list.forEach((p, i) => { p._i = i; });
-  return list.sort((a, b) => { const x = oi[a.id], y = oi[b.id]; if (x != null || y != null) { if (x == null) return 1; if (y == null) return -1; return x - y; } if (oos(a) !== oos(b)) return oos(a) - oos(b); const u = rate(a), v = rate(b); if (u == null && v == null) return a._i - b._i; if (u == null) return 1; if (v == null) return -1; return (v - u) || a._i - b._i; });
+  const pn = (p) => (oi[p.id] == null && Number(p.pin) > 0 ? Number(p.pin) : 0); // як на сайті: закріплені — першими
+  return list.sort((a, b) => { const q = pn(a), w = pn(b); if (q || w) { if (!q) return 1; if (!w) return -1; if (q !== w) return q - w; } const x = oi[a.id], y = oi[b.id]; if (x != null || y != null) { if (x == null) return 1; if (y == null) return -1; return x - y; } if (oos(a) !== oos(b)) return oos(a) - oos(b); const u = rate(a), v = rate(b); if (u == null && v == null) return a._i - b._i; if (u == null) return 1; if (v == null) return -1; return (v - u) || a._i - b._i; });
 }
 function openOrder() {
   const cat = $('#adm-cat').value; if (!cat || cat === 'all') { toast('Спершу оберіть розділ'); return; }

@@ -593,7 +593,7 @@
    "brand": "Meiji"
   },
   {
-   "id": "meiji-finer-core",
+   "id": "meiji-finer-core", "pin": 1,
    "category": "guns",
    "category_name": "Фарбопульти/пістолети",
    "name": "Meiji FINER-CORE HVLP / SP",
