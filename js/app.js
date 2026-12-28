@@ -171,6 +171,7 @@
   var GUN_MINI = /міні|mini|spot|\b0\.8\b/i;
   var SUBCATS = {
     palinal: { label: 'Розділ', items: [
+      { k: 'emal1k', t: '1K емалі', f: function (p) { return p.sub === 'emal1k'; } },
       { k: 'emal2k', t: '2K автоемалі', f: function (p) { return p.sub === 'emal2k'; } },
       { k: 'baza', t: 'Базові фарби', f: function (p) { return p.sub === 'baza'; } },
       { k: 'lak', t: 'Лаки', f: function (p) { return p.sub === 'lak'; } },
