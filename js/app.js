@@ -4138,6 +4138,13 @@
     // лише для локального перегляду / скрінів: не пише в Firestore
     setPhotoLoader: function (fn) { photoLoader = fn; fillPhotos(); },
     getCart: allLines,
+    // 28.12.2026 (Alex): «Очистити увесь кошик» у кабінеті — повністю: видимі позиції й orphans, localStorage, бейджі,
+    // відкритий кошик; saveCart() без silent → слухачі (js/fb.js) записують порожній кошик в акаунт Firestore
+    clearCart: function () {
+      cart = []; orphans = [];
+      saveCart(); updateBadges(); dropPending(); promptHide(); lastOrder = null; orderFail = null;
+      if (openModalEl && openModalEl === $('#cmodal')) renderCart();
+    },
     setCart: function (lines) { splitCart(lines); saveCart(true); updateBadges(); if (openModalEl && openModalEl === $('#cmodal')) renderCart(); },
     onCartChange: function (fn) { cartListeners.push(fn); },
     getForm: function () { return Object.assign({}, form); },

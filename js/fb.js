@@ -319,6 +319,7 @@ async function onUser(u) {
         if (view === 'account' && isOpen()) render();
       }
       if (view === 'account' && isOpen()) { const c = $('[data-cartn]'); if (c) c.textContent = cartN(); }
+      if (isOpen() && !clearAsk) refreshCartClear();
     }, () => {});
   } catch (e) {
     msg = { t: 'Не вдалося синхронізувати кошик: ' + authErr(e), ok: false };
@@ -373,6 +374,33 @@ function onLocalCart(lines) {
 }
 
 const cartN = () => AB.getCart().reduce((s, l) => s + l.qty, 0);
+// 28.12.2026 (Alex): кнопка «Очистити кошик» у кабінеті — лише коли в кошику щось є; підтвердження прямо під кнопкою
+let clearAsk = false;
+function cartClearHTML() {
+  const n = cartN();
+  if (!n) { clearAsk = false; return ''; }
+  if (clearAsk) return '<div class="acct__cc acct__cc--ask" data-cartclear role="group" aria-label="Підтвердження очищення кошика">' +
+    '<p class="acct__cc-q">Очистити увесь кошик (' + n + ' шт.)? Скасувати цю дію не можна.</p>' +
+    '<div class="acct__cc-a"><button type="button" class="btn acct__cc-yes" data-a="cart-clear-yes">Так, очистити</button>' +
+    '<button type="button" class="btn btn--o" data-a="cart-clear-no">Скасувати</button></div></div>';
+  return '<div class="acct__cc" data-cartclear><button type="button" class="acct__cc-btn" data-a="cart-clear">' + svgI(I_TRASH, 16) + '<span>Очистити кошик</span></button></div>';
+}
+function refreshCartClear() {
+  const body = $('#acctbody'); if (!body || !isOpen()) return;
+  const slot = $('[data-cartslot]', body); if (!slot) return;
+  const had = !!$('[data-cartclear]', slot);
+  slot.innerHTML = cartClearHTML();
+  void had;
+}
+function clearCartNow() {
+  clearAsk = false;
+  if (AB.clearCart) AB.clearCart(); else AB.setCart([]);
+  if (user && fb) {   // одразу й в акаунті, щоб інший пристрій не повернув старий кошик
+    const u = user;
+    fb.F.setDoc(fb.F.doc(fb.db, 'users', u.uid), { cart: [], updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  }
+  if (AB.toast) AB.toast('Кошик очищено');
+}
 const isOpen = () => { const m = $('#amodal'); return m && !m.hidden; };
 
 const G_ICON = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -406,6 +434,7 @@ function render() {
       bonChipHTML() +
       tgNotifyHTML() +
       '<p class="acct__ok acct__ok--ic">' + svgI(I_CART, 18) + '<span>Кошик збережено в акаунті: <b data-cartn>' + cartN() + '</b> шт. Він доступний на всіх ваших пристроях.</span></p>' +
+      '<div data-cartslot>' + cartClearHTML() + '</div>' +
       '<form class="acct__form cform" data-form="profile" novalidate>' +
         '<p class="acct__sub full">Дані для замовлень <span class="muted small">(необов’язково)</span></p>' +
         '<label>Ім’я<input name="name" maxlength="100" autocomplete="name" value="' + esc(profile.name) + '"></label>' +
@@ -446,7 +475,7 @@ function render() {
       '</form>' + msgHTML() +
       (su ? '' : '<p class="acct__center"><button type="button" class="acct__link" data-a="v-reset">Забули пароль?</button></p>');
   }
-  box.innerHTML = body;
+  box.innerHTML = '<div data-cartslot class="acct__ccslot--top">' + cartClearHTML() + '</div>' + body;   // гість: кошик на цьому пристрої теж можна очистити з кабінету
 }
 
 // photo block: signup form (before the account exists) and «Мій профіль»
@@ -577,7 +606,7 @@ async function loadMyOrders() {
 
 async function onClick(e) {
   const t = e.target.closest('[data-open-acct], [data-a]'); if (!t) return;
-  if (t.hasAttribute('data-open-acct')) { e.preventDefault(); msg = { t: '', ok: false }; if (!user && t.getAttribute('data-acct-view') === 'signup') view = 'signup'; render(); AB.showModal('#amodal'); return; }
+  if (t.hasAttribute('data-open-acct')) { e.preventDefault(); msg = { t: '', ok: false }; clearAsk = false; if (!user && t.getAttribute('data-acct-view') === 'signup') view = 'signup'; render(); AB.showModal('#amodal'); return; }
   const a = t.getAttribute('data-a');
   const { auth, A } = fb;
   if (a === 'bon-buy') { // 18.12.2026 (t1349u): «Придбати за бонуси» — закрити кабінет і відкрити кошик зі списанням бонусів або каталог
@@ -600,6 +629,9 @@ async function onClick(e) {
     if (user === u) say('Фото профілю видалено.', true);
     return;
   }
+  if (a === 'cart-clear') { clearAsk = true; refreshCartClear(); const y = $('[data-a="cart-clear-yes"]'); if (y) y.focus({ preventScroll: true }); return; }
+  if (a === 'cart-clear-no') { clearAsk = false; refreshCartClear(); const b = $('[data-a="cart-clear"]'); if (b) b.focus({ preventScroll: true }); return; }
+  if (a === 'cart-clear-yes') { clearCartNow(); if (isOpen()) render(); return; }
   if (a === 'logout') { await A.signOut(auth); AB.toast('Ви вийшли з акаунта'); return; }
   if (a === 'verify') { try { await A.sendEmailVerification(user); say('Лист надіслано на ' + user.email, true); } catch (err) { say(authErr(err)); } }
 }
