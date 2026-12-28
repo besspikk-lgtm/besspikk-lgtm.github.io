@@ -3103,6 +3103,20 @@
     if (other >= 0) { cart[other].qty += line.qty; cart.splice(i, 1); } else line.vi = vi;
     saveCart(); updateBadges(); renderCart();
   }
+  /* 28.12.2026 (Alex): «Очистити увесь кошик» у верху товарів кошика — під індикатором кроків, над першим товаром */
+  var cartClearAsk = false;
+  var CC_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 7h15"/><path d="M6.5 7l.9 12.2a1.3 1.3 0 0 0 1.3 1.3h6.6a1.3 1.3 0 0 0 1.3-1.3L17.5 7"/><path d="M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7"/><path d="M10.3 11v5.5M13.7 11v5.5"/></svg>';
+  function cartClearBarHTML() {
+    if (!cart.length) { cartClearAsk = false; return ''; }
+    if (cartClearAsk) {
+      var n = cartCount();
+      return '<div class="acct__cc acct__cc--ask cclear cclear--ask" data-cclear role="group" aria-label="Підтвердження очищення кошика">' +
+        '<p class="acct__cc-q">Очистити увесь кошик (' + n + ' шт.)?</p>' +
+        '<div class="acct__cc-a"><button type="button" class="btn acct__cc-yes" data-cclear-yes>Так, очистити</button>' +
+        '<button type="button" class="btn btn--o" data-cclear-no>Скасувати</button></div></div>';
+    }
+    return '<div class="acct__cc cclear" data-cclear><button type="button" class="acct__cc-btn" data-cclear-ask>' + CC_TRASH + '<span>Очистити увесь кошик</span></button></div>';
+  }
   function renderCart() {
     var body = $('#cartbody');
     if (!cart.length && lastOrder && Date.now() - lastOrder.t < 30 * 60000) { body.innerHTML = orderDoneHTML(); return; }
@@ -3126,7 +3140,7 @@
     }).join('');
     var fail = orderFail && Date.now() - orderFail.t < 30 * 60000 ? orderFailHTML() : '';
     var minv = msgInvoiceHTML();
-    body.innerHTML = fail + minv + cstepsHTML() + '<div class="csec" data-csec="1"><ul class="citems">' + items + '</ul>' +
+    body.innerHTML = fail + minv + cstepsHTML() + cartClearBarHTML() + '<div class="csec" data-csec="1"><ul class="citems">' + items + '</ul>' +
       cdiscHTML(sum, ask) +
       (saved > 0 ? '<div class="csave"><span>Ваша економія зі знижками</span><b>\u2212' + fmtUah(saved).replace(/ /g, '\u00a0') + '</b></div>' : '') +
       '<p class="cnote">Ціни в гривнях. Остаточну ціну, наявність, доставку та оплату підтверджуємо в Telegram або телефоном.</p></div>' +
@@ -3611,7 +3625,15 @@
     if (pickClick(t)) return;
     if (t.hasAttribute('data-open-pick')) { e.preventDefault(); if (location.hash !== '#pick') { if (!/^#\/p\/|^#cart|^#compare|^#code/.test(location.hash)) lastListHash = location.hash || '#/'; location.hash = '#pick'; } else { renderPick(); showModal('#pickmodal'); } return; }
     if (t.hasAttribute('data-open-cmp')) { e.preventDefault(); if (location.hash !== '#compare') { if (!/^#\/p\/|^#cart/.test(location.hash)) lastListHash = location.hash || '#/'; location.hash = '#compare'; } else { renderCompare(); showModal('#cmpmodal'); } return; }
-    if (t.hasAttribute('data-open-cart')) { e.preventDefault(); if (location.hash !== '#cart') { if (!/^#\/p\//.test(location.hash)) lastListHash = location.hash || '#/'; location.hash = '#cart'; } else { renderCart(); showModal('#cmodal'); } return; }
+    if (t.hasAttribute('data-cclear-ask')) { cartClearAsk = true; renderCart(); var y = $('#cartbody [data-cclear-yes]'); if (y) y.focus({ preventScroll: true }); return; }
+    if (t.hasAttribute('data-cclear-no')) { cartClearAsk = false; renderCart(); var b = $('#cartbody [data-cclear-ask]'); if (b) b.focus({ preventScroll: true }); return; }
+    if (t.hasAttribute('data-cclear-yes')) {
+      cartClearAsk = false;
+      if (window.AlexBes && AlexBes.clearCart) AlexBes.clearCart(); else { cart = []; orphans = []; saveCart(); updateBadges(); renderCart(); }
+      toast('Кошик очищено'); track('кошик/очищено-кнопкою', 'Кошик очищено кнопкою');
+      return;
+    }
+    if (t.hasAttribute('data-open-cart')) { cartClearAsk = false; e.preventDefault(); if (location.hash !== '#cart') { if (!/^#\/p\//.test(location.hash)) lastListHash = location.hash || '#/'; location.hash = '#cart'; } else { renderCart(); showModal('#cmodal'); } return; }
     if (t.hasAttribute('data-cstep')) { var cs = +t.getAttribute('data-cstep'), sec = $('#cartbody [data-csec="' + cs + '"]'), box = $('#cmodal .modal__box'); cstepSet(cs); if (sec && box) box.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12), behavior: 'smooth' }); return; }
     if (t.hasAttribute('data-cq')) { var i = +t.getAttribute('data-cq'); cart[i].qty = Math.max(1, cart[i].qty + +t.getAttribute('data-d')); saveCart(); updateBadges(); renderCart(); return; }
     if (t.hasAttribute('data-rm')) { cart.splice(+t.getAttribute('data-rm'), 1); saveCart(); updateBadges(); renderCart(); return; }

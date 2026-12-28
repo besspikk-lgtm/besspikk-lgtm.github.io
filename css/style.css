@@ -2492,3 +2492,6 @@ html.ny-paused .potd__frame{animation-play-state:paused!important}
 @media (max-width:480px){.acct__cc{justify-content:stretch}.acct__cc-btn{width:100%;justify-content:center;height:40px}}
 .acct__ccslot--top:not(:empty){padding-top:40px}
 .acct__ccslot--top .acct__cc{margin-top:0}
+/* 28.12.2026 (Alex): «Очистити увесь кошик» у верху товарів кошика */
+.cclear{margin:2px 0 10px}
+.cclear--ask{margin:2px 0 12px}
